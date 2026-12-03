@@ -5,7 +5,8 @@ lint・型・テストの失敗はツールが見るので、ここでは**ツ�
 
 ## セキュリティ
 
-- 外部の API・キーを使う処理が紛れ込んでいないか（Lv.1 はフロントだけ。docs/decisions/0001-frontend-only-lv1.md）。
+- OpenRouter 以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（docs/decisions/0002-ai-sdk-openrouter.md）。
+- エラーの中身（キー・API の応答本文）がレスポンスや画面に出ていないか。
 - ユーザー入力を `dangerouslySetInnerHTML` で表示していないか。
 - 秘密情報（API キー、`.env*`）をコミットしていないか。
 

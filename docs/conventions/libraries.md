@@ -14,7 +14,6 @@
 | 単体テスト                                 | `vitest`、`@testing-library/react`、`@testing-library/user-event`、`@testing-library/jest-dom`、`jsdom` | 導入済み |
 | Lint / Format                              | `@biomejs/biome`                                                                                        | 導入済み |
 | Git hooks・コミット規約・秘密情報の検出    | `lefthook`、`@commitlint/cli`、`@commitlint/config-conventional`、`secretlint`                          | 導入済み |
-| 入力バリデーション                         | `zod`                                                                                                   | 必要時   |
 | フォーム                                   | `react-hook-form`、`@hookform/resolvers`                                                                | 必要時   |
 | UI 部品                                    | shadcn/ui（`pnpm dlx shadcn@latest add <name>`）                                                        | 必要時   |
 | アニメーション                             | `motion`（`motion/react`）                                                                              | 必要時   |
@@ -23,5 +22,7 @@
 | 日付                                       | `date-fns`                                                                                              | 必要時   |
 | Markdown の表示（AI の回答など）           | `react-markdown`                                                                                        | 必要時   |
 | ★HTML のサニタイズ                         | `isomorphic-dompurify`                                                                                  | 必要時   |
-| AI の呼び出し（Lv.2）                      | ADR で決める                                                                                            | 未定     |
+| AI の呼び出し・ストリーミング              | `ai`、`@ai-sdk/react`、`@openrouter/ai-sdk-provider`（ADR-0002）                                        | 導入済み |
+| 入力・環境変数のバリデーション             | `zod`                                                                                                   | 導入済み |
+| AI エージェント・ツール・RAG・ワークフロー | `@mastra/core`（ai-sdk だけで足りない機能が必要になったら。ADR-0002）                                   | 必要時   |
 | E2E テスト                                 | `@playwright/test`                                                                                      | 必要時   |

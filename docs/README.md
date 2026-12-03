@@ -15,7 +15,7 @@ AI エージェントと人間の両方が読むプロジェクト文書。毎�
 | [conventions/](conventions/)                 | 領域ごとの判断基準（UI、表示速度、ライブラリ、レビュー）             | その領域を触るとき（AGENTS.md の目次から）     | 中         |
 | [decisions/](decisions/)                     | 設計判断の記録（ADR）。書式は [_template.md](decisions/_template.md) | 技術や方針の経緯を知りたいとき、判断したとき   | 判断のたび |
 
-DB・認証・API は Lv.1 では無いため、DATA_MODEL.md や conventions/db.md などは作っていない。必要になったら足す。
+DB・認証は無いため、DATA_MODEL.md や conventions/db.md などは作っていない。必要になったら足す。
 
 ## 運用ルール
 

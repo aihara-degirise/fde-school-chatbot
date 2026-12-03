@@ -39,7 +39,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # 社内ヘルプチャット（サンプル商事）
 
-架空の会社「サンプル商事」の社員向け社内ヘルプチャット。Lv.1 はフロントだけで、ボットは見本の返事を返す（Lv.2 で AI につなぐ）。詳細：docs/PRD.md
+架空の会社「サンプル商事」の社員向け社内ヘルプチャット。Lv.2 で OpenRouter の AI につなぎ、返事をストリーミングで表示する。詳細：docs/PRD.md
 
 ## 作業の進め方
 
@@ -51,14 +51,15 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## 技術スタック（決定済み・置き換えない）
 
-| 領域           | 使うもの                                                                                                 |
-| -------------- | -------------------------------------------------------------------------------------------------------- |
-| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                |
-| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                    |
-| 状態           | クライアントのメモリ（`useState`）。外部 API・DB・認証は無い（docs/decisions/0001-frontend-only-lv1.md） |
-| テスト         | Vitest + Testing Library（jsdom）                                                                        |
-| Lint/Format    | Biome                                                                                                    |
-| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                            |
+| 領域           | 使うもの                                                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                           |
+| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                               |
+| 状態           | クライアントのメモリ（`useChat`）。DB・認証は無い（docs/decisions/0001-frontend-only-lv1.md）                                       |
+| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@openrouter/ai-sdk-provider`。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md） |
+| テスト         | Vitest + Testing Library（jsdom）                                                                                                   |
+| Lint/Format    | Biome                                                                                                                               |
+| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                       |
 
 **汎用的な機能は自作しない。** 書く前に docs/conventions/libraries.md を見る。表に無いライブラリを足す前にはユーザーに確認し、決まったら表と ADR に書く。
 
@@ -92,7 +93,8 @@ docs 全体の索引は docs/README.md。
 ## ルール
 
 - Server Component を既定にする。`"use client"` は操作・ブラウザ API が必要な末端のコンポーネントだけに付ける。
-- 外部の API・キーを使わない（Lv.2 で ADR を書いてから）。
+- 外部 API は OpenRouter だけ（Route Handler から呼ぶ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
+- エラーの中身（キー・API の応答）を画面に出さない。サーバーはエラーコードだけを返し、画面は日本語の案内に置き換える。
 - ユーザー入力はテキストとして表示する。`dangerouslySetInnerHTML` を使わない。
 - 日本語入力の変換確定の Enter で送信しない（`isComposing` を見る）。
 - モバイルを前提にする：`h-dvh`、safe-area、入力欄は 16px 以上、タップ領域は 44px 以上（docs/conventions/ui.md）。

@@ -1,50 +1,56 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BOT_REPLY_DELAY_MS, BOT_SAMPLE_REPLY } from "./constants";
+import { useChat as useAiChat } from "@ai-sdk/react";
+import { isTextUIPart, type UIMessage } from "ai";
+import { CHAT_ERROR_MESSAGES } from "./constants";
+import { isChatErrorCode } from "./error-code";
 import type { ChatMessage } from "./types";
 
+const toChatMessage = (message: UIMessage): ChatMessage => ({
+  id: message.id,
+  role: message.role === "user" ? "user" : "bot",
+  content: message.parts
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join(""),
+});
+
 /**
- * チャットの会話をクライアントのメモリだけで持つ。
- * 外部 API は呼ばず、送信から BOT_REPLY_DELAY_MS 後に見本の返事を足す。
+ * サーバーはエラーコードだけを返す（route.ts）。知らない文字列は通信の失敗など
+ * ブラウザ側のエラーなので、中身は出さずに通信エラーの案内にする。
+ */
+const toErrorMessage = (error: Error) =>
+  isChatErrorCode(error.message)
+    ? CHAT_ERROR_MESSAGES[error.message]
+    : CHAT_ERROR_MESSAGES.network;
+
+/**
+ * 会話の状態と送信。/api/chat（OpenRouter）の返事をストリーミングで受け取り、
+ * 届いた分から messages に反映する。画面側はこのフックの戻り値だけに依存する。
  */
 export function useChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [pendingReplies, setPendingReplies] = useState(0);
-  const nextId = useRef(0);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const { messages, sendMessage, status, error } = useAiChat();
+  const isReplying = status === "submitted" || status === "streaming";
 
-  useEffect(() => {
-    const active = timers.current;
-    return () => {
-      for (const timer of active) clearTimeout(timer);
-      active.clear();
-    };
-  }, []);
+  // 最初の文字が届くまでは空の吹き出しを出さず、入力中の表示にする
+  const chatMessages = messages
+    .map(toChatMessage)
+    .filter((message) => message.role === "user" || message.content !== "");
+  const isWaiting = isReplying && chatMessages.at(-1)?.role !== "bot";
 
-  // crypto.randomUUID は http の LAN アドレス（スマホ実機確認）では使えないため連番にする
-  const createId = () => `msg-${nextId.current++}`;
-
-  /** 空白だけの入力は送らない。送れたら true を返す。 */
+  /** 空白だけの入力と、返事の途中の送信は受け付けない。送れたら true を返す。 */
   const send = (text: string): boolean => {
     const content = text.trim();
-    if (!content) return false;
-
-    setMessages((prev) => [...prev, { id: createId(), role: "user", content }]);
-    setPendingReplies((n) => n + 1);
-
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      setMessages((prev) => [
-        ...prev,
-        { id: createId(), role: "bot", content: BOT_SAMPLE_REPLY },
-      ]);
-      setPendingReplies((n) => n - 1);
-    }, BOT_REPLY_DELAY_MS);
-    timers.current.add(timer);
-
+    if (!content || isReplying) return false;
+    void sendMessage({ text: content });
     return true;
   };
 
-  return { messages, isReplying: pendingReplies > 0, send };
+  return {
+    messages: chatMessages,
+    isReplying,
+    isWaiting,
+    errorMessage: error ? toErrorMessage(error) : undefined,
+    send,
+  };
 }

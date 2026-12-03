@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { Bot } from "lucide-react";
+import { Bot, TriangleAlert } from "lucide-react";
 import type { ChatMessage } from "../types";
 
 export function BotAvatar() {
@@ -58,6 +58,24 @@ export function TypingIndicator() {
             style={{ animationDelay: `${delay}ms` }}
           />
         ))}
+      </div>
+    </li>
+  );
+}
+
+export function ErrorNotice({ message }: { message: string }) {
+  return (
+    <li className="flex items-end gap-2">
+      <BotAvatar />
+      <div
+        role="alert"
+        className="flex max-w-[80%] items-start gap-2 rounded-2xl rounded-bl-sm border border-danger/40 bg-danger-soft px-4 py-2.5 text-[15px] leading-relaxed text-foreground sm:max-w-[70%]"
+      >
+        <TriangleAlert
+          aria-hidden="true"
+          className="mt-1 size-4 shrink-0 text-danger"
+        />
+        <p>{message}</p>
       </div>
     </li>
   );
