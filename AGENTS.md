@@ -98,6 +98,7 @@ docs 全体の索引は docs/README.md。
 - 画像は `next/image`、フォントは `next/font`。
 - 秘密情報（API キー、`.env*`）をコミットしない。
 - 既存のテストを削除・skip して通さない。
+- main に直接コミットしない。作業ごとにブランチを切り、main に `--no-ff` でマージする（docs/CODING_GUIDELINES.md）。
 
 ## コマンド
 
