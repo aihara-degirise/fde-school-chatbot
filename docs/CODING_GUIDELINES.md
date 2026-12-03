@@ -27,7 +27,7 @@ Biome で機械的に直るもの（整形、import の順番など）はここ�
 
 ## コミット
 
-- main に直接コミットしない。作業ごとにブランチ（`feat/` `fix/` などの接頭辞＋内容）を切り、終わったら main に `--no-ff` でマージする
+- ブランチの切り方・マージ方法は WORKFLOW.md（main に直接コミットしない）
 - Conventional Commits：`feat:` `fix:` `docs:` `refactor:` `test:` `chore:` `perf:`（commitlint が確認する）
 - 1コミット1目的
 - docs の更新は、それを必要にしたコードの変更と同じコミットに入れる

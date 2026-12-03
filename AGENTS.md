@@ -73,6 +73,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 | UI を作る                              | docs/conventions/ui.md          |
 | 表示速度                               | docs/conventions/performance.md |
 | テストを書く                           | docs/TESTING.md                 |
+| ブランチを切る・マージする・push する  | docs/WORKFLOW.md                |
 | commit 前に差分を見直す                | docs/conventions/review.md      |
 | 技術判断の経緯を知る                   | docs/decisions/                 |
 
@@ -98,7 +99,7 @@ docs 全体の索引は docs/README.md。
 - 画像は `next/image`、フォントは `next/font`。
 - 秘密情報（API キー、`.env*`）をコミットしない。
 - 既存のテストを削除・skip して通さない。
-- main に直接コミットしない。作業ごとにブランチを切り、main に `--no-ff` でマージする（docs/CODING_GUIDELINES.md）。
+- main に直接コミットしない。作業ごとにブランチを切り、main に `--no-ff` でマージする。push・PR 作成はユーザーに頼まれたときだけ（docs/WORKFLOW.md）。
 
 ## コマンド
 
