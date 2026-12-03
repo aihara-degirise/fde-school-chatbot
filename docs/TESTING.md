@@ -1,0 +1,29 @@
+# テスト方針
+
+## 実行方法
+
+```bash
+pnpm test                                  # 単体テスト（Vitest）全件
+pnpm test -- src/features/chat             # 一部だけ
+pnpm exec vitest related --run <ファイル>   # 変更に関係するテストだけ
+```
+
+E2E（Playwright）は未導入（docs/TASKS.md）。
+
+## 種類と配置
+
+| 種類 | ツール                            | 置き場所                        | 何をテストするか                      |
+| ---- | --------------------------------- | ------------------------------- | ------------------------------------- |
+| 単体 | Vitest + Testing Library（jsdom） | 対象ファイルの隣 `*.test.ts(x)` | 純粋関数、Client Component の振る舞い |
+
+## 方針
+
+- 新機能・バグ修正には必ずテストを足す。バグ修正は「再現するテストを先に書く → 直す」の順で行う
+- Client Component は Testing Library でユーザーの操作として書く（`getByRole` を優先し、実装の詳細をテストしない）
+- 時間で動く処理（見本の返事の 0.5 秒など）は `vi.useFakeTimers()` と `vi.advanceTimersByTime()` で確かめる。実時間で待たない
+- 外部サービスは使わない。Lv.2 で AI につないだら、テストではモックする
+- 不安定なテストを見つけたら、skip せずに PROGRESS.md の「既知の問題」に書いて原因を直す
+
+## 完了の定義
+
+AGENTS.md の「完了の定義」に従う。commit 時には lefthook が関連テストを、push 時には全件を実行する。

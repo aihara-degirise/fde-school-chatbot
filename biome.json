@@ -1,0 +1,90 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**", "!next-env.d.ts", "!pnpm-lock.yaml", "!public/**/*.svg"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "next": "recommended",
+      "react": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "framer-motion": "motion/react を使う",
+              "axios": "fetch を使う",
+              "moment": "date-fns を使う",
+              "dayjs": "date-fns を使う",
+              "lodash": "標準の JS を使う",
+              "react-icons": "lucide-react を使う",
+              "classnames": "clsx を使う",
+              "react-hot-toast": "sonner を使う",
+              "react-toastify": "sonner を使う",
+              "redux": "Zustand を使う",
+              "@reduxjs/toolkit": "Zustand を使う",
+              "jotai": "Zustand を使う",
+              "formik": "react-hook-form を使う",
+              "yup": "zod を使う",
+              "marked": "react-markdown を使う",
+              "markdown-it": "react-markdown を使う",
+              "dompurify": "isomorphic-dompurify を使う"
+            }
+          }
+        },
+        "noProcessEnv": "error"
+      },
+      "performance": {
+        "noBarrelFile": "error",
+        "noReExportAll": "error",
+        "noAccumulatingSpread": "error",
+        "noImgElement": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["*.config.*", "scripts/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noProcessEnv": "off"
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}
