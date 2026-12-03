@@ -13,7 +13,7 @@ import {
   type ChatErrorCode,
   toChatErrorCode,
 } from "@/features/chat/error-code";
-import { SYSTEM_PROMPT } from "@/lib/prompt";
+import { SYSTEM_PROMPT } from "@/features/chat/prompt";
 
 /** 本文はエラーコードだけにする（useChat は本文を error.message にする） */
 const errorResponse = (code: ChatErrorCode, status: number) =>

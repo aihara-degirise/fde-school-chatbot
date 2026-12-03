@@ -7,8 +7,6 @@ Next.js（App Router）。サーバー側の処理は AI を呼ぶ Route Handler
 ```
 src/
 ├── env.ts                # サーバー専用の環境変数（zod）。process.env はここでだけ読む
-├── lib/
-│   └── prompt.ts         # システムプロンプト
 ├── app/
 │   ├── layout.tsx        # <html lang="ja">、metadata、viewport（モバイル設定）
 │   ├── page.tsx          # Server Component。ヘッダー + <Chat />
@@ -18,6 +16,7 @@ src/
     └── chat/             # チャット機能。機能ごとにフォルダを分ける
         ├── constants.ts  # エラーの案内文・会話の上限・よくある質問
         ├── error-code.ts # エラー → 画面に出してよいコード（unauthorized など）
+        ├── prompt.ts     # システムプロンプト（サーバー専用。route.ts からだけ import する）
         ├── types.ts
         ├── use-chat.ts   # @ai-sdk/react の useChat を包み、画面用の形にする
         └── components/   # chat.tsx（Client の境界）, chat-input.tsx, message-bubble.tsx, faq-buttons.tsx

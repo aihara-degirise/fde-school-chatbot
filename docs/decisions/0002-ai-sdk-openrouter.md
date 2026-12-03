@@ -18,7 +18,7 @@ Lv.2 で、見本の返事を AI の応答に置き換える。ユーザーの�
 - クライアント：`@ai-sdk/react` の `useChat` を `src/features/chat/use-chat.ts` で包み、画面側には `messages` / `isReplying` / `isWaiting` / `errorMessage` / `send` だけを渡す。
 - モデル：既定は無料モデルのルーター `openrouter/free`。`OPENROUTER_MODEL` で差し替えられる。
 - 環境変数は `src/env.ts`（zod）でだけ読む。呼び出し時に読むので、キーが無くてもビルドは通る。
-- システムプロンプトは `src/lib/prompt.ts` にまとめる。
+- システムプロンプトは `src/features/chat/prompt.ts` にまとめる。チャット機能でしか使わないので、`src/features/<機能>/` にまとめる規約に従う（lib フォルダは複数の機能で使う汎用コード用）。サーバー（route.ts）からだけ import する。
 - エラー：サーバーでエラーを `unauthorized` / `rate_limit` / `network` / `unknown` のコードに変えて返し（`src/features/chat/error-code.ts`）、画面はコードを日本語の案内（`CHAT_ERROR_MESSAGES`）に置き換える。知らない文字列は通信エラーとして扱う。エラーの中身はサーバーのログにだけ出す。
 - Mastra は入れない。
 
