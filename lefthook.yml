@@ -1,0 +1,33 @@
+# Git hooks（lefthook）。人の commit でもエージェントの commit でも同じチェックが走る。
+# 重いもの（build）はここに入れない。
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+    typecheck:
+      glob: "*.{ts,tsx}"
+      run: pnpm typecheck
+    secrets:
+      run: pnpm exec secretlint --maskSecrets {staged_files}
+    test:
+      glob: "*.{ts,tsx}"
+      run: pnpm exec vitest related --run --passWithNoTests {staged_files}
+    perf:
+      glob: "{src/**,public/**,next.config.*}"
+      run: node scripts/check-perf.mjs
+    docs:
+      glob: "{AGENTS.md,CLAUDE.md,docs/**/*.md,package.json,biome.json}"
+      run: node scripts/check-docs.mjs
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  commands:
+    test:
+      run: pnpm test
