@@ -5,19 +5,21 @@ import { useEffect, useRef } from "react";
 import { useChat } from "../use-chat";
 import { ChatInput } from "./chat-input";
 import { FaqButtons } from "./faq-buttons";
-import { MessageBubble, TypingIndicator } from "./message-bubble";
+import { ErrorNotice, MessageBubble, TypingIndicator } from "./message-bubble";
 
 export function Chat() {
-  const { messages, isReplying, send } = useChat();
+  const { messages, isReplying, isWaiting, errorMessage, send } = useChat();
   const scrollRef = useRef<HTMLDivElement>(null);
   const isEmpty = messages.length === 0;
 
-  // 新しい発言が増えたら一番下までスクロールする
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 件数と返信中の変化をきっかけに動かす
+  const lastContent = messages.at(-1)?.content;
+
+  // 発言が増えたとき・返事が届いて伸びたときに一番下までスクロールする
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 件数・最後の発言・返信中・エラーの変化をきっかけに動かす
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length, isReplying]);
+  }, [messages.length, lastContent, isWaiting, errorMessage]);
 
   return (
     <>
@@ -51,7 +53,10 @@ export function Chat() {
               {messages.map((message) => (
                 <MessageBubble key={message.id} message={message} />
               ))}
-              {isReplying && <TypingIndicator />}
+              {isWaiting && <TypingIndicator />}
+              {errorMessage && !isReplying && (
+                <ErrorNotice message={errorMessage} />
+              )}
             </ul>
           )}
         </div>
@@ -59,7 +64,7 @@ export function Chat() {
 
       <footer className="shrink-0 border-t border-line bg-background/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
         <div className="mx-auto w-full max-w-3xl px-4">
-          <ChatInput onSend={send} />
+          <ChatInput onSend={send} disabled={isReplying} />
         </div>
       </footer>
     </>

@@ -21,7 +21,7 @@ Biome で機械的に直るもの（整形、import の順番など）はここ�
 ## 禁止事項
 
 - 新しいライブラリを無断で追加しない（conventions/libraries.md に無いものは確認し、採用したら ADR に書く）
-- 外部の API やキーを使う処理を足さない（Lv.2 で ADR を書いてから）
+- OpenRouter 以外の外部 API を足さない（足すなら ADR を書いてから）。`process.env` は `src/env.ts` でだけ読む
 - コメントアウトしたコードを残さない
 - テストを削除・skip して通さない
 

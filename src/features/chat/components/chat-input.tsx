@@ -7,12 +7,14 @@ const MAX_TEXTAREA_HEIGHT = 160;
 
 type Props = {
   onSend: (text: string) => boolean;
+  /** 返事の途中は送れない（入力欄には書いておける） */
+  disabled?: boolean;
 };
 
-export function ChatInput({ onSend }: Props) {
+export function ChatInput({ onSend, disabled = false }: Props) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const canSend = value.trim().length > 0;
+  const canSend = !disabled && value.trim().length > 0;
 
   const resize = () => {
     const el = textareaRef.current;
@@ -22,7 +24,7 @@ export function ChatInput({ onSend }: Props) {
   };
 
   const submit = () => {
-    if (!onSend(value)) return;
+    if (!canSend || !onSend(value)) return;
     setValue("");
     requestAnimationFrame(resize);
     textareaRef.current?.focus();

@@ -6,10 +6,22 @@ import {
   Wifi,
 } from "lucide-react";
 
-/** Lv.1 ではボットは固定の見本を返す。Lv.2 で AI の応答に置き換える。 */
-export const BOT_SAMPLE_REPLY = "Lv.2 で AI につなぎます。いまは見本の返事です";
+import type { ChatErrorCode } from "./error-code";
 
-export const BOT_REPLY_DELAY_MS = 500;
+/** AI に渡す会話の上限（直近の件数）。長い会話で費用と待ち時間が増えすぎないようにする */
+export const MAX_HISTORY_MESSAGES = 20;
+
+/** エラーのときに画面に出す案内。エラーの中身（キーや API の応答）は出さない */
+export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
+  unauthorized:
+    "AI に接続できませんでした（API キーが正しくありません）。管理者に設定の確認を依頼してください。",
+  rate_limit:
+    "いまは利用が集中しているか、利用の上限に達しています。少し時間をおいてから、もう一度送ってください。",
+  network:
+    "通信エラーが発生しました。ネットワークの接続を確認して、もう一度送ってください。",
+  unknown:
+    "返事を作れませんでした。少し時間をおいてから、もう一度送ってください。",
+};
 
 export type FaqItem = {
   label: string;

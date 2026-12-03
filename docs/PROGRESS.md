@@ -5,19 +5,27 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（Lv.1 のチャット画面が完成）
-- 次にやること：docs/TASKS.md の「未着手」の先頭（Lv.2：AI につなぐ）
-- 詰まっていること：なし
+- 今やっていること：なし（Lv.2 で OpenRouter の AI につないだ）
+- 次にやること：ユーザーがキーを `.env.local` に入れ、実際の返事を確認する。その後は docs/TASKS.md の「未着手」の先頭（E2E）
+- 詰まっていること：実キーが無いため、成功時のストリーミングは単体テスト（fetch のモック）でだけ確認済み
 
 ## 既知の問題・注意点
 
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
+- 既定モデル `openrouter/free` は無料モデルを自動で選ぶ。混むと 429（上限の案内）が出やすく、回答の質もモデルによって変わる。固定したいときは `OPENROUTER_MODEL` を設定する。
+- `.gitignore` は `.env*` を除外し、`.env.example` だけ例外にしている。
 - public/ に create-next-app の未使用 SVG が残っている（Biome の対象外にしている）。不要なら削除してよい。
 
 ---
 
 ## ログ
+
+### 2026-12-03（Lv.2）
+
+- やったこと：ai-sdk（`ai`・`@ai-sdk/react`）と `@openrouter/ai-sdk-provider` で /api/chat を作り、返事をストリーミングで表示するようにした。返事の途中は送信できない。401・429・通信エラーは日本語の案内を出し、エラーの中身は出さない。システムプロンプトは src/lib/prompt.ts、環境変数は src/env.ts。
+- 決めたこと：Mastra は入れず ai-sdk だけで作る。RAG・ツール・ワークフロー・記憶が必要になったら検討する（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)）。
+- 確認：ダミーのキーで OpenRouter の実際の 401 が日本語の案内になり、レスポンスにエラーの中身が出ないことを画面で確認した（モバイル幅）。
 
 ### 2026-12-03
 

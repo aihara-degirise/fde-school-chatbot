@@ -9,6 +9,8 @@
   --brand: #2f5bd3;
   --brand-strong: #2448ad;
   --brand-soft: #e8eefc;
+  --danger: #c2410c;
+  --danger-soft: #fff4ed;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +23,8 @@
     --brand: #4f7af0;
     --brand-strong: #6b8ff5;
     --brand-soft: #1d2840;
+    --danger: #fb923c;
+    --danger-soft: #2a1d16;
   }
 }
 
@@ -33,6 +37,8 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo,
