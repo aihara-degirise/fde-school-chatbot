@@ -74,7 +74,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 | UI を作る                              | docs/conventions/ui.md          |
 | 表示速度                               | docs/conventions/performance.md |
 | テストを書く                           | docs/TESTING.md                 |
-| ブランチを切る・マージする・push する  | docs/WORKFLOW.md                |
+| ブランチを切る・レビュー・マージ・push | docs/WORKFLOW.md                |
 | commit 前に差分を見直す                | docs/conventions/review.md      |
 | 技術判断の経緯を知る                   | docs/decisions/                 |
 
@@ -116,7 +116,7 @@ pnpm build       # 本番ビルド
 ## 完了の定義
 
 作業を終える前に `pnpm check`、`pnpm typecheck`、`pnpm test` を通す。画面を変えたら `pnpm dev` で実際に表示を確認する（モバイル幅も）。
-commit の前に docs/conventions/review.md の観点で自分の差分を見直す。
+commit の前に docs/conventions/review.md の観点で自分の差分を見直す。main にマージする前に、変更の種類に応じて `/code-review` を行う（docs/WORKFLOW.md の「コードレビュー」）。
 仕様や構成を変えたら、該当する docs も同じ変更で更新する（agent-docs skill が使える）。
 セッションで分かったルールを書き残すときは、CLAUDE.md ではなく AGENTS.md か docs/ に書く。
 
