@@ -1,11 +1,18 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { embedQuery } from "./embedding";
-import { type RetrievedChunk, searchChunks } from "./knowledge-store";
-import { retrieveKnowledge } from "./retrieve";
+import {
+  getChunksByIds,
+  type RetrievedChunk,
+  searchChunks,
+} from "./knowledge-store";
+import { retrieveKnowledge, retrieveWithOntology } from "./retrieve";
 
 vi.mock("./embedding", () => ({ embedQuery: vi.fn() }));
-vi.mock("./knowledge-store", () => ({ searchChunks: vi.fn() }));
+vi.mock("./knowledge-store", () => ({
+  searchChunks: vi.fn(),
+  getChunksByIds: vi.fn(),
+}));
 
 const chunk = (id: string): RetrievedChunk => {
   const [docId, anchor] = id.split("#");
@@ -53,5 +60,52 @@ describe("retrieveKnowledge", () => {
 
     expect(result.map((c) => c.id)).toEqual(["OLD-HR-001#12"]);
     expect(vi.mocked(searchChunks).mock.calls[0][1]).toBe(5);
+  });
+});
+
+describe("retrieveWithOntology", () => {
+  beforeEach(() => {
+    vi.mocked(embedQuery).mockReset().mockResolvedValue([0.1, 0.2]);
+    vi.mocked(searchChunks).mockReset();
+    vi.mocked(getChunksByIds)
+      .mockReset()
+      .mockImplementation(async (ids) =>
+        ids.map((id) => {
+          const { similarity: _, ...rest } = chunk(id);
+          return rest;
+        }),
+      );
+  });
+
+  it("旧版を今の版に差し替え、足した条には理由を付ける", async () => {
+    vi.mocked(searchChunks).mockResolvedValue([
+      chunk("OLD-HR-001#12"),
+      chunk("REG-FIN-001#3"),
+    ]);
+
+    const { chunks } = await retrieveWithOntology("在宅勤務の申請は？");
+
+    // 旧版も含めて上位 5 件を取り、グラフで差し替える
+    expect(vi.mocked(searchChunks).mock.calls[0][1]).toBe(5);
+    expect(chunks.map((c) => [c.id, c.similarity, c.via])).toEqual([
+      ["REG-HR-001#12", null, "旧版の今の版"],
+      ["REG-FIN-001#3", 0.9, null],
+      ["REG-HR-001#3", null, "REG-FIN-001#3 からの参照"],
+      ["REG-ORG-001#3", null, "REG-FIN-001#3 からの参照"],
+    ]);
+  });
+
+  it("事実に根拠の引用名を付ける", async () => {
+    vi.mocked(searchChunks).mockResolvedValue([]);
+
+    const { facts } = await retrieveWithOntology("主任の宿泊費の上限は？");
+
+    expect(facts).toEqual([
+      {
+        text: "主任は等級G3で、職位は一般社員（課長を補佐する呼称）",
+        sources: ["REG-ORG-001#3"],
+        citations: ["組織規程 第3条（職位と等級）"],
+      },
+    ]);
   });
 });

@@ -7,7 +7,13 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!next-env.d.ts", "!pnpm-lock.yaml", "!public/**/*.svg"]
+    "includes": [
+      "**",
+      "!next-env.d.ts",
+      "!pnpm-lock.yaml",
+      "!public/**/*.svg",
+      "!src/features/ontology/graph.generated.json"
+    ]
   },
   "formatter": {
     "enabled": true,

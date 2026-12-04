@@ -51,16 +51,16 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## 技術スタック（決定済み・置き換えない）
 
-| 領域           | 使うもの                                                                                                                                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                                                          |
-| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                                                              |
-| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）                                                                                    |
-| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@ai-sdk/google`（Gemini `gemini-4-hydrogen`、社内のキー中継経由。docs/decisions/0006-gemini-chat-model.md）。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md） |
-| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md）                                         |
-| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                                                                  |
-| Lint/Format    | Biome                                                                                                                                                                                                              |
-| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                                                                      |
+| 領域           | 使うもの                                                                                                                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                                                                                                                  |
+| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                                                                                                                      |
+| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）                                                                                                                                            |
+| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@ai-sdk/google`（Gemini `gemini-4-hydrogen`、社内のキー中継経由。docs/decisions/0006-gemini-chat-model.md）。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md）                                                         |
+| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md）。オントロジーは JSON＋機械抽出でメモリに持つ（docs/decisions/0007-ontology-graph-expansion.md） |
+| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                                                                                                                          |
+| Lint/Format    | Biome                                                                                                                                                                                                                                                                      |
+| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                                                                                                                              |
 
 **汎用的な機能は自作しない。** 書く前に docs/conventions/libraries.md を見る。表に無いライブラリを足す前にはユーザーに確認し、決まったら表と ADR に書く。
 
@@ -115,6 +115,7 @@ pnpm typecheck   # 型チェック（next typegen + tsc）
 pnpm test        # Vitest
 pnpm build       # 本番ビルド
 pnpm rag:ingest  # knowledge/ の社内資料を取り込み直す（資料を直したら実行）
+pnpm rag:ontology # オントロジーのグラフを作り直す（資料か knowledge/ontology/ を直したら実行してコミット）
 pnpm eval:rag    # 評価用の質問集で RAG を測る（eval/README.md）
 ```
 

@@ -11,6 +11,7 @@
     "test": "vitest run",
     "prepare": "lefthook install",
     "rag:ingest": "tsx --env-file=.env.local scripts/rag-ingest.mts",
+    "rag:ontology": "tsx scripts/rag-ontology.mts",
     "eval:rag": "tsx --env-file=.env.local scripts/rag-eval.mts"
   },
   "dependencies": {

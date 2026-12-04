@@ -31,6 +31,34 @@ export async function replaceAllChunks(chunks: EmbeddedChunk[]) {
   return data;
 }
 
+/** ID で条を読む（オントロジーで足す条。順は ids のとおり。無い ID は飛ばす） */
+export async function getChunksByIds(ids: string[]): Promise<KnowledgeChunk[]> {
+  if (ids.length === 0) return [];
+  const supabase = createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("knowledge_chunks")
+    .select("id, doc_id, doc_title, anchor, heading, content, effective_date")
+    .in("id", ids);
+  if (error) throw error;
+  const rows = new Map(data.map((row) => [row.id, row]));
+  return ids.flatMap((id) => {
+    const row = rows.get(id);
+    return row
+      ? [
+          {
+            id: row.id,
+            docId: row.doc_id,
+            docTitle: row.doc_title,
+            anchor: row.anchor,
+            heading: row.heading,
+            content: row.content,
+            effectiveDate: row.effective_date,
+          },
+        ]
+      : [];
+  });
+}
+
 /** 質問のベクトルに近い順に count 件返す */
 export async function searchChunks(
   embedding: number[],

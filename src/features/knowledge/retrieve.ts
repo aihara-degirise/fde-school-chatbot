@@ -1,5 +1,12 @@
+import { expandWithOntology } from "@/features/ontology/expand";
+import { ontology } from "@/features/ontology/graph";
+import type { KnowledgeChunk } from "./chunk";
 import { embedQuery } from "./embedding";
-import { type RetrievedChunk, searchChunks } from "./knowledge-store";
+import {
+  getChunksByIds,
+  type RetrievedChunk,
+  searchChunks,
+} from "./knowledge-store";
 
 /** プロンプトに入れるチャンクの数（素朴な RAG：上位をそのまま使う） */
 export const RETRIEVAL_COUNT = 5;
@@ -38,4 +45,68 @@ export async function retrieveKnowledge(
   if (includeSuperseded) return searchChunks(embedding, count);
   const chunks = await searchChunks(embedding, Math.max(count, SEARCH_LIMIT));
   return chunks.filter((chunk) => !isSuperseded(chunk)).slice(0, count);
+}
+
+/** プロンプトに入れる条。ベクトル検索で取った条は similarity、オントロジーで足した条は via（理由）を持つ */
+export type ContextChunk = KnowledgeChunk & {
+  similarity: number | null;
+  via: string | null;
+};
+
+/** プロンプトに入れる事実（グラフから組み立てた 1 文と、根拠の条とその引用名） */
+export type ContextFact = {
+  text: string;
+  sources: string[];
+  citations: string[];
+};
+
+export type KnowledgeContext = { chunks: ContextChunk[]; facts: ContextFact[] };
+
+/**
+ * オントロジーで広げた検索（ADR-0007）。ベクトル検索（旧版も含めて上位 count 件）の後に、
+ * グラフで旧版を今の版に差し替え、参照・定義・適用範囲の条と、組織・決裁権限の事実を足す。
+ */
+export async function retrieveWithOntology(
+  question: string,
+  {
+    count = RETRIEVAL_COUNT,
+    abortSignal,
+  }: { count?: number; abortSignal?: AbortSignal } = {},
+): Promise<KnowledgeContext> {
+  const embedding = await embedQuery(question, abortSignal);
+  const retrieved = await searchChunks(embedding, count);
+  const expansion = expandWithOntology(
+    question,
+    retrieved.map((chunk) => chunk.id),
+    ontology,
+  );
+  const byId = new Map(retrieved.map((chunk) => [chunk.id, chunk]));
+  const missing = [
+    ...expansion.seeds.filter((id) => !byId.has(id)),
+    ...expansion.added.map((a) => a.id),
+  ];
+  const fetched = new Map(
+    (await getChunksByIds(missing)).map((chunk) => [chunk.id, chunk]),
+  );
+
+  const chunks: ContextChunk[] = [
+    ...expansion.seeds.map((id) => {
+      const hit = byId.get(id);
+      if (hit) return { ...hit, via: null };
+      const chunk = fetched.get(id);
+      return chunk ? { ...chunk, similarity: null, via: "旧版の今の版" } : null;
+    }),
+    ...expansion.added.map((a) => {
+      const chunk = fetched.get(a.id);
+      return chunk ? { ...chunk, similarity: null, via: a.reason } : null;
+    }),
+  ].filter((chunk) => chunk !== null);
+
+  return {
+    chunks,
+    facts: expansion.facts.map((fact) => ({
+      ...fact,
+      citations: fact.sources.map(ontology.citation),
+    })),
+  };
 }
