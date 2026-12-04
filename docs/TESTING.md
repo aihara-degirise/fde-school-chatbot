@@ -22,7 +22,7 @@ E2E（Playwright）は未導入（docs/TASKS.md）。
 - 新機能・バグ修正には必ずテストを足す。バグ修正は「再現するテストを先に書く → 直す」の順で行う
 - Client Component は Testing Library でユーザーの操作として書く（`getByRole` を優先し、実装の詳細をテストしない）
 - 時間で動く処理は `vi.useFakeTimers()` と `vi.advanceTimersByTime()` で確かめる。実時間で待たない
-- 外部サービスは使わない。画面のテストは `vi.stubGlobal("fetch", ...)` で /api/chat の UI メッセージストリーム（SSE）を少しずつ流して確かめる（chat.test.tsx の `createChatStream`）。Route Handler のテストは `// @vitest-environment node` で書き、OpenRouter を呼ばない（`@openrouter/ai-sdk-provider` をモックし、`ai/test` の `MockLanguageModelV4` で返事を流す）。Supabase には接続せず、`@/features/chat/chat-store` の `loadMessages` / `saveMessage` を `vi.mock` で差し替える。社内資料の検索（Gemini・pgvector）は `@/features/knowledge/retrieve` の `retrieveKnowledge` を差し替える
+- 外部サービスは使わない。画面のテストは `vi.stubGlobal("fetch", ...)` で /api/chat の UI メッセージストリーム（SSE）を少しずつ流して確かめる（chat.test.tsx の `createChatStream`）。Route Handler のテストは `// @vitest-environment node` で書き、Gemini を呼ばない（`@ai-sdk/google` の `createGoogleGenerativeAI` をモックし、`ai/test` の `MockLanguageModelV4` で返事を流す）。Supabase には接続せず、`@/features/chat/chat-store` の `loadMessages` / `saveMessage` を `vi.mock` で差し替える。社内資料の検索（Gemini・pgvector）は `@/features/knowledge/retrieve` の `retrieveKnowledge` を差し替える
 - RAG の回答の良し悪しは単体テストでは測らない。`pnpm eval:rag` で実際の埋め込み・DB・モデルを使って測る（eval/README.md）
 - 不安定なテストを見つけたら、skip せずに PROGRESS.md の「既知の問題」に書いて原因を直す
 

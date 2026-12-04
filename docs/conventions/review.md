@@ -5,7 +5,7 @@ lint・型・テストの失敗はツールが見るので、ここでは**ツ�
 
 ## セキュリティ
 
-- OpenRouter・Supabase 以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（docs/decisions/0002-ai-sdk-openrouter.md、docs/decisions/0003-supabase-conversation-history.md）。
+- Supabase・Gemini（社内のキー中継）以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（docs/decisions/0003-supabase-conversation-history.md、docs/decisions/0006-gemini-chat-model.md）。
 - Supabase をクライアントのコードから import していないか。テーブルを変えたなら、マイグレーション・docs/DATA_MODEL.md・`src/lib/database.types.ts` がそろっているか。
 - エラーの中身（キー・API の応答本文）がレスポンスや画面に出ていないか。
 - ユーザー入力を `dangerouslySetInnerHTML` で表示していないか。

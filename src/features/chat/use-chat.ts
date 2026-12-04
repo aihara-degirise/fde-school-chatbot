@@ -43,7 +43,7 @@ type UseChatOptions = {
 };
 
 /**
- * 会話の状態と送信。/api/chat（OpenRouter）の返事をストリーミングで受け取り、
+ * 会話の状態と送信。/api/chat（Gemini）の返事をストリーミングで受け取り、
  * 届いた分から messages に反映する。画面側はこのフックの戻り値だけに依存する。
  */
 export function useChat({ conversationId, initialMessages }: UseChatOptions) {

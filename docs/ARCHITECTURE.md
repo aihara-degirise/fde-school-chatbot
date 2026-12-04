@@ -2,7 +2,7 @@
 
 ## 構成
 
-Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し、認証は無い（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索してプロンプトに入れる素朴な RAG（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
+Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し、認証は無い（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索してプロンプトに入れる素朴な RAG（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
@@ -21,6 +21,7 @@ src/
 ├── env.ts                    # サーバー専用の環境変数（zod）。process.env はここでだけ読む
 ├── lib/
 │   ├── supabase.ts           # サーバー専用の Supabase クライアント（secret key）
+│   ├── gemini.ts             # サーバー専用の Gemini のプロバイダ（社内のキー中継）。回答と埋め込みで共用
 │   └── database.types.ts     # テーブルの型（supabase gen types と同じ形）
 ├── app/
 │   ├── layout.tsx            # <html lang="ja">、metadata、viewport（モバイル設定）
@@ -28,12 +29,13 @@ src/
 │   ├── c/[id]/page.tsx       # 会話：DB から発言を読み、<Chat> に渡す
 │   ├── conversations/page.tsx # 会話の一覧（新しい順）
 │   ├── globals.css           # Tailwind v4 とデザイントークン（CSS 変数 → @theme）
-│   └── api/chat/route.ts     # 発言を保存し、OpenRouter を呼び、UI メッセージストリームで返す
+│   └── api/chat/route.ts     # 発言を保存し、社内資料を検索し、Gemini を呼び、UI メッセージストリームで返す
 └── features/
     └── chat/                 # チャット機能。機能ごとにフォルダを分ける
         ├── chat-store.ts     # 会話の保存・読み込み（Supabase を呼ぶのはここだけ。サーバー専用）
         ├── constants.ts      # エラーの案内文・会話の上限・よくある質問
         ├── error-code.ts     # エラー → 画面に出してよいコード（unauthorized・storage など）
+        ├── model.ts          # 回答のモデルと設定（getChatModel。route.ts と評価スクリプトで共用）
         ├── prompt.ts         # システムプロンプト（サーバー専用。route.ts と scripts/rag-eval.mts から import する）
         ├── types.ts
         ├── use-chat.ts       # @ai-sdk/react の useChat を包み、画面用の形にする
@@ -62,7 +64,7 @@ route.ts ── 検証（UUID・ユーザーの発言だけ）
          ── saveMessage(ユーザーの発言)（rpc save_message。会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
          ── retrieveKnowledge(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks 上位 5 件）。
             失敗・5 秒を超えたらログだけ残し、資料なしで答えさせる
-         ── streamText（OpenRouter、instructions = buildSystemPrompt(資料)、直近 20 件）
+         ── streamText（getChatModel：Gemini gemini-4-hydrogen・thinkingLevel low、instructions = buildSystemPrompt(資料)、直近 20 件）
          ◀── UI メッセージストリーム（SSE）。返事の ID はサーバーが採番。エラーはコードだけ（toChatErrorCode）
          ── onEnd：本文があれば saveMessage(返事)。失敗はログだけ
 useChat ── 届いた分から messages を更新 ──▶ <Chat> が吹き出しに足していき、一番下までスクロール
@@ -86,11 +88,10 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 
 `.env.local` に置く（`.env.example` を写す）。`NEXT_PUBLIC_` は付けない。
 
-| 変数                     | 必須   | 意味                                                                                  |
-| ------------------------ | ------ | ------------------------------------------------------------------------------------- |
-| `OPENROUTER_API_KEY`     | はい   | OpenRouter の API キー。無いと画面に「キーが正しくありません」の案内が出る            |
-| `OPENROUTER_MODEL`       | いいえ | 使うモデル。既定は無料モデルのルーター `openrouter/free`                              |
-| `SUPABASE_URL`           | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                 |
-| `SUPABASE_SECRET_KEY`    | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                               |
-| `GOOGLE_GEMINI_BASE_URL` | いいえ | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。無いと社内資料を参照せずに答える |
-| `GEMINI_API_KEY`         | いいえ | 社内のキー中継のキー。サーバー専用                                                    |
+| 変数                     | 必須   | 意味                                                                                                                          |
+| ------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`           | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                                                         |
+| `SUPABASE_SECRET_KEY`    | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                       |
+| `GOOGLE_GEMINI_BASE_URL` | はい   | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。回答と埋め込みに使う。無いと画面に「キーが正しくありません」の案内が出る |
+| `GEMINI_API_KEY`         | はい   | 社内のキー中継のキー。サーバー専用                                                                                            |
+| `GEMINI_CHAT_MODEL`      | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                        |

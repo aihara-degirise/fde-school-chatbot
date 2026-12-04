@@ -30,7 +30,7 @@ function getStatusCode(error: unknown): number | undefined {
   return undefined;
 }
 
-/** OpenRouter 呼び出しのエラーを、画面に出してよい短いコードに変える */
+/** AI（Gemini）呼び出しのエラーを、画面に出してよい短いコードに変える */
 export function toChatErrorCode(error: unknown): ChatErrorCode {
   // 再試行し尽くしたときは RetryError に包まれるので、最後のエラーで判断する
   const cause = RetryError.isInstance(error) ? error.lastError : error;

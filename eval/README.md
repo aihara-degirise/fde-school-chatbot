@@ -37,13 +37,13 @@ RAG の評価用の質問集。knowledge/ の社内資料（就業規則・経�
 ```bash
 pnpm rag:ingest                                           # knowledge/ を取り込み直す（資料を直したら先に実行）
 pnpm eval:rag --retrieval-only                            # 検索だけ測る（AI の回答を作らない。速い）
-pnpm eval:rag --model nvidia/nemotron-3-ultra-550b-a55b:free   # 回答まで測る。モデルは固定する
-pnpm eval:rag --model <id> --label ontology               # 結果のファイル名に付けるラベル（既定は naive）
+pnpm eval:rag                                             # 回答まで測る（本番と同じ Gemini のモデル）
+pnpm eval:rag --label ontology               # 結果のファイル名に付けるラベル（既定は naive）
 ```
 
 結果は `eval/results/<日付>-<ラベル>.md`（分類ごとの表と落ちた問い）と `.json`（問いごとに取り出した条・回答）。比べる基準にする結果はコミットする。
 
-- 無料のルーター（`openrouter/free`）はモデルが毎回変わるので、`--model` で固定する。無料モデルは混むと 429 になり、待ってやり直しても答えが得られない問いは集計から外す（件数を結果に書く）
+- 回答は本番のチャットと同じモデル・設定（`getChatModel`：既定は `gemini-4-hydrogen`、thinkingLevel low）で作る。比べるときは同じモデルで測る。混雑などで待ってやり直しても答えが得られない問いは集計から外す（件数を結果に書く）
 - 回答には揺れがあるので、少しの差で良し悪しを決めない。落ちた問いの回答を JSON で読んで確かめる
 
 ## 測っているもの

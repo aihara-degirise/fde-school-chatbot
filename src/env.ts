@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** 既定は OpenRouter の無料モデルのルーター（その時点で使える無料モデルを自動で選ぶ） */
-export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+/** チャットの回答に使う Gemini のモデルの既定（社内のキー中継で使えるもの。ADR-0006） */
+export const DEFAULT_GEMINI_CHAT_MODEL = "gemini-4-hydrogen";
 
 // 空文字は「未設定」として扱う
 const optionalString = z.preprocess(
@@ -11,14 +11,13 @@ const optionalString = z.preprocess(
 );
 
 const serverEnvSchema = z.object({
-  OPENROUTER_API_KEY: optionalString,
-  OPENROUTER_MODEL: optionalString.transform(
-    (value) => value ?? DEFAULT_OPENROUTER_MODEL,
-  ),
   SUPABASE_URL: optionalString,
   SUPABASE_SECRET_KEY: optionalString,
   GOOGLE_GEMINI_BASE_URL: optionalString,
   GEMINI_API_KEY: optionalString,
+  GEMINI_CHAT_MODEL: optionalString.transform(
+    (value) => value ?? DEFAULT_GEMINI_CHAT_MODEL,
+  ),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -30,10 +29,6 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export function getServerEnv(): ServerEnv {
   return serverEnvSchema.parse({
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
-    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
-    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
-    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL,
-    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     SUPABASE_URL: process.env.SUPABASE_URL,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
@@ -41,5 +36,7 @@ export function getServerEnv(): ServerEnv {
     GOOGLE_GEMINI_BASE_URL: process.env.GOOGLE_GEMINI_BASE_URL,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL,
   });
 }

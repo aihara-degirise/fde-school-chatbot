@@ -24,10 +24,10 @@ vi.mock("@/features/knowledge/retrieve", () => ({
   retrieveKnowledge: vi.fn(),
 }));
 
-// OpenRouter は呼ばず、決まった返事をストリーミングするモデルに差し替える
+// Gemini（社内のキー中継）は呼ばず、決まった返事をストリーミングするモデルに差し替える
 const model = vi.hoisted(() => ({ current: undefined as unknown }));
-vi.mock("@openrouter/ai-sdk-provider", () => ({
-  createOpenRouter: () => () => model.current,
+vi.mock("@ai-sdk/google", () => ({
+  createGoogleGenerativeAI: () => () => model.current,
 }));
 
 const CONVERSATION_ID = "0b6f6c87-f9e5-4d3a-ac2f-827ef655166c";
@@ -73,7 +73,8 @@ const request = (body: unknown) =>
 
 describe("POST /api/chat", () => {
   beforeEach(() => {
-    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_GEMINI_BASE_URL", "https://relay.example/gemini");
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.mocked(loadMessages).mockResolvedValue([]);
     vi.mocked(saveMessage).mockResolvedValue();
     vi.mocked(retrieveKnowledge).mockResolvedValue([]);
@@ -87,8 +88,8 @@ describe("POST /api/chat", () => {
     vi.mocked(retrieveKnowledge).mockReset();
   });
 
-  it("キーが無いときは OpenRouter を呼ばず unauthorized だけを返す", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "");
+  it("キーが無いときは Gemini を呼ばず unauthorized だけを返す", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     const res = await POST(
@@ -301,6 +302,10 @@ describe("POST /api/chat", () => {
     const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
     expect(prompt).toContain("経費規程 第5条（締め日と申請期限）");
     expect(prompt).toContain("経費は毎月末日で締め");
+    // 考える量は low（待ち時間を短くする）
+    expect(mock.doStreamCalls[0].providerOptions).toEqual({
+      google: { thinkingConfig: { thinkingLevel: "low" } },
+    });
   });
 
   it("社内資料の検索に失敗しても、資料なしで返事をする（エラーの中身は出さない）", async () => {

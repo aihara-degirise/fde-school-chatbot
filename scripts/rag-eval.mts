@@ -1,14 +1,14 @@
 // 評価用の質問集（eval/rag/questions.json）で RAG を測り、eval/results/ に結果を書く（eval/README.md）。
 // 使い方:
 //   pnpm eval:rag --retrieval-only        検索だけ（AI の回答を作らない）
-//   pnpm eval:rag --model <OpenRouter のモデル ID> [--label naive] [--delay 2000]
+//   pnpm eval:rag [--model <Gemini のモデル ID>] [--label naive] [--delay 500]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateText } from "ai";
 import { getServerEnv } from "@/env";
+import { getChatModel } from "@/features/chat/model";
 import { buildSystemPrompt } from "@/features/chat/prompt";
 import { formatKnowledgeContext } from "@/features/knowledge/format";
 import {
@@ -32,7 +32,7 @@ const { values: args } = parseArgs({
     "retrieval-only": { type: "boolean", default: false },
     model: { type: "string" },
     label: { type: "string", default: "naive" },
-    delay: { type: "string", default: "2000" },
+    delay: { type: "string", default: "500" },
   },
 });
 
@@ -43,11 +43,9 @@ const { questions } = JSON.parse(
 
 const env = getServerEnv();
 const retrievalOnly = args["retrieval-only"];
-const modelId = args.model ?? env.OPENROUTER_MODEL;
-if (!retrievalOnly && !env.OPENROUTER_API_KEY) {
-  throw new Error("OPENROUTER_API_KEY が無い（--retrieval-only なら不要）");
-}
-const openrouter = createOpenRouter({ apiKey: env.OPENROUTER_API_KEY });
+const modelId = args.model ?? env.GEMINI_CHAT_MODEL;
+// 本番のチャット（route.ts）と同じモデル・同じ設定で答えさせる
+const chat = getChatModel(modelId);
 
 /** 一時的な失敗（中継・DB の 5xx など）は待ってやり直す */
 async function withRetry<T>(label: string, run: () => Promise<T>) {
@@ -113,11 +111,12 @@ for (const q of questions) {
   let answer: string | null = null;
   let answeredBy: string | null = null;
   if (!retrievalOnly) {
-    // 無料モデルは混むと 429 になる。待ってやり直し、それでもだめならその問いは「回答なし」で続ける
+    // 混むと 429 になる。待ってやり直し、それでもだめならその問いは「回答なし」で続ける
     for (let attempt = 1; attempt <= 4 && answer === null; attempt++) {
       try {
         const result = await generateText({
-          model: openrouter(modelId),
+          model: chat.model,
+          providerOptions: chat.providerOptions,
           instructions: buildSystemPrompt(formatKnowledgeContext(retrieved)),
           prompt: q.question,
           maxRetries: 0,

@@ -39,7 +39,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # 社内ヘルプチャット（サンプル商事）
 
-架空の会社「サンプル商事」の社員向け社内ヘルプチャット。Lv.2 で OpenRouter の AI につなぎ、返事をストリーミングで表示する。詳細：docs/PRD.md
+架空の会社「サンプル商事」の社員向け社内ヘルプチャット。AI（Gemini、社内のキー中継経由）が社内資料を参照して答え、返事をストリーミングで表示する。詳細：docs/PRD.md
 
 ## 作業の進め方
 
@@ -51,16 +51,16 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## 技術スタック（決定済み・置き換えない）
 
-| 領域           | 使うもの                                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                  |
-| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                      |
-| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）                                            |
-| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@openrouter/ai-sdk-provider`。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md）                                        |
-| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md） |
-| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                          |
-| Lint/Format    | Biome                                                                                                                                                                      |
-| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                              |
+| 領域           | 使うもの                                                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                                                          |
+| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                                                              |
+| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）                                                                                    |
+| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@ai-sdk/google`（Gemini `gemini-4-hydrogen`、社内のキー中継経由。docs/decisions/0006-gemini-chat-model.md）。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md） |
+| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md）                                         |
+| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                                                                  |
+| Lint/Format    | Biome                                                                                                                                                                                                              |
+| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                                                                      |
 
 **汎用的な機能は自作しない。** 書く前に docs/conventions/libraries.md を見る。表に無いライブラリを足す前にはユーザーに確認し、決まったら表と ADR に書く。
 
@@ -95,7 +95,7 @@ docs 全体の索引は docs/README.md。
 ## ルール
 
 - Server Component を既定にする。`"use client"` は操作・ブラウザ API が必要な末端のコンポーネントだけに付ける。
-- 外部サービスは OpenRouter・Supabase・Gemini（埋め込みだけ。社内のキー中継経由）だけ（どれもサーバーから呼ぶ。Supabase は `src/features/chat/chat-store.ts` と `src/features/knowledge/knowledge-store.ts` からだけ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
+- 外部サービスは Supabase と Gemini（回答と埋め込み。社内のキー中継経由）だけ（どちらもサーバーから呼ぶ。Supabase は `src/features/chat/chat-store.ts` と `src/features/knowledge/knowledge-store.ts` からだけ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
 - テーブルを変えるときは `supabase/migrations/` にマイグレーションを足し、docs/DATA_MODEL.md と `src/lib/database.types.ts` も直す。
 - エラーの中身（キー・API の応答）を画面に出さない。サーバーはエラーコードだけを返し、画面は日本語の案内に置き換える。
 - ユーザー入力はテキストとして表示する。`dangerouslySetInnerHTML` を使わない。

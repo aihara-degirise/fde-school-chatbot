@@ -31,7 +31,7 @@ knowledge/ の社内資料（ADR-0004）を参照して答えるため、RAG を
 
 ## 影響
 
-- 外部サービスは OpenRouter・Supabase・Gemini（社内のキー中継経由。埋め込みだけ）の 3 つになる。どれもサーバーから呼ぶ
+- 外部サービスは OpenRouter・Supabase・Gemini（社内のキー中継経由。埋め込みだけ）の 3 つになる（その後 ADR-0006 で OpenRouter をやめた）。どれもサーバーから呼ぶ
 - knowledge/ を直したら `pnpm rag:ingest` で取り込み直す（自動では反映されない）
 - 埋め込みのモデルや次元を変えたら、マイグレーションの `vector(1536)` と `EMBEDDING_DIMENSIONS` を合わせ、取り込み直して評価し直す
-- 評価の回答は OpenRouter のモデルで作る。無料のルーター（`openrouter/free`）はモデルが毎回変わるので、評価では `--model` で固定する
+- 評価の回答は本番と同じモデルで作る（当初は OpenRouter の無料モデル。ADR-0006 で Gemini に替えた）
