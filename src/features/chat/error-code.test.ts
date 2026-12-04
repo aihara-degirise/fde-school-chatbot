@@ -4,8 +4,10 @@ import { toChatErrorCode } from "./error-code";
 
 const apiError = (statusCode?: number) =>
   new APICallError({
-    message: "OpenRouter error with sk-or-secret",
-    url: "https://openrouter.ai/api/v1/chat/completions",
+    // 社内のキー中継（Gemini）が返すエラーの形。キーが誤っていると 401 UNAUTHENTICATED
+    message:
+      "API Hub のキー（kh-secret）を渡してください（API Hub: invalid_api_key）",
+    url: "https://relay.example/gemini/v1beta/models/gemini-4-hydrogen:streamGenerateContent",
     requestBodyValues: {},
     statusCode,
   });
