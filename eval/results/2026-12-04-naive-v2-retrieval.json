@@ -198,7 +198,7 @@
       "retrieved": [
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7115
+          "similarity": 0.7137
         },
         {
           "id": "REG-FIN-001#14",
@@ -213,8 +213,8 @@
           "similarity": 0.6525
         },
         {
-          "id": "REG-HR-001#13",
-          "similarity": 0.6362
+          "id": "OLD-HR-001#13",
+          "similarity": 0.6432
         }
       ],
       "retrievalHit": true,
@@ -272,15 +272,15 @@
       "retrieved": [
         {
           "id": "OLD-HR-001#11",
-          "similarity": 0.7445
+          "similarity": 0.7471
         },
         {
           "id": "REG-HR-001#11",
-          "similarity": 0.7341
+          "similarity": 0.7399
         },
         {
           "id": "OLD-HR-001#10",
-          "similarity": 0.7221
+          "similarity": 0.7218
         },
         {
           "id": "REG-HR-001#10",
@@ -288,7 +288,7 @@
         },
         {
           "id": "OLD-HR-001#12",
-          "similarity": 0.7038
+          "similarity": 0.7147
         }
       ],
       "retrievalHit": true,
@@ -313,7 +313,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.6957
+          "similarity": 0.695
         },
         {
           "id": "REG-HR-001#15",
@@ -345,12 +345,12 @@
       "sources": ["REG-HR-001#17"],
       "retrieved": [
         {
-          "id": "OLD-HR-001#17",
-          "similarity": 0.7256
-        },
-        {
           "id": "REG-HR-001#17",
           "similarity": 0.715
+        },
+        {
+          "id": "OLD-HR-001#17",
+          "similarity": 0.7142
         },
         {
           "id": "REG-HR-001#18",
@@ -383,19 +383,19 @@
       "retrieved": [
         {
           "id": "OLD-HR-001#17",
-          "similarity": 0.7163
+          "similarity": 0.7153
         },
         {
           "id": "REG-HR-001#17",
           "similarity": 0.7093
         },
         {
-          "id": "REG-HR-001#18",
-          "similarity": 0.6585
+          "id": "OLD-HR-001#18",
+          "similarity": 0.663
         },
         {
-          "id": "OLD-HR-001#18",
-          "similarity": 0.658
+          "id": "REG-HR-001#18",
+          "similarity": 0.6585
         },
         {
           "id": "REG-HR-001#21",
@@ -423,20 +423,20 @@
           "similarity": 0.7582
         },
         {
-          "id": "REG-HR-001#17",
-          "similarity": 0.7024
+          "id": "OLD-HR-001#17",
+          "similarity": 0.7048
         },
         {
-          "id": "OLD-HR-001#17",
-          "similarity": 0.702
+          "id": "REG-HR-001#17",
+          "similarity": 0.7024
         },
         {
           "id": "REG-HR-001#20",
           "similarity": 0.6901
         },
         {
-          "id": "REG-HR-001#18",
-          "similarity": 0.6849
+          "id": "OLD-HR-001#18",
+          "similarity": 0.6874
         }
       ],
       "retrievalHit": true,
@@ -465,11 +465,11 @@
         },
         {
           "id": "OLD-HR-001#18",
-          "similarity": 0.7227
+          "similarity": 0.719
         },
         {
           "id": "OLD-HR-001#17",
-          "similarity": 0.6992
+          "similarity": 0.6918
         },
         {
           "id": "REG-HR-001#17",
@@ -498,19 +498,19 @@
         },
         {
           "id": "OLD-HR-001#18",
-          "similarity": 0.7262
+          "similarity": 0.727
         },
         {
           "id": "REG-HR-001#19",
           "similarity": 0.6915
         },
         {
-          "id": "OLD-HR-001#17",
-          "similarity": 0.6853
-        },
-        {
           "id": "REG-HR-001#20",
           "similarity": 0.681
+        },
+        {
+          "id": "OLD-HR-001#17",
+          "similarity": 0.6807
         }
       ],
       "retrievalHit": true,
@@ -531,7 +531,7 @@
       "retrieved": [
         {
           "id": "OLD-HR-001#12",
-          "similarity": 0.8092
+          "similarity": 0.8166
         },
         {
           "id": "REG-HR-001#12",
@@ -539,15 +539,15 @@
         },
         {
           "id": "OLD-HR-001#11",
-          "similarity": 0.7322
+          "similarity": 0.7319
         },
         {
           "id": "REG-HR-001#11",
-          "similarity": 0.7263
+          "similarity": 0.7267
         },
         {
-          "id": "OLD-HR-001#10",
-          "similarity": 0.7183
+          "id": "REG-HR-001#14",
+          "similarity": 0.7174
         }
       ],
       "retrievalHit": true,
@@ -576,15 +576,15 @@
         },
         {
           "id": "OLD-HR-001#13",
-          "similarity": 0.6906
+          "similarity": 0.6965
         },
         {
           "id": "REG-SEC-001#7",
           "similarity": 0.6873
         },
         {
-          "id": "OLD-HR-001#10",
-          "similarity": 0.6747
+          "id": "REG-HR-001#10",
+          "similarity": 0.6717
         }
       ],
       "retrievalHit": true,
@@ -765,7 +765,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.6304
+          "similarity": 0.6267
         },
         {
           "id": "REG-FIN-001#11",
@@ -794,7 +794,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7236
+          "similarity": 0.7259
         },
         {
           "id": "REG-HR-001#15",
@@ -1085,12 +1085,12 @@
       "sources": ["REG-HR-001#2"],
       "retrieved": [
         {
-          "id": "OLD-HR-001#17",
-          "similarity": 0.7105
-        },
-        {
           "id": "REG-HR-001#17",
           "similarity": 0.7037
+        },
+        {
+          "id": "OLD-HR-001#17",
+          "similarity": 0.7033
         },
         {
           "id": "REG-HR-001#18",
@@ -1134,12 +1134,12 @@
           "similarity": 0.5341
         },
         {
-          "id": "OLD-HR-001#17",
-          "similarity": 0.5253
+          "id": "OLD-HR-001#改定履歴",
+          "similarity": 0.5273
         },
         {
-          "id": "REG-HR-001#21",
-          "similarity": 0.5235
+          "id": "OLD-HR-001#17",
+          "similarity": 0.5265
         }
       ],
       "retrievalHit": null,
@@ -1322,7 +1322,7 @@
         },
         {
           "id": "OLD-HR-001#17",
-          "similarity": 0.7136
+          "similarity": 0.714
         },
         {
           "id": "REG-HR-001#17",
@@ -1614,7 +1614,7 @@
       "retrieved": [
         {
           "id": "OLD-HR-001#17",
-          "similarity": 0.7458
+          "similarity": 0.7395
         },
         {
           "id": "REG-HR-001#17",
@@ -1650,20 +1650,20 @@
       "sources": ["REG-HR-001#12"],
       "retrieved": [
         {
+          "id": "OLD-HR-001#12",
+          "similarity": 0.7943
+        },
+        {
           "id": "REG-HR-001#12",
           "similarity": 0.7845
         },
         {
-          "id": "OLD-HR-001#12",
-          "similarity": 0.7829
-        },
-        {
           "id": "OLD-HR-001#11",
-          "similarity": 0.7037
+          "similarity": 0.7051
         },
         {
           "id": "REG-HR-001#11",
-          "similarity": 0.7009
+          "similarity": 0.7021
         },
         {
           "id": "REG-HR-001#14",
@@ -1692,11 +1692,11 @@
         },
         {
           "id": "OLD-HR-001#18",
-          "similarity": 0.7048
+          "similarity": 0.7128
         },
         {
           "id": "OLD-HR-001#17",
-          "similarity": 0.6982
+          "similarity": 0.6968
         },
         {
           "id": "REG-HR-001#17",
@@ -1729,7 +1729,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7935
+          "similarity": 0.7863
         },
         {
           "id": "REG-HR-001#15",
@@ -1740,8 +1740,8 @@
           "similarity": 0.7474
         },
         {
-          "id": "OLD-HR-001#10",
-          "similarity": 0.7399
+          "id": "REG-HR-001#10",
+          "similarity": 0.7318
         }
       ],
       "retrievalHit": true,
@@ -1770,15 +1770,15 @@
         },
         {
           "id": "OLD-HR-001#13",
-          "similarity": 0.6724
+          "similarity": 0.6764
+        },
+        {
+          "id": "OLD-HR-001#11",
+          "similarity": 0.6709
         },
         {
           "id": "REG-HR-001#10",
           "similarity": 0.6676
-        },
-        {
-          "id": "OLD-HR-001#11",
-          "similarity": 0.667
         }
       ],
       "retrievalHit": true,
@@ -1850,7 +1850,7 @@
       "retrieved": [
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7677
+          "similarity": 0.767
         },
         {
           "id": "REG-HR-001#15",
@@ -1896,7 +1896,7 @@
         },
         {
           "id": "OLD-HR-001#2",
-          "similarity": 0.7302
+          "similarity": 0.7337
         },
         {
           "id": "REG-HR-001#2",
@@ -1933,7 +1933,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7924
+          "similarity": 0.7898
         },
         {
           "id": "REG-HR-001#15",
@@ -1944,8 +1944,8 @@
           "similarity": 0.7564
         },
         {
-          "id": "REG-HR-001#11",
-          "similarity": 0.7284
+          "id": "REG-HR-001#10",
+          "similarity": 0.7248
         }
       ],
       "retrievalHit": true,
@@ -1970,7 +1970,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7661
+          "similarity": 0.7606
         },
         {
           "id": "REG-HR-001#15",
@@ -2007,7 +2007,7 @@
         },
         {
           "id": "OLD-HR-001#15",
-          "similarity": 0.7359
+          "similarity": 0.7311
         },
         {
           "id": "REG-PAY-001#9",
@@ -2019,7 +2019,7 @@
         },
         {
           "id": "REG-HR-001#11",
-          "similarity": 0.6885
+          "similarity": 0.6871
         }
       ],
       "retrievalHit": true,
