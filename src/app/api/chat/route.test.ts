@@ -8,7 +8,7 @@ import {
   MAX_HISTORY_MESSAGES,
   MAX_MESSAGE_LENGTH,
 } from "@/features/chat/constants";
-import { retrieveKnowledge } from "@/features/knowledge/retrieve";
+import { retrieveWithOntology } from "@/features/knowledge/retrieve";
 import { POST } from "./route";
 
 // DB（Supabase）には接続しない。本文の取り出しなどの純粋関数は本物を使う
@@ -21,7 +21,7 @@ vi.mock("@/features/chat/chat-store", async (importOriginal) => ({
 // 社内資料の検索（Gemini・Supabase）は呼ばない
 vi.mock("@/features/knowledge/retrieve", () => ({
   RETRIEVAL_TIMEOUT_MS: 5000,
-  retrieveKnowledge: vi.fn(),
+  retrieveWithOntology: vi.fn(),
 }));
 
 // Gemini（社内のキー中継）は呼ばず、決まった返事をストリーミングするモデルに差し替える
@@ -77,7 +77,10 @@ describe("POST /api/chat", () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.mocked(loadMessages).mockResolvedValue([]);
     vi.mocked(saveMessage).mockResolvedValue();
-    vi.mocked(retrieveKnowledge).mockResolvedValue([]);
+    vi.mocked(retrieveWithOntology).mockResolvedValue({
+      chunks: [],
+      facts: [],
+    });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {
@@ -85,7 +88,7 @@ describe("POST /api/chat", () => {
     vi.restoreAllMocks();
     vi.mocked(loadMessages).mockReset();
     vi.mocked(saveMessage).mockReset();
-    vi.mocked(retrieveKnowledge).mockReset();
+    vi.mocked(retrieveWithOntology).mockReset();
   });
 
   it("キーが無いときは Gemini を呼ばず unauthorized だけを返す", async () => {
@@ -270,19 +273,29 @@ describe("POST /api/chat", () => {
     );
   });
 
-  it("最新の発言で社内資料を検索し、引用名付きでシステムプロンプトに入れる", async () => {
-    vi.mocked(retrieveKnowledge).mockResolvedValue([
-      {
-        id: "REG-FIN-001#5",
-        docId: "REG-FIN-001",
-        docTitle: "経費規程",
-        anchor: "5",
-        heading: "第5条（締め日と申請期限）",
-        content: "経費規程 / 第2章 / 第5条\n\n経費は毎月末日で締め…",
-        effectiveDate: "2026-04-01",
-        similarity: 0.8,
-      },
-    ]);
+  it("最新の発言で社内資料を検索し、条と事実を引用名付きでシステムプロンプトに入れる", async () => {
+    vi.mocked(retrieveWithOntology).mockResolvedValue({
+      chunks: [
+        {
+          id: "REG-FIN-001#5",
+          docId: "REG-FIN-001",
+          docTitle: "経費規程",
+          anchor: "5",
+          heading: "第5条（締め日と申請期限）",
+          content: "経費規程 / 第2章 / 第5条\n\n経費は毎月末日で締め…",
+          effectiveDate: "2026-04-01",
+          similarity: 0.8,
+          via: null,
+        },
+      ],
+      facts: [
+        {
+          text: "経理課の社員の所属長は経理課長 小林 由美",
+          sources: ["REG-ORG-001#4"],
+          citations: ["組織規程 第4条（役職者）"],
+        },
+      ],
+    });
     const mock = replyModel("末日締めです");
     model.current = mock;
 
@@ -295,13 +308,16 @@ describe("POST /api/chat", () => {
 
     expect(res.status).toBe(200);
     expect(await res.text()).toContain("末日締めです");
-    const [question, options] = vi.mocked(retrieveKnowledge).mock.calls[0];
+    const [question, options] = vi.mocked(retrieveWithOntology).mock.calls[0];
     expect(question).toBe("締め日は？");
     // 検索には時間の上限を付ける（中継が止まっても返事を待たせない）
     expect(options?.abortSignal).toBeInstanceOf(AbortSignal);
     const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
     expect(prompt).toContain("経費規程 第5条（締め日と申請期限）");
     expect(prompt).toContain("経費は毎月末日で締め");
+    expect(prompt).toContain(
+      "経理課の社員の所属長は経理課長 小林 由美〔組織規程 第4条（役職者）〕",
+    );
     // 考える量は low（待ち時間を短くする）
     expect(mock.doStreamCalls[0].providerOptions).toEqual({
       google: { thinkingConfig: { thinkingLevel: "low" } },
@@ -309,7 +325,7 @@ describe("POST /api/chat", () => {
   });
 
   it("社内資料の検索に失敗しても、資料なしで返事をする（エラーの中身は出さない）", async () => {
-    vi.mocked(retrieveKnowledge).mockRejectedValue(
+    vi.mocked(retrieveWithOntology).mockRejectedValue(
       new Error("secret embedding error"),
     );
     const mock = replyModel("担当部署に確認してください");

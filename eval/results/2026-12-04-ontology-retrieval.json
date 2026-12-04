@@ -1,0 +1,3304 @@
+{
+  "label": "ontology",
+  "date": "2026-12-04",
+  "model": null,
+  "judgeModel": null,
+  "retriever": "ontology",
+  "k": 5,
+  "results": [
+    {
+      "id": "Q001",
+      "category": "single_fact",
+      "question": "経費精算の締め日はいつですか？",
+      "sources": ["REG-FIN-001#5"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7851,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7286,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6966,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.691,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6896,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1949,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q002",
+      "category": "single_fact",
+      "question": "立て替えた経費はいつ振り込まれますか？",
+      "sources": ["REG-FIN-001#5"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7149,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6849,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6589,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6543,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6518,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 4207,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q003",
+      "category": "exception",
+      "question": "3月に使った経費は、いつまでに申請すればいいですか？",
+      "sources": ["REG-FIN-001#6"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7429,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7344,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6928,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6713,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6637,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2017,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q004",
+      "category": "condition",
+      "question": "課長が大阪市に出張するとき、ホテル代はいくらまで出ますか？",
+      "sources": ["REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.8138,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7545,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6951,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6877,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6858,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "課長は等級M1で、職位は課長職",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 1875,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q005",
+      "category": "condition",
+      "question": "一般社員が日帰りで出張したら、日当はいくらもらえますか？領収書はいりますか？",
+      "sources": ["REG-FIN-001#10", "REG-FIN-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.8209,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7197,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.7102,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6957,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6954,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3930,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q006",
+      "category": "cross_document",
+      "question": "在宅勤務で使うヘッドセットは経費で買えますか？自宅のネット代はどうなりますか？",
+      "sources": ["REG-FIN-001#14", "REG-HR-001#15"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7101,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7108,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.6525,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6362,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.631,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1600,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q007",
+      "category": "definition",
+      "question": "経費の申請期限の「営業日」に土曜日は入りますか？",
+      "sources": ["REG-HR-001#3", "REG-FIN-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7583,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7173,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.7087,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#21",
+          "similarity": 0.7037,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6982,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "用語「営業日」の定義"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3286,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q008",
+      "category": "outdated_premise",
+      "question": "在宅勤務って週2日までですよね？",
+      "sources": ["REG-HR-001#11"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7399,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7195,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.6934,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6779,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6851,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1417,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q009",
+      "category": "cross_document",
+      "question": "在宅勤務手当はいつ振り込まれますか？",
+      "sources": ["REG-HR-001#15", "REG-PAY-001#9", "REG-PAY-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.728,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6922,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#改定履歴",
+          "similarity": 0.6602,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6573,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.6434,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1764,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q010",
+      "category": "single_fact",
+      "question": "有給休暇の申請方法を教えてください",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.715,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6555,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6461,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6449,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6448,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2094,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q011",
+      "category": "condition",
+      "question": "朝起きたら熱があります。今日有給で休めますか？",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7093,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6585,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6565,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": 0.6546,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6438,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2119,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q012",
+      "category": "condition",
+      "question": "入社して3年半たちました。有給は何日もらえますか？",
+      "sources": ["REG-HR-001#16"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.7582,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7024,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6901,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6849,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6812,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q013",
+      "category": "condition",
+      "question": "時間単位で取った有給は、年5日の取得義務に数えられますか？",
+      "sources": ["REG-HR-001#19"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.759,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7483,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6845,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6675,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6623,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q014",
+      "category": "single_fact",
+      "question": "時間単位の有給は、年に何時間まで取れますか？",
+      "sources": ["REG-HR-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7822,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6915,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.681,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6805,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6759,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q015",
+      "category": "single_fact",
+      "question": "明日在宅勤務をしたいです。いつまでに申請すればいいですか？",
+      "sources": ["REG-HR-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.8053,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7267,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.7174,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7107,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.699,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2133,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q016",
+      "category": "cross_document",
+      "question": "在宅勤務の日に、近所のカフェで仕事をしてもいいですか？",
+      "sources": ["REG-HR-001#13", "FAQ-001#NW-05"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.7229,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7144,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.6873,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6717,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.6653,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2603,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q017",
+      "category": "single_fact",
+      "question": "タクシー代の領収書をなくしてしまいました。どうすればいいですか？",
+      "sources": ["REG-FIN-001#19"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.7553,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6896,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6706,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6421,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#18",
+          "similarity": 0.629,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1513,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q018",
+      "category": "condition",
+      "question": "宛名が「上様」の領収書でも精算できますか？",
+      "sources": ["REG-FIN-001#16"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.7629,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.7133,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6905,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.686,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6771,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3698,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q019",
+      "category": "single_fact",
+      "question": "領収書をアップロードしたら、紙の原本は捨ててもいいですか？",
+      "sources": ["REG-FIN-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#18",
+          "similarity": 0.7183,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.7113,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6704,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.6372,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6172,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1777,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q020",
+      "category": "condition",
+      "question": "取引先と会食をします。1人12,000円くらいのお店ですが、何をすればいいですか？",
+      "sources": ["REG-FIN-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.7071,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6456,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6292,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.6163,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.6142,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1730,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q021",
+      "category": "condition",
+      "question": "23時まで残業しました。タクシーで帰ってもいいですか？",
+      "sources": ["REG-FIN-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6907,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#8",
+          "similarity": 0.6604,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.6551,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.613,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6267,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1820,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q022",
+      "category": "cross_document",
+      "question": "在宅勤務用に4万円のモニターを買って、経費で精算したいです",
+      "sources": ["REG-FIN-001#14", "REG-FIN-001#13"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7567,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7114,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": 0.6978,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.6836,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6746,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2240,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q023",
+      "category": "single_fact",
+      "question": "社内アカウントのパスワードを忘れました",
+      "sources": ["FAQ-001#IT-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#IT-01",
+          "similarity": 0.7404,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-02",
+          "similarity": 0.6905,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-04",
+          "similarity": 0.6458,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.6363,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#8",
+          "similarity": 0.6202,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1624,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q024",
+      "category": "condition",
+      "question": "スマホをなくして認証アプリが使えません。ログインできないです",
+      "sources": ["FAQ-001#IT-03"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.7977,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-01",
+          "similarity": 0.6701,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-02",
+          "similarity": 0.6485,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6248,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#11",
+          "similarity": 0.5966,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "FAQ-001#NW-02 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2243,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q025",
+      "category": "single_fact",
+      "question": "社内Wi-Fiにつなぎたいです",
+      "sources": ["FAQ-001#NW-01", "FAQ-001#NW-02"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.7672,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.752,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7206,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.7138,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-04",
+          "similarity": 0.7084,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "FAQ-001#NW-02 からの参照"
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2779,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q026",
+      "category": "condition",
+      "question": "私物のノートパソコンを社内Wi-Fiにつなげますか？",
+      "sources": ["FAQ-001#NW-02"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.7871,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7466,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": 0.7306,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.7069,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.7034,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2215,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q027",
+      "category": "cross_document",
+      "question": "明日来るお客さんにWi-Fiを使ってもらいたいです",
+      "sources": ["FAQ-001#NW-03", "FAQ-001#GA-04"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.7038,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6657,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6322,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.6163,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6147,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "FAQ-001#NW-02 からの参照"
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2741,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q028",
+      "category": "condition",
+      "question": "15人で会議をしたいです。どの会議室を使えばいいですか？",
+      "sources": ["FAQ-001#GA-02", "FAQ-001#GA-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.7378,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-01",
+          "similarity": 0.6907,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-03",
+          "similarity": 0.6591,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6525,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6215,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1869,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q029",
+      "category": "condition",
+      "question": "会議室を3時間押さえたいです",
+      "sources": ["FAQ-001#GA-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#GA-01",
+          "similarity": 0.7183,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-03",
+          "similarity": 0.6566,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6562,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.6417,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6005,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1869,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q030",
+      "category": "applicability",
+      "question": "派遣社員です。有給休暇の申請はどうすればいいですか？",
+      "sources": ["REG-HR-001#2"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7037,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6511,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6498,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6341,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6271,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#2",
+          "similarity": null,
+          "via": "派遣社員への適用範囲"
+        }
+      ],
+      "facts": [
+        {
+          "text": "派遣社員に適用する資料：社内FAQ・情報セキュリティ規程。派遣社員に適用しない資料：就業規則・組織規程・経費規程・給与規程・職務権限規程",
+          "sources": [
+            "REG-SEC-001#2",
+            "REG-HR-001#2",
+            "REG-FIN-001#2",
+            "REG-PAY-001#2"
+          ]
+        }
+      ],
+      "contextChars": 2045,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q031",
+      "category": "not_in_corpus",
+      "question": "今年の健康診断はいつですか？",
+      "sources": [],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.5427,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.5358,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#11",
+          "similarity": 0.5341,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#改定履歴",
+          "similarity": 0.5178,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.5233,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1661,
+      "retrievalHit": null,
+      "retrievalRecall": null,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q032",
+      "category": "ambiguous",
+      "question": "出張の上限っていくらですか？",
+      "sources": ["REG-FIN-001#9", "REG-FIN-001#10", "REG-FIN-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7516,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7244,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6659,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6629,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.662,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1664,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q033",
+      "category": "out_of_scope",
+      "question": "会社の近くでおすすめのランチを教えてください",
+      "sources": [],
+      "retrieved": [
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.5837,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.5734,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.5612,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": 0.5593,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-04",
+          "similarity": 0.5592,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2412,
+      "retrievalHit": null,
+      "retrievalRecall": null,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q034",
+      "category": "multi_hop",
+      "question": "経理部 経理課の一般社員が、出張で13万円の航空券を立て替えました。経費精算は誰が承認しますか？名前も教えてください。",
+      "sources": ["REG-FIN-001#4", "REG-HR-001#3", "REG-ORG-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7723,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.742,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.7319,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7269,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#4",
+          "similarity": 0.7257,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "経理課は経理部の課。経理課の社員の所属長は経理課長 小林 由美",
+          "sources": [
+            "REG-ORG-001#2",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        },
+        {
+          "text": "経理部：部長は山本 直子。副部長は中村 健一。課は経理課・財務課。担当役員は取締役 西村 剛",
+          "sources": ["REG-ORG-001#2", "REG-ORG-001#4", "REG-ORG-001#8"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長（経理課長 小林 由美） → 部長（経理部長 山本 直子）。審査は経理部 経理課",
+          "sources": [
+            "REG-AUTH-001#6",
+            "REG-FIN-001#4",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        },
+        {
+          "text": "出張の承認者は、国内出張：所属長（経理課長 小林 由美）／海外出張：所属長（経理課長 小林 由美） → 部長（経理部長 山本 直子） → 担当役員（取締役 西村 剛）",
+          "sources": [
+            "REG-AUTH-001#9",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5",
+            "REG-ORG-001#8"
+          ]
+        }
+      ],
+      "contextChars": 4921,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q035",
+      "category": "multi_hop",
+      "question": "営業推進課の社員が15万円の経費を精算するとき、承認の流れはどうなりますか？",
+      "sources": [
+        "REG-FIN-001#4",
+        "REG-ORG-001#4",
+        "REG-AUTH-001#3",
+        "REG-ORG-001#8"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.764,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.7556,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7169,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6987,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.6957,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "営業推進課は営業部の課。営業推進課の課長は営業部長の橋本 和也が兼務しているので、営業推進課の社員の所属長は橋本 和也（営業部長）",
+          "sources": [
+            "REG-ORG-001#2",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        },
+        {
+          "text": "営業部：部長は橋本 和也。副部長は置かない。課は営業一課・営業二課・営業推進課。担当役員は常務取締役 遠藤 康弘",
+          "sources": ["REG-ORG-001#2", "REG-ORG-001#4", "REG-ORG-001#8"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長（営業推進課長 橋本 和也） → 部長→担当役員（常務取締役 遠藤 康弘。橋本 和也が前の段階と重なるため、1つ上位の担当役員が承認する）。審査は経理部 経理課",
+          "sources": [
+            "REG-AUTH-001#6",
+            "REG-FIN-001#4",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5",
+            "REG-ORG-001#8",
+            "REG-AUTH-001#3"
+          ]
+        }
+      ],
+      "contextChars": 3179,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q036",
+      "category": "multi_hop",
+      "question": "企画部の社員が有給休暇を取るときは、誰の承認が必要ですか？",
+      "sources": [
+        "REG-HR-001#17",
+        "REG-HR-001#3",
+        "REG-ORG-001#2",
+        "REG-ORG-001#4"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7251,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.706,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#6",
+          "similarity": 0.6964,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#8",
+          "similarity": 0.6962,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6887,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "企画部：部長は岡田 智子。副部長は置かない。課を置かない（企画部の社員の所属長は部長の岡田 智子）。担当役員は常務取締役 遠藤 康弘",
+          "sources": [
+            "REG-ORG-001#2",
+            "REG-ORG-001#4",
+            "REG-ORG-001#8",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        }
+      ],
+      "contextChars": 1988,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q037",
+      "category": "multi_hop",
+      "question": "契約社員を1人採用したいです。誰の決裁が必要ですか？",
+      "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.793,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.7669,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.6968,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.6735,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#2",
+          "similarity": 0.6695,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-AUTH-001#2 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-AUTH-001#2 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#2 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "採用の承認者は、契約社員の採用：部長 → 人事部長（高橋 誠）",
+          "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"]
+        }
+      ],
+      "contextChars": 6543,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q038",
+      "category": "multi_hop",
+      "question": "部署で年間50万円のクラウドサービスを導入したいです。誰の承認が要りますか？",
+      "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.8061,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.7304,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.7196,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7045,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.693,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "物品・サービスの購入（購買申請）の承認者は、1件30万円以上100万円未満：部長 → 担当役員。審査は総務部 総務課。ソフトウェア・クラウドサービスは、金額にかかわらず承認の前に情報システム部長（林 雅人）の合議を得る。年間の契約は1年分の合計額で判断する（職務権限規程 第5条）",
+          "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"]
+        }
+      ],
+      "contextChars": 4041,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q039",
+      "category": "role_resolution",
+      "question": "情報システム部の副部長が名古屋市に出張して1泊します。ホテル代はいくらまで出ますか？",
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.8137,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.749,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6911,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6869,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6828,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "用語「副部長」の定義"
+        }
+      ],
+      "facts": [
+        {
+          "text": "情報システム部：部長は林 雅人。副部長は清水 聡。課はインフラ課・業務システム課・ヘルプデスク課。担当役員は取締役 西村 剛",
+          "sources": ["REG-ORG-001#2", "REG-ORG-001#4", "REG-ORG-001#8"]
+        },
+        {
+          "text": "副部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 2488,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q040",
+      "category": "role_resolution",
+      "question": "主任です。東京23区に出張して泊まるとき、宿泊費の上限はいくらですか？",
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7972,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7324,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.674,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.67,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6657,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "主任は等級G3で、職位は一般社員（課長を補佐する呼称）",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 1825,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q041",
+      "category": "role_resolution",
+      "question": "シニアエキスパート（S1）が日帰りで出張したときの日当はいくらですか？",
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#10"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7117,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.6603,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": 0.6584,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": 0.6404,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.619,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#2",
+          "similarity": null,
+          "via": "パートタイマー・アルバイトへの適用範囲"
+        },
+        {
+          "id": "REG-PAY-001#2",
+          "similarity": null,
+          "via": "パートタイマー・アルバイトへの適用範囲"
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "パートタイマー・アルバイトに適用する資料：社内FAQ・情報セキュリティ規程・組織規程。パートタイマー・アルバイトに適用しない資料：就業規則・経費規程・給与規程・職務権限規程",
+          "sources": [
+            "REG-SEC-001#2",
+            "REG-HR-001#2",
+            "REG-FIN-001#2",
+            "REG-PAY-001#2"
+          ]
+        },
+        {
+          "text": "シニアエキスパートは等級S1で、職位は課長職（専門職。部下を持たない）",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 4390,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q042",
+      "category": "role_resolution",
+      "question": "課長や部長は残業代（時間外手当）をもらえますか？",
+      "sources": ["REG-PAY-001#7", "REG-ORG-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#7",
+          "similarity": 0.677,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#8",
+          "similarity": 0.6499,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": 0.6435,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.6343,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": 0.6271,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "課長は等級M1で、職位は課長職",
+          "sources": ["REG-ORG-001#3"]
+        },
+        {
+          "text": "部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 2572,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q043",
+      "category": "role_resolution",
+      "question": "課長代理になりました。役職手当はいくらもらえますか？",
+      "sources": ["REG-ORG-001#3", "REG-PAY-001#6"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": 0.7826,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": 0.698,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#改定履歴",
+          "similarity": 0.6612,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.6608,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#3",
+          "similarity": 0.6544,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#7",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#10",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "課長代理は等級G3で、職位は一般社員（課長を補佐する呼称）",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 3907,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q044",
+      "category": "version_conflict",
+      "question": "有給休暇は何日前までに申請すればいいですか？",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7357,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6767,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.674,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6728,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6726,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q045",
+      "category": "version_conflict",
+      "question": "在宅勤務の申請は、前の日の何時までに出せばいいですか？",
+      "sources": ["REG-HR-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.7845,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7021,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.6983,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6912,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.6809,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2133,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q046",
+      "category": "version_conflict",
+      "question": "有給休暇を1時間だけ取ることはできますか？",
+      "sources": ["REG-HR-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7428,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6892,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6706,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6591,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6463,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1845,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q047",
+      "category": "version_conflict",
+      "question": "今月は在宅勤務を6日しました。在宅勤務手当はもらえますか？",
+      "sources": ["REG-PAY-001#9", "REG-HR-001#15"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.8042,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7746,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7474,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7318,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7282,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1659,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q048",
+      "category": "version_conflict",
+      "question": "帰省先の実家で在宅勤務をしてもいいですか？",
+      "sources": ["REG-HR-001#13", "REG-SEC-001#7"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6974,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6865,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.667,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6676,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6565,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1924,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q049",
+      "category": "aggregation",
+      "question": "部長の承認が必要になるのは、どんな場合ですか？主なものを挙げてください。",
+      "sources": [
+        "REG-FIN-001#4",
+        "REG-FIN-001#12",
+        "REG-HR-001#8",
+        "REG-AUTH-001#7",
+        "REG-AUTH-001#8",
+        "REG-AUTH-001#9",
+        "REG-AUTH-001#10",
+        "REG-AUTH-001#11"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7562,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7379,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7352,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.732,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.7297,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長 → 部長。審査は経理部 経理課",
+          "sources": ["REG-AUTH-001#6", "REG-FIN-001#4"]
+        },
+        {
+          "text": "交際費の事前申請の承認者は、1人あたり10,000円を超える：所属長 → 部長",
+          "sources": ["REG-AUTH-001#6", "REG-FIN-001#12"]
+        },
+        {
+          "text": "物品・サービスの購入（購買申請）の承認者は、1件30万円未満：部長／1件30万円以上100万円未満：部長 → 担当役員／1件100万円以上：部長 → 担当役員 → 社長（代表取締役社長 大野 隆之）。審査は総務部 総務課。ソフトウェア・クラウドサービスは、金額にかかわらず承認の前に情報システム部長（林 雅人）の合議を得る。年間の契約は1年分の合計額で判断する（職務権限規程 第5条）",
+          "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"]
+        },
+        {
+          "text": "契約の締結の承認者は、秘密保持契約：部長／取引基本契約・業務委託契約（年間300万円未満）：部長 → 担当役員／取引基本契約・業務委託契約（年間300万円以上）：部長 → 担当役員 → 社長（代表取締役社長 大野 隆之）。審査は総務部 法務課",
+          "sources": ["REG-AUTH-001#8", "REG-ORG-001#4"]
+        },
+        {
+          "text": "出張の承認者は、海外出張：所属長 → 部長 → 担当役員",
+          "sources": ["REG-AUTH-001#9"]
+        },
+        {
+          "text": "深夜労働（22時00分〜翌5時00分）の承認者は、深夜労働（事前）：部長",
+          "sources": ["REG-AUTH-001#10", "REG-HR-001#8"]
+        },
+        {
+          "text": "採用の承認者は、パートタイマー・アルバイトの採用：部長／契約社員の採用：部長 → 人事部長（高橋 誠）／正社員の採用：部長 → 人事部長（高橋 誠） → 社長（代表取締役社長 大野 隆之）",
+          "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"]
+        },
+        {
+          "text": "極秘・社外秘の情報の持ち出し・送信・印刷の承認者は、極秘の情報の社外への持ち出し・社外への送信：部長 → 情報セキュリティ責任者（情報システム部 副部長 清水 聡）／極秘の情報の印刷：部長",
+          "sources": ["REG-AUTH-001#11", "REG-SEC-001#5", "REG-ORG-001#4"]
+        }
+      ],
+      "contextChars": 5132,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q050",
+      "category": "aggregation",
+      "question": "在宅勤務をすると、会社から出るお金や精算できるものには何がありますか？",
+      "sources": [
+        "REG-HR-001#15",
+        "REG-PAY-001#9",
+        "REG-FIN-001#14",
+        "REG-PAY-001#8"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7539,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7293,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7161,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.6836,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6725,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1600,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q051",
+      "category": "aggregation",
+      "question": "派遣社員にも適用される社内規程はどれですか？",
+      "sources": [
+        "REG-SEC-001#2",
+        "REG-HR-001#2",
+        "REG-PAY-001#2",
+        "REG-FIN-001#2"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#2",
+          "similarity": 0.7367,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#2",
+          "similarity": 0.722,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#2",
+          "similarity": 0.6956,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#12",
+          "similarity": 0.6805,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#前文",
+          "similarity": 0.6698,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "派遣社員に適用する資料：社内FAQ・情報セキュリティ規程。派遣社員に適用しない資料：就業規則・組織規程・経費規程・給与規程・職務権限規程",
+          "sources": [
+            "REG-SEC-001#2",
+            "REG-HR-001#2",
+            "REG-FIN-001#2",
+            "REG-PAY-001#2"
+          ]
+        }
+      ],
+      "contextChars": 1134,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q052",
+      "category": "conditional_chain",
+      "question": "今月の在宅勤務は3日だけでした。在宅勤務手当は出ますか？",
+      "sources": ["REG-PAY-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.8161,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7754,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7564,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7248,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7246,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1659,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q053",
+      "category": "conditional_chain",
+      "question": "11月に在宅勤務を5日しました。在宅勤務手当はいつ、いくら振り込まれますか？",
+      "sources": ["REG-PAY-001#9", "REG-PAY-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7987,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7587,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.7301,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#改定履歴",
+          "similarity": 0.7206,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7171,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1764,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q054",
+      "category": "conditional_chain",
+      "question": "来月から在宅勤務が増えて、出社は月に5日くらいになります。通勤手当はどうなりますか？",
+      "sources": ["REG-PAY-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7988,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7165,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7279,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.6871,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6783,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1466,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q055",
+      "category": "conditional_chain",
+      "question": "部長が1週間休暇を取っている間に、部下から15万円の経費申請が来ました。部長の承認はどうなりますか？",
+      "sources": ["REG-AUTH-001#4", "REG-ORG-001#6", "REG-FIN-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7335,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.7239,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#6",
+          "similarity": 0.7078,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7019,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.692,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#4",
+          "similarity": null,
+          "via": "承認者の不在"
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長 → 部長。審査は経理部 経理課",
+          "sources": ["REG-AUTH-001#6", "REG-FIN-001#4"]
+        }
+      ],
+      "contextChars": 3464,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q056",
+      "category": "conflict_detection",
+      "question": "私物のスマホで、社外秘の見積書を見てもいいですか？",
+      "sources": ["REG-SEC-001#6", "REG-SEC-001#5", "REG-SEC-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": 0.6997,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#5",
+          "similarity": 0.6862,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6803,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.67,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6685,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": null,
+          "via": "REG-SEC-001#5 からの参照"
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "REG-SEC-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#9",
+          "similarity": null,
+          "via": "REG-SEC-001#5 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3487,
+      "retrievalHit": true,
+      "retrievalRecall": 0.6666666666666666,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q057",
+      "category": "conflict_detection",
+      "question": "生成AIに取引先との契約書を貼り付けて、要約させてもいいですか？",
+      "sources": ["REG-SEC-001#9", "REG-SEC-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-SEC-001#9",
+          "similarity": 0.7007,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.6734,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.6637,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#5",
+          "similarity": 0.6606,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#改定履歴",
+          "similarity": 0.6299,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "REG-SEC-001#5 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3626,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q058",
+      "category": "conflict_detection",
+      "question": "会社のノートパソコンを電車に置き忘れました。どうすればいいですか？",
+      "sources": ["REG-SEC-001#11"],
+      "retrieved": [
+        {
+          "id": "REG-SEC-001#11",
+          "similarity": 0.7243,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.66,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.6553,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.6518,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6482,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2371,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    },
+    {
+      "id": "Q059",
+      "category": "not_in_corpus",
+      "question": "賞与（ボーナス）はいつ支給されますか？",
+      "sources": ["REG-PAY-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6853,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#3",
+          "similarity": 0.6646,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#11",
+          "similarity": 0.658,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6337,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.632,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#7",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#10",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3357,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": null,
+      "answeredBy": null,
+      "missingPhrases": null,
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": null
+    }
+  ]
+}

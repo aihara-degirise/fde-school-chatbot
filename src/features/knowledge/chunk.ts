@@ -22,6 +22,12 @@ type Frontmatter = { id: string; title: string; effectiveDate: string | null };
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n/;
 
+/** frontmatter のキーの値（文字列のまま。配列は "[a, b]"）。オントロジーの取り出しでも使う */
+export function readFrontmatterField(source: string, key: string) {
+  const yaml = source.replace(/\r\n?/g, "\n").match(FRONTMATTER)?.[1];
+  return yaml === undefined ? undefined : readField(yaml, key);
+}
+
 const readField = (yaml: string, key: string) =>
   yaml
     .match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1]
@@ -48,7 +54,8 @@ function parseFrontmatter(markdown: string): {
 }
 
 /** 「就業規則（勤務・在宅勤務・休暇 抜粋）」→「就業規則」 */
-const toShortTitle = (title: string) => title.replace(/（[^（）]*）$/, "");
+export const toShortTitle = (title: string) =>
+  title.replace(/（[^（）]*）$/, "");
 
 const ARTICLE = /^第(\d+)条（.+）$/;
 const FAQ_ITEM = /^([A-Z]+-\d+) /;

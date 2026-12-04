@@ -1,0 +1,2019 @@
+{
+  "documents": [
+    {
+      "id": "OLD-HR-001",
+      "title": "就業規則 3.1版",
+      "version": "3.1",
+      "appliesTo": [
+        "正社員",
+        "契約社員"
+      ],
+      "supersededBy": "REG-HR-001",
+      "scopeArticle": "OLD-HR-001#2"
+    },
+    {
+      "id": "FAQ-001",
+      "title": "社内FAQ",
+      "version": "2026.11",
+      "appliesTo": [
+        "役員",
+        "正社員",
+        "契約社員",
+        "パートタイマー・アルバイト",
+        "派遣社員"
+      ],
+      "supersededBy": null,
+      "scopeArticle": null
+    },
+    {
+      "id": "REG-HR-001",
+      "title": "就業規則",
+      "version": "3.2",
+      "appliesTo": [
+        "正社員",
+        "契約社員"
+      ],
+      "supersededBy": null,
+      "scopeArticle": "REG-HR-001#2"
+    },
+    {
+      "id": "REG-SEC-001",
+      "title": "情報セキュリティ規程",
+      "version": "2.0",
+      "appliesTo": [
+        "役員",
+        "正社員",
+        "契約社員",
+        "パートタイマー・アルバイト",
+        "派遣社員",
+        "業務委託先の作業者"
+      ],
+      "supersededBy": null,
+      "scopeArticle": "REG-SEC-001#2"
+    },
+    {
+      "id": "REG-ORG-001",
+      "title": "組織規程",
+      "version": "1.8",
+      "appliesTo": [
+        "役員",
+        "正社員",
+        "契約社員",
+        "パートタイマー・アルバイト"
+      ],
+      "supersededBy": null,
+      "scopeArticle": null
+    },
+    {
+      "id": "REG-FIN-001",
+      "title": "経費規程",
+      "version": "2.4",
+      "appliesTo": [
+        "役員",
+        "正社員",
+        "契約社員"
+      ],
+      "supersededBy": null,
+      "scopeArticle": "REG-FIN-001#2"
+    },
+    {
+      "id": "REG-PAY-001",
+      "title": "給与規程",
+      "version": "1.5",
+      "appliesTo": [
+        "正社員",
+        "契約社員"
+      ],
+      "supersededBy": null,
+      "scopeArticle": "REG-PAY-001#2"
+    },
+    {
+      "id": "REG-AUTH-001",
+      "title": "職務権限規程",
+      "version": "2.1",
+      "appliesTo": [
+        "役員",
+        "正社員",
+        "契約社員"
+      ],
+      "supersededBy": null,
+      "scopeArticle": null
+    }
+  ],
+  "articles": [
+    {
+      "id": "OLD-HR-001#前文",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 前文"
+    },
+    {
+      "id": "OLD-HR-001#1",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第1条（目的）"
+    },
+    {
+      "id": "OLD-HR-001#2",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第2条（適用範囲）"
+    },
+    {
+      "id": "OLD-HR-001#3",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第3条（用語の定義）"
+    },
+    {
+      "id": "OLD-HR-001#10",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第10条（在宅勤務の対象者）"
+    },
+    {
+      "id": "OLD-HR-001#11",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第11条（実施できる日数）"
+    },
+    {
+      "id": "OLD-HR-001#12",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第12条（在宅勤務の申請）"
+    },
+    {
+      "id": "OLD-HR-001#13",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第13条（勤務場所と情報セキュリティ）"
+    },
+    {
+      "id": "OLD-HR-001#15",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第15条（在宅勤務の費用）"
+    },
+    {
+      "id": "OLD-HR-001#17",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第17条（年次有給休暇の申請）"
+    },
+    {
+      "id": "OLD-HR-001#18",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 第18条（半日単位の取得）"
+    },
+    {
+      "id": "OLD-HR-001#附則",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 附則"
+    },
+    {
+      "id": "OLD-HR-001#改定履歴",
+      "docId": "OLD-HR-001",
+      "citation": "就業規則 3.1版 改定履歴"
+    },
+    {
+      "id": "FAQ-001#前文",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ 前文"
+    },
+    {
+      "id": "FAQ-001#IT-01",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ IT-01 社内アカウントのパスワードを忘れました"
+    },
+    {
+      "id": "FAQ-001#IT-02",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ IT-02 アカウントがロックされました"
+    },
+    {
+      "id": "FAQ-001#IT-03",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ IT-03 機種変更・紛失で認証アプリが使えません"
+    },
+    {
+      "id": "FAQ-001#IT-04",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ IT-04 パスワードは定期的に変える必要がありますか"
+    },
+    {
+      "id": "FAQ-001#NW-01",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ NW-01 会社のパソコンを社内Wi-Fiにつなぎたい"
+    },
+    {
+      "id": "FAQ-001#NW-02",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ NW-02 私物のスマートフォン・パソコンを社内Wi-Fiにつなぎたい"
+    },
+    {
+      "id": "FAQ-001#NW-03",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ NW-03 来客にWi-Fiを使ってもらいたい"
+    },
+    {
+      "id": "FAQ-001#NW-04",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ NW-04 Wi-Fiが遅い・よく切れます"
+    },
+    {
+      "id": "FAQ-001#NW-05",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ NW-05 自宅や外出先のWi-Fiで仕事をしてもよいですか"
+    },
+    {
+      "id": "FAQ-001#GA-01",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ GA-01 会議室を予約したい"
+    },
+    {
+      "id": "FAQ-001#GA-02",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ GA-02 どんな会議室がありますか"
+    },
+    {
+      "id": "FAQ-001#GA-03",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ GA-03 予約した会議室を使わなくなりました"
+    },
+    {
+      "id": "FAQ-001#GA-04",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ GA-04 来客を会議室に案内したい"
+    },
+    {
+      "id": "FAQ-001#問い合わせ先",
+      "docId": "FAQ-001",
+      "citation": "社内FAQ 問い合わせ先"
+    },
+    {
+      "id": "REG-HR-001#前文",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 前文"
+    },
+    {
+      "id": "REG-HR-001#1",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第1条（目的）"
+    },
+    {
+      "id": "REG-HR-001#2",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第2条（適用範囲）"
+    },
+    {
+      "id": "REG-HR-001#3",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第3条（用語の定義）"
+    },
+    {
+      "id": "REG-HR-001#4",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第4条（所定労働時間）"
+    },
+    {
+      "id": "REG-HR-001#5",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第5条（休憩）"
+    },
+    {
+      "id": "REG-HR-001#6",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第6条（フレックスタイム制）"
+    },
+    {
+      "id": "REG-HR-001#7",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第7条（勤怠の記録）"
+    },
+    {
+      "id": "REG-HR-001#8",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第8条（時間外労働・休日労働）"
+    },
+    {
+      "id": "REG-HR-001#9",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第9条（遅刻・早退・中抜け）"
+    },
+    {
+      "id": "REG-HR-001#10",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第10条（在宅勤務の対象者）"
+    },
+    {
+      "id": "REG-HR-001#11",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第11条（実施できる日数）"
+    },
+    {
+      "id": "REG-HR-001#12",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第12条（在宅勤務の申請）"
+    },
+    {
+      "id": "REG-HR-001#13",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第13条（勤務場所と情報セキュリティ）"
+    },
+    {
+      "id": "REG-HR-001#14",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第14条（在宅勤務中の勤務時間と連絡）"
+    },
+    {
+      "id": "REG-HR-001#15",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第15条（在宅勤務の費用）"
+    },
+    {
+      "id": "REG-HR-001#16",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第16条（年次有給休暇の付与）"
+    },
+    {
+      "id": "REG-HR-001#17",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第17条（年次有給休暇の申請）"
+    },
+    {
+      "id": "REG-HR-001#18",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第18条（半日単位・時間単位の取得）"
+    },
+    {
+      "id": "REG-HR-001#19",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第19条（年5日の取得義務）"
+    },
+    {
+      "id": "REG-HR-001#20",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第20条（繰越）"
+    },
+    {
+      "id": "REG-HR-001#21",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 第21条（特別休暇）"
+    },
+    {
+      "id": "REG-HR-001#附則",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 附則"
+    },
+    {
+      "id": "REG-HR-001#改定履歴",
+      "docId": "REG-HR-001",
+      "citation": "就業規則 改定履歴"
+    },
+    {
+      "id": "REG-SEC-001#前文",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 前文"
+    },
+    {
+      "id": "REG-SEC-001#1",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第1条（目的）"
+    },
+    {
+      "id": "REG-SEC-001#2",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第2条（適用範囲）"
+    },
+    {
+      "id": "REG-SEC-001#3",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第3条（体制）"
+    },
+    {
+      "id": "REG-SEC-001#4",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第4条（情報の分類）"
+    },
+    {
+      "id": "REG-SEC-001#5",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第5条（分類ごとの取扱い）"
+    },
+    {
+      "id": "REG-SEC-001#6",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第6条（会社の端末と私物の端末）"
+    },
+    {
+      "id": "REG-SEC-001#7",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第7条（社外での業務）"
+    },
+    {
+      "id": "REG-SEC-001#8",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第8条（アカウントとパスワード）"
+    },
+    {
+      "id": "REG-SEC-001#9",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第9条（生成AIサービスの利用）"
+    },
+    {
+      "id": "REG-SEC-001#10",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第10条（情報の持ち出し）"
+    },
+    {
+      "id": "REG-SEC-001#11",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第11条（情報セキュリティ事故の報告）"
+    },
+    {
+      "id": "REG-SEC-001#12",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 第12条（違反）"
+    },
+    {
+      "id": "REG-SEC-001#附則",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 附則"
+    },
+    {
+      "id": "REG-SEC-001#改定履歴",
+      "docId": "REG-SEC-001",
+      "citation": "情報セキュリティ規程 改定履歴"
+    },
+    {
+      "id": "REG-ORG-001#前文",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 前文"
+    },
+    {
+      "id": "REG-ORG-001#1",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第1条（目的）"
+    },
+    {
+      "id": "REG-ORG-001#2",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第2条（組織の構成）"
+    },
+    {
+      "id": "REG-ORG-001#3",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第3条（職位と等級）"
+    },
+    {
+      "id": "REG-ORG-001#4",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第4条（役職者）"
+    },
+    {
+      "id": "REG-ORG-001#5",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第5条（所属長と兼務）"
+    },
+    {
+      "id": "REG-ORG-001#6",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第6条（職務の代理）"
+    },
+    {
+      "id": "REG-ORG-001#7",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第7条（部の分掌）"
+    },
+    {
+      "id": "REG-ORG-001#8",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 第8条（担当役員）"
+    },
+    {
+      "id": "REG-ORG-001#附則",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 附則"
+    },
+    {
+      "id": "REG-ORG-001#改定履歴",
+      "docId": "REG-ORG-001",
+      "citation": "組織規程 改定履歴"
+    },
+    {
+      "id": "REG-FIN-001#前文",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 前文"
+    },
+    {
+      "id": "REG-FIN-001#1",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第1条（目的）"
+    },
+    {
+      "id": "REG-FIN-001#2",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第2条（適用範囲）"
+    },
+    {
+      "id": "REG-FIN-001#3",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第3条（用語の定義）"
+    },
+    {
+      "id": "REG-FIN-001#4",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第4条（申請方法）"
+    },
+    {
+      "id": "REG-FIN-001#5",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第5条（締め日と申請期限）"
+    },
+    {
+      "id": "REG-FIN-001#6",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第6条（決算月の特例）"
+    },
+    {
+      "id": "REG-FIN-001#7",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第7条（仮払い）"
+    },
+    {
+      "id": "REG-FIN-001#8",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第8条（交通費）"
+    },
+    {
+      "id": "REG-FIN-001#9",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第9条（宿泊費）"
+    },
+    {
+      "id": "REG-FIN-001#10",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第10条（出張日当）"
+    },
+    {
+      "id": "REG-FIN-001#11",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第11条（会議費）"
+    },
+    {
+      "id": "REG-FIN-001#12",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第12条（接待交際費）"
+    },
+    {
+      "id": "REG-FIN-001#13",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第13条（消耗品費・書籍代）"
+    },
+    {
+      "id": "REG-FIN-001#14",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第14条（在宅勤務用の備品）"
+    },
+    {
+      "id": "REG-FIN-001#15",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第15条（精算できない費用）"
+    },
+    {
+      "id": "REG-FIN-001#16",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第16条（領収書の要件）"
+    },
+    {
+      "id": "REG-FIN-001#17",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第17条（領収書の提出方法）"
+    },
+    {
+      "id": "REG-FIN-001#18",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第18条（領収書の原本の扱い）"
+    },
+    {
+      "id": "REG-FIN-001#19",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第19条（領収書が無い場合・紛失した場合）"
+    },
+    {
+      "id": "REG-FIN-001#20",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第20条（不正な申請）"
+    },
+    {
+      "id": "REG-FIN-001#21",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 第21条（問い合わせ先）"
+    },
+    {
+      "id": "REG-FIN-001#附則",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 附則"
+    },
+    {
+      "id": "REG-FIN-001#改定履歴",
+      "docId": "REG-FIN-001",
+      "citation": "経費規程 改定履歴"
+    },
+    {
+      "id": "REG-PAY-001#前文",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 前文"
+    },
+    {
+      "id": "REG-PAY-001#1",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第1条（目的）"
+    },
+    {
+      "id": "REG-PAY-001#2",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第2条（適用範囲）"
+    },
+    {
+      "id": "REG-PAY-001#3",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第3条（給与の構成）"
+    },
+    {
+      "id": "REG-PAY-001#4",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第4条（締め日と支払日）"
+    },
+    {
+      "id": "REG-PAY-001#5",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第5条（支払方法と振込口座）"
+    },
+    {
+      "id": "REG-PAY-001#6",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第6条（役職手当）"
+    },
+    {
+      "id": "REG-PAY-001#7",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第7条（時間外手当・深夜手当・休日手当）"
+    },
+    {
+      "id": "REG-PAY-001#8",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第8条（通勤手当）"
+    },
+    {
+      "id": "REG-PAY-001#9",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第9条（在宅勤務手当）"
+    },
+    {
+      "id": "REG-PAY-001#10",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第10条（家族手当）"
+    },
+    {
+      "id": "REG-PAY-001#11",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第11条（給与明細）"
+    },
+    {
+      "id": "REG-PAY-001#12",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 第12条（問い合わせ先）"
+    },
+    {
+      "id": "REG-PAY-001#附則",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 附則"
+    },
+    {
+      "id": "REG-PAY-001#改定履歴",
+      "docId": "REG-PAY-001",
+      "citation": "給与規程 改定履歴"
+    },
+    {
+      "id": "REG-AUTH-001#前文",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 前文"
+    },
+    {
+      "id": "REG-AUTH-001#1",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第1条（目的）"
+    },
+    {
+      "id": "REG-AUTH-001#2",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第2条（用語の定義）"
+    },
+    {
+      "id": "REG-AUTH-001#3",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第3条（承認者が重なる場合・本人が承認者になる場合）"
+    },
+    {
+      "id": "REG-AUTH-001#4",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第4条（承認者が不在の場合）"
+    },
+    {
+      "id": "REG-AUTH-001#5",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第5条（金額の判断）"
+    },
+    {
+      "id": "REG-AUTH-001#6",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第6条（経費の精算）"
+    },
+    {
+      "id": "REG-AUTH-001#7",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第7条（物品・サービスの購入）"
+    },
+    {
+      "id": "REG-AUTH-001#8",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第8条（契約の締結）"
+    },
+    {
+      "id": "REG-AUTH-001#9",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第9条（出張）"
+    },
+    {
+      "id": "REG-AUTH-001#10",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第10条（勤務・人事）"
+    },
+    {
+      "id": "REG-AUTH-001#11",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 第11条（情報の取扱い）"
+    },
+    {
+      "id": "REG-AUTH-001#附則",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 附則"
+    },
+    {
+      "id": "REG-AUTH-001#改定履歴",
+      "docId": "REG-AUTH-001",
+      "citation": "職務権限規程 改定履歴"
+    }
+  ],
+  "refersTo": [
+    {
+      "from": "FAQ-001#NW-02",
+      "to": "REG-SEC-001#6"
+    },
+    {
+      "from": "FAQ-001#NW-05",
+      "to": "REG-HR-001#13"
+    },
+    {
+      "from": "FAQ-001#NW-05",
+      "to": "REG-SEC-001#7"
+    },
+    {
+      "from": "REG-HR-001#3",
+      "to": "REG-ORG-001#5"
+    },
+    {
+      "from": "REG-HR-001#3",
+      "to": "REG-ORG-001#6"
+    },
+    {
+      "from": "REG-HR-001#14",
+      "to": "REG-HR-001#4"
+    },
+    {
+      "from": "REG-HR-001#14",
+      "to": "REG-HR-001#5"
+    },
+    {
+      "from": "REG-HR-001#14",
+      "to": "REG-HR-001#6"
+    },
+    {
+      "from": "REG-HR-001#14",
+      "to": "REG-HR-001#9"
+    },
+    {
+      "from": "REG-HR-001#15",
+      "to": "REG-FIN-001#14"
+    },
+    {
+      "from": "REG-HR-001#18",
+      "to": "REG-HR-001#17"
+    },
+    {
+      "from": "REG-SEC-001#3",
+      "to": "REG-ORG-001#4"
+    },
+    {
+      "from": "REG-SEC-001#5",
+      "to": "REG-SEC-001#6"
+    },
+    {
+      "from": "REG-SEC-001#5",
+      "to": "REG-SEC-001#9"
+    },
+    {
+      "from": "REG-SEC-001#5",
+      "to": "REG-AUTH-001#11"
+    },
+    {
+      "from": "REG-SEC-001#6",
+      "to": "FAQ-001#NW-02"
+    },
+    {
+      "from": "REG-SEC-001#7",
+      "to": "REG-HR-001#13"
+    },
+    {
+      "from": "REG-SEC-001#8",
+      "to": "FAQ-001#IT-01"
+    },
+    {
+      "from": "REG-SEC-001#9",
+      "to": "REG-AUTH-001#11"
+    },
+    {
+      "from": "REG-SEC-001#10",
+      "to": "REG-SEC-001#5"
+    },
+    {
+      "from": "REG-ORG-001#5",
+      "to": "REG-HR-001#3"
+    },
+    {
+      "from": "REG-FIN-001#3",
+      "to": "REG-HR-001#3"
+    },
+    {
+      "from": "REG-FIN-001#3",
+      "to": "REG-ORG-001#3"
+    },
+    {
+      "from": "REG-FIN-001#4",
+      "to": "REG-FIN-001#16"
+    },
+    {
+      "from": "REG-FIN-001#4",
+      "to": "REG-FIN-001#19"
+    },
+    {
+      "from": "REG-FIN-001#6",
+      "to": "REG-FIN-001#5"
+    },
+    {
+      "from": "REG-FIN-001#14",
+      "to": "REG-HR-001#15"
+    },
+    {
+      "from": "REG-PAY-001#3",
+      "to": "REG-PAY-001#6"
+    },
+    {
+      "from": "REG-PAY-001#3",
+      "to": "REG-PAY-001#7"
+    },
+    {
+      "from": "REG-PAY-001#3",
+      "to": "REG-PAY-001#8"
+    },
+    {
+      "from": "REG-PAY-001#3",
+      "to": "REG-PAY-001#9"
+    },
+    {
+      "from": "REG-PAY-001#3",
+      "to": "REG-PAY-001#10"
+    },
+    {
+      "from": "REG-PAY-001#5",
+      "to": "REG-FIN-001#5"
+    },
+    {
+      "from": "REG-PAY-001#6",
+      "to": "REG-ORG-001#3"
+    },
+    {
+      "from": "REG-PAY-001#7",
+      "to": "REG-HR-001#8"
+    },
+    {
+      "from": "REG-PAY-001#9",
+      "to": "REG-HR-001#15"
+    },
+    {
+      "from": "REG-PAY-001#9",
+      "to": "REG-PAY-001#4"
+    },
+    {
+      "from": "REG-AUTH-001#2",
+      "to": "REG-HR-001#3"
+    },
+    {
+      "from": "REG-AUTH-001#2",
+      "to": "REG-ORG-001#3"
+    },
+    {
+      "from": "REG-AUTH-001#2",
+      "to": "REG-ORG-001#4"
+    },
+    {
+      "from": "REG-AUTH-001#2",
+      "to": "REG-ORG-001#8"
+    },
+    {
+      "from": "REG-AUTH-001#4",
+      "to": "REG-ORG-001#6"
+    },
+    {
+      "from": "REG-AUTH-001#6",
+      "to": "REG-FIN-001#4"
+    },
+    {
+      "from": "REG-AUTH-001#6",
+      "to": "REG-FIN-001#12"
+    },
+    {
+      "from": "REG-AUTH-001#6",
+      "to": "REG-FIN-001#5"
+    },
+    {
+      "from": "REG-AUTH-001#7",
+      "to": "REG-FIN-001#13"
+    },
+    {
+      "from": "REG-AUTH-001#11",
+      "to": "REG-SEC-001#4"
+    }
+  ],
+  "terms": [
+    {
+      "term": "社員",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "所属長",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "営業日",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "勤怠システム",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "社内ポータル",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "在宅勤務",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "年次有給休暇",
+      "definedIn": "REG-HR-001#3"
+    },
+    {
+      "term": "経費",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "精算",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "経費精算システム",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "領収書",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "適格請求書",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "職位",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "出張",
+      "definedIn": "REG-FIN-001#3"
+    },
+    {
+      "term": "起案",
+      "definedIn": "REG-AUTH-001#2"
+    },
+    {
+      "term": "審査",
+      "definedIn": "REG-AUTH-001#2"
+    },
+    {
+      "term": "承認",
+      "definedIn": "REG-AUTH-001#2"
+    },
+    {
+      "term": "合議",
+      "definedIn": "REG-AUTH-001#2"
+    },
+    {
+      "term": "職位",
+      "definedIn": "REG-ORG-001#3"
+    },
+    {
+      "term": "部長",
+      "definedIn": "REG-ORG-001#3"
+    },
+    {
+      "term": "課長",
+      "definedIn": "REG-ORG-001#3"
+    },
+    {
+      "term": "副部長",
+      "definedIn": "REG-ORG-001#3"
+    },
+    {
+      "term": "担当役員",
+      "definedIn": "REG-ORG-001#8"
+    }
+  ],
+  "organization": {
+    "positionClasses": [
+      {
+        "name": "一般社員",
+        "grades": [
+          "G1",
+          "G2",
+          "G3"
+        ],
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "課長職",
+        "grades": [
+          "M1",
+          "S1"
+        ],
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "部長職以上",
+        "grades": [
+          "M2",
+          "M3",
+          "S2"
+        ],
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      }
+    ],
+    "titles": [
+      {
+        "name": "担当",
+        "grades": [
+          "G1",
+          "G2"
+        ],
+        "link": false,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "主任",
+        "grades": [
+          "G3"
+        ],
+        "note": "課長を補佐する呼称",
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "課長代理",
+        "grades": [
+          "G3"
+        ],
+        "note": "課長を補佐する呼称",
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "課長",
+        "grades": [
+          "M1"
+        ],
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "担当課長",
+        "grades": [
+          "M1"
+        ],
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "シニアエキスパート",
+        "grades": [
+          "S1"
+        ],
+        "note": "専門職。部下を持たない",
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "部長",
+        "grades": [
+          "M2"
+        ],
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "副部長",
+        "grades": [
+          "M2"
+        ],
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "室長",
+        "grades": [
+          "M2"
+        ],
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "本部長",
+        "grades": [
+          "M3"
+        ],
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "プリンシパル",
+        "grades": [
+          "S2"
+        ],
+        "note": "専門職。部下を持たない",
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "取締役",
+        "grades": [],
+        "positionClass": "部長職以上",
+        "note": "役員は各規程の適用で部長職以上として扱う",
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      },
+      {
+        "name": "執行役員",
+        "grades": [],
+        "positionClass": "部長職以上",
+        "note": "役員は各規程の適用で部長職以上として扱う",
+        "link": true,
+        "sources": [
+          "REG-ORG-001#3"
+        ]
+      }
+    ],
+    "departments": [
+      {
+        "name": "経営企画室",
+        "headTitle": "室長",
+        "sections": [],
+        "hasDeputy": false,
+        "note": "社長が直接指揮する。部として扱い、室長を部長として扱う",
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      },
+      {
+        "name": "人事部",
+        "headTitle": "部長",
+        "sections": [
+          "人事課",
+          "労務課"
+        ],
+        "hasDeputy": false,
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      },
+      {
+        "name": "経理部",
+        "headTitle": "部長",
+        "sections": [
+          "経理課",
+          "財務課"
+        ],
+        "hasDeputy": true,
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      },
+      {
+        "name": "総務部",
+        "headTitle": "部長",
+        "sections": [
+          "総務課",
+          "法務課"
+        ],
+        "hasDeputy": false,
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      },
+      {
+        "name": "情報システム部",
+        "headTitle": "部長",
+        "sections": [
+          "インフラ課",
+          "業務システム課",
+          "ヘルプデスク課"
+        ],
+        "hasDeputy": true,
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      },
+      {
+        "name": "営業部",
+        "headTitle": "部長",
+        "sections": [
+          "営業一課",
+          "営業二課",
+          "営業推進課"
+        ],
+        "hasDeputy": false,
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      },
+      {
+        "name": "企画部",
+        "headTitle": "部長",
+        "sections": [],
+        "hasDeputy": false,
+        "sources": [
+          "REG-ORG-001#2"
+        ]
+      }
+    ],
+    "posts": [
+      {
+        "department": "経営企画室",
+        "section": null,
+        "title": "室長",
+        "person": "長谷川 浩",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "人事部",
+        "section": null,
+        "title": "部長",
+        "person": "高橋 誠",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "人事部",
+        "section": "人事課",
+        "title": "課長",
+        "person": "佐々木 恵",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "人事部",
+        "section": "労務課",
+        "title": "課長",
+        "person": "井上 拓也",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "経理部",
+        "section": null,
+        "title": "部長",
+        "person": "山本 直子",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "経理部",
+        "section": null,
+        "title": "副部長",
+        "person": "中村 健一",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "経理部",
+        "section": "経理課",
+        "title": "課長",
+        "person": "小林 由美",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "経理部",
+        "section": "財務課",
+        "title": "課長",
+        "person": "加藤 亮",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "総務部",
+        "section": null,
+        "title": "部長",
+        "person": "吉田 修",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "総務部",
+        "section": "総務課",
+        "title": "課長",
+        "person": "松本 綾",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "総務部",
+        "section": "法務課",
+        "title": "課長",
+        "person": "木村 大輔",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "情報システム部",
+        "section": null,
+        "title": "部長",
+        "person": "林 雅人",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "情報システム部",
+        "section": null,
+        "title": "副部長",
+        "person": "清水 聡",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "情報システム部",
+        "section": "インフラ課",
+        "title": "課長",
+        "person": "山口 翔",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "情報システム部",
+        "section": "業務システム課",
+        "title": "課長",
+        "person": "森 真理",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "情報システム部",
+        "section": "ヘルプデスク課",
+        "title": "課長",
+        "person": "池田 純",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "営業部",
+        "section": null,
+        "title": "部長",
+        "person": "橋本 和也",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "営業部",
+        "section": "営業一課",
+        "title": "課長",
+        "person": "石川 美咲",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "営業部",
+        "section": "営業二課",
+        "title": "課長",
+        "person": "前田 隆",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "営業部",
+        "section": "営業推進課",
+        "title": "課長",
+        "person": "橋本 和也",
+        "concurrent": true,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      },
+      {
+        "department": "企画部",
+        "section": null,
+        "title": "部長",
+        "person": "岡田 智子",
+        "concurrent": false,
+        "sources": [
+          "REG-ORG-001#4"
+        ]
+      }
+    ],
+    "officers": [
+      {
+        "person": "西村 剛",
+        "title": "取締役",
+        "departments": [
+          "人事部",
+          "経理部",
+          "総務部",
+          "情報システム部"
+        ],
+        "sources": [
+          "REG-ORG-001#8"
+        ]
+      },
+      {
+        "person": "遠藤 康弘",
+        "title": "常務取締役",
+        "departments": [
+          "営業部",
+          "企画部"
+        ],
+        "sources": [
+          "REG-ORG-001#8"
+        ]
+      },
+      {
+        "person": "大野 隆之",
+        "title": "代表取締役社長",
+        "departments": [
+          "経営企画室"
+        ],
+        "sources": [
+          "REG-ORG-001#8"
+        ]
+      }
+    ],
+    "president": {
+      "person": "大野 隆之",
+      "title": "代表取締役社長",
+      "sources": [
+        "REG-ORG-001#8"
+      ]
+    },
+    "roles": [
+      {
+        "name": "情報セキュリティ責任者",
+        "department": "情報システム部",
+        "title": "副部長",
+        "sources": [
+          "REG-SEC-001#3"
+        ]
+      }
+    ],
+    "rules": {
+      "supervisor": [
+        "REG-HR-001#3",
+        "REG-ORG-001#5"
+      ],
+      "deputy": [
+        "REG-ORG-001#6"
+      ],
+      "sameApprover": [
+        "REG-AUTH-001#3"
+      ],
+      "absentApprover": [
+        "REG-AUTH-001#4"
+      ]
+    }
+  },
+  "authority": {
+    "matters": [
+      {
+        "matter": "経費の精算",
+        "keywords": [
+          "経費",
+          "精算",
+          "立て替"
+        ],
+        "cases": [
+          {
+            "label": "1件10万円未満",
+            "max": 100000,
+            "keywords": [],
+            "approvers": [
+              "所属長"
+            ]
+          },
+          {
+            "label": "1件10万円以上",
+            "min": 100000,
+            "keywords": [],
+            "approvers": [
+              "所属長",
+              "部長"
+            ]
+          }
+        ],
+        "review": "経理部 経理課",
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#6",
+          "REG-FIN-001#4"
+        ]
+      },
+      {
+        "matter": "交際費の事前申請",
+        "keywords": [
+          "交際費",
+          "接待"
+        ],
+        "cases": [
+          {
+            "label": "1人あたり10,000円以下",
+            "keywords": [],
+            "approvers": [
+              "所属長"
+            ]
+          },
+          {
+            "label": "1人あたり10,000円を超える",
+            "keywords": [],
+            "approvers": [
+              "所属長",
+              "部長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#6",
+          "REG-FIN-001#12"
+        ]
+      },
+      {
+        "matter": "申請期限を過ぎた経費の精算（理由書）",
+        "keywords": [
+          "期限を過ぎ",
+          "理由書"
+        ],
+        "cases": [
+          {
+            "label": "支払った日から2か月を過ぎたもの",
+            "keywords": [],
+            "approvers": [
+              "経理部長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#6",
+          "REG-FIN-001#5"
+        ]
+      },
+      {
+        "matter": "物品・サービスの購入（購買申請）",
+        "keywords": [
+          "購入",
+          "購買",
+          "買い",
+          "導入",
+          "クラウド",
+          "ソフトウェア"
+        ],
+        "cases": [
+          {
+            "label": "1件30万円未満",
+            "max": 300000,
+            "keywords": [],
+            "approvers": [
+              "部長"
+            ]
+          },
+          {
+            "label": "1件30万円以上100万円未満",
+            "min": 300000,
+            "max": 1000000,
+            "keywords": [],
+            "approvers": [
+              "部長",
+              "担当役員"
+            ]
+          },
+          {
+            "label": "1件100万円以上",
+            "min": 1000000,
+            "keywords": [],
+            "approvers": [
+              "部長",
+              "担当役員",
+              "社長"
+            ]
+          }
+        ],
+        "review": "総務部 総務課",
+        "notes": [
+          "ソフトウェア・クラウドサービスは、金額にかかわらず承認の前に情報システム部長の合議を得る",
+          "年間の契約は1年分の合計額で判断する（職務権限規程 第5条）"
+        ],
+        "sources": [
+          "REG-AUTH-001#7",
+          "REG-AUTH-001#5"
+        ]
+      },
+      {
+        "matter": "契約の締結",
+        "keywords": [
+          "契約の締結",
+          "契約を結",
+          "秘密保持",
+          "取引基本契約",
+          "業務委託契約",
+          "NDA"
+        ],
+        "cases": [
+          {
+            "label": "秘密保持契約",
+            "keywords": [
+              "秘密保持",
+              "NDA"
+            ],
+            "approvers": [
+              "部長"
+            ]
+          },
+          {
+            "label": "取引基本契約・業務委託契約（年間300万円未満）",
+            "max": 3000000,
+            "keywords": [],
+            "approvers": [
+              "部長",
+              "担当役員"
+            ]
+          },
+          {
+            "label": "取引基本契約・業務委託契約（年間300万円以上）",
+            "min": 3000000,
+            "keywords": [],
+            "approvers": [
+              "部長",
+              "担当役員",
+              "社長"
+            ]
+          }
+        ],
+        "review": "総務部 法務課",
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#8"
+        ]
+      },
+      {
+        "matter": "出張",
+        "keywords": [
+          "出張"
+        ],
+        "cases": [
+          {
+            "label": "国内出張",
+            "keywords": [
+              "国内"
+            ],
+            "approvers": [
+              "所属長"
+            ]
+          },
+          {
+            "label": "海外出張",
+            "keywords": [
+              "海外"
+            ],
+            "approvers": [
+              "所属長",
+              "部長",
+              "担当役員"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#9"
+        ]
+      },
+      {
+        "matter": "時間外労働・休日労働",
+        "keywords": [
+          "残業",
+          "時間外労働",
+          "休日労働",
+          "休日出勤"
+        ],
+        "cases": [
+          {
+            "label": "時間外労働・休日労働",
+            "keywords": [],
+            "approvers": [
+              "所属長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#10",
+          "REG-HR-001#8"
+        ]
+      },
+      {
+        "matter": "深夜労働（22時00分〜翌5時00分）",
+        "keywords": [
+          "深夜"
+        ],
+        "cases": [
+          {
+            "label": "深夜労働（事前）",
+            "keywords": [],
+            "approvers": [
+              "部長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#10",
+          "REG-HR-001#8"
+        ]
+      },
+      {
+        "matter": "在宅勤務の週の上限を超える在宅勤務",
+        "keywords": [
+          "上限を超え",
+          "週4日",
+          "週5日"
+        ],
+        "cases": [
+          {
+            "label": "週の上限を超える在宅勤務",
+            "keywords": [],
+            "approvers": [
+              "所属長",
+              "人事部長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#10",
+          "REG-HR-001#11"
+        ]
+      },
+      {
+        "matter": "自宅以外の場所での在宅勤務",
+        "keywords": [
+          "自宅以外",
+          "帰省先",
+          "実家",
+          "サテライト"
+        ],
+        "cases": [
+          {
+            "label": "自宅以外の場所での在宅勤務",
+            "keywords": [],
+            "approvers": [
+              "所属長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#10",
+          "REG-HR-001#13"
+        ]
+      },
+      {
+        "matter": "採用",
+        "keywords": [
+          "採用"
+        ],
+        "cases": [
+          {
+            "label": "パートタイマー・アルバイトの採用",
+            "keywords": [
+              "パート",
+              "アルバイト"
+            ],
+            "approvers": [
+              "部長"
+            ]
+          },
+          {
+            "label": "契約社員の採用",
+            "keywords": [
+              "契約社員"
+            ],
+            "approvers": [
+              "部長",
+              "人事部長"
+            ]
+          },
+          {
+            "label": "正社員の採用",
+            "keywords": [
+              "正社員"
+            ],
+            "approvers": [
+              "部長",
+              "人事部長",
+              "社長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#10"
+        ]
+      },
+      {
+        "matter": "極秘・社外秘の情報の持ち出し・送信・印刷",
+        "keywords": [
+          "持ち出",
+          "社外に送",
+          "社外へ送",
+          "社外への送信",
+          "極秘",
+          "印刷"
+        ],
+        "cases": [
+          {
+            "label": "社外秘の情報の社外への持ち出し",
+            "keywords": [
+              "社外秘"
+            ],
+            "approvers": [
+              "所属長"
+            ]
+          },
+          {
+            "label": "極秘の情報の社外への持ち出し・社外への送信",
+            "keywords": [
+              "極秘"
+            ],
+            "approvers": [
+              "部長",
+              "情報セキュリティ責任者"
+            ]
+          },
+          {
+            "label": "極秘の情報の印刷",
+            "keywords": [
+              "印刷"
+            ],
+            "approvers": [
+              "部長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#11",
+          "REG-SEC-001#5"
+        ]
+      },
+      {
+        "matter": "新しい生成AIサービスの利用",
+        "keywords": [
+          "生成AI"
+        ],
+        "cases": [
+          {
+            "label": "許可サービス一覧に無い生成AIサービス",
+            "keywords": [],
+            "approvers": [
+              "情報システム部長"
+            ]
+          }
+        ],
+        "notes": [],
+        "sources": [
+          "REG-AUTH-001#11",
+          "REG-SEC-001#9"
+        ]
+      }
+    ]
+  },
+  "aliases": {
+    "派遣社員": [
+      "派遣"
+    ],
+    "パートタイマー・アルバイト": [
+      "パート",
+      "アルバイト"
+    ],
+    "業務委託先の作業者": [
+      "業務委託先",
+      "委託先の作業者"
+    ],
+    "情報システム部": [
+      "情シス"
+    ],
+    "経営企画室": [
+      "経営企画"
+    ],
+    "シニアエキスパート": [
+      "S1"
+    ],
+    "プリンシパル": [
+      "S2"
+    ]
+  }
+}

@@ -3,6 +3,7 @@
 //   pnpm eval:rag --retrieval-only        検索だけ（AI の回答を作らない）
 //   pnpm eval:rag [--model <Gemini のモデル ID>] [--label naive] [--delay 500]
 //                 [--judge-model <Gemini のモデル ID>] [--no-judge]
+//                 [--retriever naive|ontology] [--count 5]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -16,8 +17,10 @@ import { chunkDocument } from "@/features/knowledge/chunk";
 import { listKnowledgeFiles } from "@/features/knowledge/files";
 import { formatKnowledgeContext } from "@/features/knowledge/format";
 import {
+  type KnowledgeContext,
   RETRIEVAL_COUNT,
   retrieveKnowledge,
+  retrieveWithOntology,
 } from "@/features/knowledge/retrieve";
 
 type Question = {
@@ -39,8 +42,33 @@ const { values: args } = parseArgs({
     delay: { type: "string", default: "500" },
     "judge-model": { type: "string" },
     "no-judge": { type: "boolean", default: false },
+    retriever: { type: "string", default: "naive" },
+    count: { type: "string", default: String(RETRIEVAL_COUNT) },
   },
 });
+
+const RETRIEVERS = ["naive", "ontology"] as const;
+type Retriever = (typeof RETRIEVERS)[number];
+const retriever = args.retriever as Retriever;
+if (!RETRIEVERS.includes(retriever)) {
+  throw new Error(`--retriever は ${RETRIEVERS.join(" / ")} のどれか`);
+}
+const count = Number(args.count);
+if (!Number.isInteger(count) || count < 1 || count > 20) {
+  throw new Error("--count は 1〜20");
+}
+
+/** 検索して、プロンプトに入れる条と事実を返す */
+const retrieve = async (question: string): Promise<KnowledgeContext> => {
+  if (retriever === "ontology")
+    return retrieveWithOntology(question, { count });
+  // 素朴な RAG の基準は旧版も区別せずに検索する（版を見分けられるかを測るため。チャットは旧版を除く）
+  const chunks = await retrieveKnowledge(question, {
+    count,
+    includeSuperseded: true,
+  });
+  return { chunks: chunks.map((c) => ({ ...c, via: null })), facts: [] };
+};
 
 const root = join(import.meta.dirname, "..");
 const { questions } = JSON.parse(
@@ -160,7 +188,10 @@ type EvalResult = {
   category: string;
   question: string;
   sources: string[];
-  retrieved: { id: string; similarity: number }[];
+  retrieved: { id: string; similarity: number | null; via: string | null }[];
+  facts: { text: string; sources: string[] }[];
+  /** プロンプトに入れた資料（条と事実）の文字数 */
+  contextChars: number;
   retrievalHit: boolean | null;
   retrievalRecall: number | null;
   answer: string | null;
@@ -174,12 +205,15 @@ type EvalResult = {
 
 const results: EvalResult[] = [];
 for (const q of questions) {
-  const retrieved = await withRetry(`${q.id} 検索`, () =>
-    // 素朴な RAG の基準は旧版も区別せずに検索する（版を見分けられるかを測るため。チャットは旧版を除く）
-    retrieveKnowledge(q.question, { includeSuperseded: true }),
-  );
-  const retrievedIds = retrieved.map((chunk) => chunk.id);
-  const foundSources = q.sources.filter((s) => retrievedIds.includes(s));
+  const context = await withRetry(`${q.id} 検索`, () => retrieve(q.question));
+  const retrieved = context.chunks;
+  const knowledge = formatKnowledgeContext(retrieved, context.facts);
+  // 根拠は、プロンプトに入れた条か、事実の根拠として引用名を渡した条
+  const contextIds = [
+    ...retrieved.map((chunk) => chunk.id),
+    ...context.facts.flatMap((fact) => fact.sources),
+  ];
+  const foundSources = q.sources.filter((s) => contextIds.includes(s));
 
   let answer: string | null = null;
   let answeredBy: string | null = null;
@@ -190,7 +224,7 @@ for (const q of questions) {
         const result = await generateText({
           model: chat.model,
           providerOptions: chat.providerOptions,
-          instructions: buildSystemPrompt(formatKnowledgeContext(retrieved)),
+          instructions: buildSystemPrompt(knowledge),
           prompt: q.question,
           maxRetries: 0,
         });
@@ -231,8 +265,12 @@ for (const q of questions) {
     sources: q.sources,
     retrieved: retrieved.map((chunk) => ({
       id: chunk.id,
-      similarity: Number(chunk.similarity.toFixed(4)),
+      similarity:
+        chunk.similarity === null ? null : Number(chunk.similarity.toFixed(4)),
+      via: chunk.via,
     })),
+    facts: context.facts.map(({ text, sources }) => ({ text, sources })),
+    contextChars: knowledge.length,
     retrievalHit: q.sources.length === 0 ? null : foundSources.length > 0,
     retrievalRecall: ratio(foundSources.length, q.sources.length),
     answer,
@@ -289,7 +327,8 @@ const harder = results.filter((r) => r.id >= HARDER_FROM);
 
 const markdown = `# RAG の評価：${args.label}（${date}）
 
-- 検索：上位 ${RETRIEVAL_COUNT} 件（${retrievalOnly ? "検索だけ" : `回答モデル：${modelId}`}）
+- 検索：${retriever === "ontology" ? `上位 ${count} 件＋オントロジーで広げた条・事実（ADR-0007）` : `上位 ${count} 件`}（${retrievalOnly ? "検索だけ" : `回答モデル：${modelId}`}）
+- プロンプトに入れた資料：平均 ${Math.round(results.reduce((sum, r) => sum + r.contextChars, 0) / results.length)} 文字、条は平均 ${(results.reduce((sum, r) => sum + r.retrieved.length, 0) / results.length).toFixed(1)} 件${retriever === "ontology" ? `、事実は平均 ${(results.reduce((sum, r) => sum + r.facts.length, 0) / results.length).toFixed(1)} 行` : ""}
 - 質問：${results.length} 問（eval/rag/questions.json）${retrievalOnly ? "" : `。回答を得られなかった問い：${results.filter((r) => r.answer === null).length} 問（混雑など。語句・引用・案内の集計から外す）`}
 - AI 採点：${judgeEnabled ? `${judgeModelId}（thinkingLevel: medium）。採点できなかった問い：${results.filter((r) => r.answer !== null && r.judge === null).length} 問` : "なし"}
 - 詳細（取り出した条・回答・採点の理由）：${name}.json
@@ -310,7 +349,7 @@ ${summaryRow(`元の問い（〜${original.at(-1)?.id ?? "—"}）`, original)}
 ${summaryRow(`難しい問い（${HARDER_FROM}〜）`, harder)}
 ${summaryRow("**全体**", results)}
 
-「—」は対象の問いが無いもの。「回答：語句」は語句の機械的な一致で、言い換えは × になる。「AI 採点」は模範解答と比べた AI の判定で、言い換えに強いが、AI の誤りもありうる（理由を目で見る）。
+「—」は対象の問いが無いもの。「検索」は、プロンプトに入れた条と、事実の根拠として引用名を渡した条を数える。「回答：語句」は語句の機械的な一致で、言い換えは × になる。「AI 採点」は模範解答と比べた AI の判定で、言い換えに強いが、AI の誤りもありうる（理由を目で見る）。
 
 ## 落ちた問い
 
@@ -320,7 +359,9 @@ ${
     : failures
         .map((r) => {
           const missingSources = r.sources.filter(
-            (s) => !r.retrieved.some((c) => c.id === s),
+            (s) =>
+              !r.retrieved.some((c) => c.id === s) &&
+              !r.facts.some((f) => f.sources.includes(s)),
           );
           return [
             `### ${r.id}（${r.category}）${r.question}`,
@@ -328,7 +369,8 @@ ${
             missingSources.length > 0
               ? `- 検索で取れなかった根拠：${missingSources.join("、")}`
               : null,
-            `- 取り出した条：${r.retrieved.map((c) => `${c.id}（${c.similarity}）`).join("、")}`,
+            `- 取り出した条：${r.retrieved.map((c) => `${c.id}（${c.similarity ?? c.via}）`).join("、")}`,
+            r.facts.length > 0 ? `- 事実：${r.facts.length} 行` : null,
             r.missingPhrases && r.missingPhrases.length > 0
               ? `- 回答に無い語句：${r.missingPhrases.join("、")}`
               : null,
@@ -348,7 +390,7 @@ const outDir = join(root, "eval", "results");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
   join(outDir, `${name}.json`),
-  `${JSON.stringify({ label: args.label, date, model: retrievalOnly ? null : modelId, judgeModel: judgeEnabled ? judgeModelId : null, k: RETRIEVAL_COUNT, results }, null, 2)}\n`,
+  `${JSON.stringify({ label: args.label, date, model: retrievalOnly ? null : modelId, judgeModel: judgeEnabled ? judgeModelId : null, retriever, k: count, results }, null, 2)}\n`,
 );
 writeFileSync(join(outDir, `${name}.md`), markdown);
 console.log(`\n${markdown.split("## 落ちた問い")[0]}`);

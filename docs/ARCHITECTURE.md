@@ -2,17 +2,20 @@
 
 ## 構成
 
-Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し、認証は無い（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索してプロンプトに入れる素朴な RAG（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
+Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し、認証は無い（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
-├── policies/                 # 規程（就業規則・経費規程）
-└── faq/                      # 社内FAQ
+├── policies/                 # 規程（就業規則・経費規程・組織規程・職務権限規程・給与規程・情報セキュリティ規程）
+├── faq/                      # 社内FAQ
+├── archive/                  # 廃止した旧版（OLD-）
+└── ontology/                 # 手で書き起こしたオントロジー（組織・決裁権限・表記ゆれの JSON。ADR-0007）
 eval/                         # 評価用データ（アプリからは読まない。eval/README.md）
 ├── rag/questions.json        # RAG の評価用の質問集（正しい答えと根拠の条）
 └── results/                  # pnpm eval:rag の結果（日付-ラベル.md / .json）
 scripts/
 ├── rag-ingest.mts            # pnpm rag:ingest：knowledge/ を分けて埋め込み、knowledge_chunks を入れ替える
+├── rag-ontology.mts          # pnpm rag:ontology：knowledge/ と knowledge/ontology/ から graph.generated.json を作る
 └── rag-eval.mts              # pnpm eval:rag：質問集で検索と回答を測る
 supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
@@ -46,8 +49,17 @@ src/
         ├── files.ts          # knowledge/ の資料の一覧
         ├── embedding.ts      # Gemini Embedding 2（社内のキー中継）で埋め込む
         ├── knowledge-store.ts # knowledge_chunks の入れ替え・検索（Supabase を呼ぶのはここと chat-store.ts だけ）
-        ├── retrieve.ts       # retrieveKnowledge：質問を埋め込み、近い順に 5 件（廃止した旧版 OLD- は除く）
-        └── format.ts         # 検索結果をプロンプトに入れる形にする（引用名付き）
+        ├── retrieve.ts       # retrieveKnowledge：質問を埋め込み、近い順に 5 件（旧版 OLD- は除く）。
+        │                     # retrieveWithOntology：それをオントロジーで広げる（条と事実を足す）
+        └── format.ts         # 検索結果（と事実）をプロンプトに入れる形にする（引用名付き）
+    └── ontology/             # 社内資料のオントロジー（ADR-0007）。すべてサーバー専用。ネットワークを使わない
+        ├── schema.ts         # クラスと関係の形（zod）
+        ├── extract.ts        # 資料から参照・定義・版・適用範囲を取り出し、JSON と合わせてグラフにする
+        ├── sources.ts        # グラフの材料（資料と knowledge/ontology/*.json）を読む（スクリプトとテスト用）
+        ├── graph.generated.json # pnpm rag:ontology の出力（コミットする。手で直さない）
+        ├── graph.ts          # 生成済みのグラフを読み込む（ontology）
+        ├── ontology.ts       # グラフの索引と、組織の決まり（所属長・兼務・承認者の段階・格上げ）
+        └── expand.ts         # エンティティリンクと 1 ホップの展開（足す条と事実）
 ```
 
 ## データの流れ
@@ -62,7 +74,8 @@ route.ts ── 検証（UUID・ユーザーの発言だけ）
          ── 文字だけ・2000 文字以内のユーザーの発言か（MAX_MESSAGE_LENGTH）
          ── loadMessages(id, 直近 20 件) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
          ── saveMessage(ユーザーの発言)（rpc save_message。会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
-         ── retrieveKnowledge(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks。旧版 OLD- を除いた上位 5 件）。
+         ── retrieveWithOntology(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks の上位 5 件 →
+            expandWithOntology で旧版を今の版に差し替え、条を最大 5 件と事実を最大 15 行足す → 足した条を getChunksByIds で読む）。
             失敗・5 秒を超えたらログだけ残し、資料なしで答えさせる
          ── streamText（getChatModel：Gemini gemini-4-hydrogen・thinkingLevel low、instructions = buildSystemPrompt(資料)、直近 20 件）
          ◀── UI メッセージストリーム（SSE）。返事の ID はサーバーが採番。エラーはコードだけ（toChatErrorCode）
@@ -77,8 +90,8 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 
 - `"use client"` は `features/chat/components/chat.tsx` 以下（と `use-chat.ts`）だけ。ヘッダー（app-shell.tsx）・一覧・ページは Server Component のまま。
 - 画面側のコンポーネントは `use-chat.ts` の戻り値（`messages` / `isReplying` / `isWaiting` / `errorMessage` / `send`）だけに依存させる。ai-sdk の型（`UIMessage`）は、ページから `<Chat>` に保存済みの発言を渡すところだけで使う。
-- `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase を呼ぶのは `chat-store.ts` と `knowledge-store.ts` だけ。
-- knowledge/ を直しても、`pnpm rag:ingest` を実行するまで検索には反映されない（DB の写しを丸ごと入れ替える）。
+- `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase を呼ぶのは `chat-store.ts` と `knowledge-store.ts` だけ。
+- knowledge/ を直しても、`pnpm rag:ingest` を実行するまで検索には反映されない（DB の写しを丸ごと入れ替える）。オントロジーは `pnpm rag:ontology` で作り直す（古いままだと graph.test.ts が落ちる）。
 - `cacheComponents` が有効なので、DB を読む部分・`params` を使う部分は `<Suspense>` の中に置く（外側のヘッダーは静的に配信される）。
 - エラーの中身はサーバーのログ（`console.error`）にだけ出す。レスポンス・画面にはエラーコード・日本語の案内だけを出す。
 - 「新しい会話」のリンクは `prefetch={false}`（開くたびに新しい ID を採番するため、先読みの結果を使い回さない）。一覧の会話へのリンクも `prefetch={false}`（全件の先読みで DB を読みに行かない。開くときに最新を読む）。

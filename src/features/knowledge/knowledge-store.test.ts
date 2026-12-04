@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { replaceAllChunks, searchChunks } from "./knowledge-store";
+import {
+  getChunksByIds,
+  replaceAllChunks,
+  searchChunks,
+} from "./knowledge-store";
 
 // Supabase には接続しない。rpc の呼び出しを記録し、決めた結果を返す
 const supabase = vi.hoisted(() => {
@@ -12,6 +16,14 @@ const supabase = vi.hoisted(() => {
       calls.push(args);
       return state.result;
     },
+    from: (table: string) => ({
+      select: (columns: string) => ({
+        in: async (column: string, values: string[]) => {
+          calls.push(["from", table, columns, column, values]);
+          return state.result;
+        },
+      }),
+    }),
   };
   return { calls, state, client };
 });
@@ -96,5 +108,36 @@ describe("knowledge-store", () => {
     supabase.state.result = { data: null, error };
 
     await expect(searchChunks([0.1], 5)).rejects.toBe(error);
+  });
+
+  it("getChunksByIds は ids の順に返し、無い ID は飛ばす", async () => {
+    const row = (id: string, anchor: string) => ({
+      id,
+      doc_id: "REG-FIN-001",
+      doc_title: "経費規程",
+      anchor,
+      heading: "第5条（締め日と申請期限）",
+      content: "本文",
+      effective_date: "2026-04-01",
+    });
+    supabase.state.result = {
+      data: [row("REG-FIN-001#5", "5"), row("REG-FIN-001#6", "6")],
+      error: null,
+    };
+
+    const result = await getChunksByIds([
+      "REG-FIN-001#6",
+      "REG-FIN-001#99",
+      "REG-FIN-001#5",
+    ]);
+
+    expect(result.map((c) => c.id)).toEqual(["REG-FIN-001#6", "REG-FIN-001#5"]);
+    expect(result[1]).toEqual(chunk);
+    expect(supabase.calls[0][0]).toBe("from");
+  });
+
+  it("getChunksByIds は ID が無ければ DB を呼ばない", async () => {
+    await expect(getChunksByIds([])).resolves.toEqual([]);
+    expect(supabase.calls).toEqual([]);
   });
 });

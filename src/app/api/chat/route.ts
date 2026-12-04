@@ -27,7 +27,7 @@ import { buildSystemPrompt } from "@/features/chat/prompt";
 import { formatKnowledgeContext } from "@/features/knowledge/format";
 import {
   RETRIEVAL_TIMEOUT_MS,
-  retrieveKnowledge,
+  retrieveWithOntology,
 } from "@/features/knowledge/retrieve";
 
 /** 本文はエラーコードだけにする（useChat は本文を error.message にする） */
@@ -127,18 +127,18 @@ export async function POST(req: Request) {
     return errorResponse("storage", 500);
   }
 
-  // 素朴な RAG：最新の発言だけで社内資料を検索する。失敗しても資料なしで答える（画面のエラーにはしない）
+  // 最新の発言で社内資料を検索し、オントロジーで広げる（旧版を今の版に差し替え、条と事実を足す。ADR-0007）。
+  // 失敗しても資料なしで答える（画面のエラーにはしない）
   let knowledge: string | null;
   try {
-    knowledge = formatKnowledgeContext(
-      await retrieveKnowledge(getMessageText(userMessage), {
-        // 中継が遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
-        abortSignal: AbortSignal.any([
-          req.signal,
-          AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),
-        ]),
-      }),
-    );
+    const context = await retrieveWithOntology(getMessageText(userMessage), {
+      // 中継が遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
+      abortSignal: AbortSignal.any([
+        req.signal,
+        AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),
+      ]),
+    });
+    knowledge = formatKnowledgeContext(context.chunks, context.facts);
   } catch (error) {
     logError(error);
     knowledge = null;
