@@ -53,6 +53,8 @@ export async function embedQuery(
     model: getEmbeddingModel(),
     value,
     abortSignal,
+    // チャットの待ち時間を延ばさないよう、やり直さない（失敗したら資料なしで答える）
+    maxRetries: 0,
     providerOptions: providerOptions("RETRIEVAL_QUERY"),
   });
   return embedding;

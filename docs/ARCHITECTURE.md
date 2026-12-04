@@ -34,7 +34,7 @@ src/
         ├── chat-store.ts     # 会話の保存・読み込み（Supabase を呼ぶのはここだけ。サーバー専用）
         ├── constants.ts      # エラーの案内文・会話の上限・よくある質問
         ├── error-code.ts     # エラー → 画面に出してよいコード（unauthorized・storage など）
-        ├── prompt.ts         # システムプロンプト（サーバー専用。route.ts からだけ import する）
+        ├── prompt.ts         # システムプロンプト（サーバー専用。route.ts と scripts/rag-eval.mts から import する）
         ├── types.ts
         ├── use-chat.ts       # @ai-sdk/react の useChat を包み、画面用の形にする
         └── components/       # app-shell.tsx（ヘッダー）, chat.tsx（Client の境界）, chat-input.tsx,
@@ -61,7 +61,7 @@ route.ts ── 検証（UUID・ユーザーの発言だけ）
          ── loadMessages(id, 直近 20 件) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
          ── saveMessage(ユーザーの発言)（rpc save_message。会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
          ── retrieveKnowledge(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks 上位 5 件）。
-            失敗したらログだけ残し、資料なしで答えさせる
+            失敗・5 秒を超えたらログだけ残し、資料なしで答えさせる
          ── streamText（OpenRouter、instructions = buildSystemPrompt(資料)、直近 20 件）
          ◀── UI メッセージストリーム（SSE）。返事の ID はサーバーが採番。エラーはコードだけ（toChatErrorCode）
          ── onEnd：本文があれば saveMessage(返事)。失敗はログだけ

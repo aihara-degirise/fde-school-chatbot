@@ -26,7 +26,10 @@ import {
 } from "@/features/chat/error-code";
 import { buildSystemPrompt } from "@/features/chat/prompt";
 import { formatKnowledgeContext } from "@/features/knowledge/format";
-import { retrieveKnowledge } from "@/features/knowledge/retrieve";
+import {
+  RETRIEVAL_TIMEOUT_MS,
+  retrieveKnowledge,
+} from "@/features/knowledge/retrieve";
 
 /** 本文はエラーコードだけにする（useChat は本文を error.message にする） */
 const errorResponse = (code: ChatErrorCode, status: number) =>
@@ -127,7 +130,11 @@ export async function POST(req: Request) {
   try {
     knowledge = formatKnowledgeContext(
       await retrieveKnowledge(getMessageText(userMessage), {
-        abortSignal: req.signal,
+        // 中継が遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
+        abortSignal: AbortSignal.any([
+          req.signal,
+          AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),
+        ]),
       }),
     );
   } catch (error) {

@@ -60,6 +60,10 @@ describe("chunkDocument", () => {
     expect(toCitation(article)).toBe("サンプル規程 第1条（目的）");
   });
 
+  it("CRLF の改行でも同じように分ける", () => {
+    expect(chunkDocument(SAMPLE.replaceAll("\n", "\r\n"))).toEqual(chunks);
+  });
+
   it("frontmatter が無い文書はエラーにする", () => {
     expect(() => chunkDocument("# 見出しだけ")).toThrow("frontmatter");
   });

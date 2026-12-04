@@ -59,7 +59,9 @@ const toAnchor = (heading: string) =>
 type Section = { chapter: string | null; heading: string; lines: string[] };
 
 /** 1 つの文書を、### 見出しと、本文を持つ ## 見出し（附則・問い合わせ先など）と、前文に分ける */
-export function chunkDocument(markdown: string): KnowledgeChunk[] {
+export function chunkDocument(source: string): KnowledgeChunk[] {
+  // Windows で保存した CRLF も読めるようにする
+  const markdown = source.replace(/\r\n?/g, "\n");
   const { frontmatter, body } = parseFrontmatter(markdown);
   const docTitle = toShortTitle(frontmatter.title);
 

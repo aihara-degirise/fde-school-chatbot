@@ -20,6 +20,7 @@ vi.mock("@/features/chat/chat-store", async (importOriginal) => ({
 
 // 社内資料の検索（Gemini・Supabase）は呼ばない
 vi.mock("@/features/knowledge/retrieve", () => ({
+  RETRIEVAL_TIMEOUT_MS: 5000,
   retrieveKnowledge: vi.fn(),
 }));
 
@@ -293,7 +294,10 @@ describe("POST /api/chat", () => {
 
     expect(res.status).toBe(200);
     expect(await res.text()).toContain("末日締めです");
-    expect(vi.mocked(retrieveKnowledge).mock.calls[0][0]).toBe("締め日は？");
+    const [question, options] = vi.mocked(retrieveKnowledge).mock.calls[0];
+    expect(question).toBe("締め日は？");
+    // 検索には時間の上限を付ける（中継が止まっても返事を待たせない）
+    expect(options?.abortSignal).toBeInstanceOf(AbortSignal);
     const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
     expect(prompt).toContain("経費規程 第5条（締め日と申請期限）");
     expect(prompt).toContain("経費は毎月末日で締め");

@@ -2,7 +2,7 @@
 // 使い方:
 //   pnpm eval:rag --retrieval-only        検索だけ（AI の回答を作らない）
 //   pnpm eval:rag --model <OpenRouter のモデル ID> [--label naive] [--delay 2000]
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
@@ -49,14 +49,36 @@ if (!retrievalOnly && !env.OPENROUTER_API_KEY) {
 }
 const openrouter = createOpenRouter({ apiKey: env.OPENROUTER_API_KEY });
 
+/** 一時的な失敗（中継・DB の 5xx など）は待ってやり直す */
+async function withRetry<T>(label: string, run: () => Promise<T>) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await run();
+    } catch (error) {
+      if (attempt >= 4) throw error;
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`${label}に失敗（${attempt} 回目）：${message}`);
+      await sleep(5_000 * attempt);
+    }
+  }
+}
+
 /** 表記ゆれ（全角・半角、桁区切りのカンマ、空白）をならして比べる */
 const normalize = (text: string) =>
   text.normalize("NFKC").replace(/[\s,，、]/g, "");
 
-/** 回答の中の根拠の書き方（REG-FIN-001#6 → 「第6条」、FAQ-001#IT-01 → 「IT-01」） */
-const anchorLabel = (source: string) => {
-  const anchor = source.split("#")[1];
-  return /^\d+$/.test(anchor) ? `第${anchor}条` : anchor;
+/** 文書ID → 引用に使う文書名（チャンクの doc_title と同じ。プロンプトの指示どおりなら回答にこの名前が出る） */
+const DOC_TITLES: Record<string, string> = {
+  "REG-HR-001": "就業規則",
+  "REG-FIN-001": "経費規程",
+  "FAQ-001": "社内FAQ",
+};
+
+/** 回答の中の根拠の書き方（REG-FIN-001#6 → 「経費規程 第6条」、FAQ-001#IT-01 → 「社内FAQ IT-01」） */
+const citationLabel = (source: string) => {
+  const [docId, anchor] = source.split("#");
+  const title = DOC_TITLES[docId] ?? docId;
+  return /^\d+$/.test(anchor) ? `${title} 第${anchor}条` : `${title} ${anchor}`;
 };
 
 const ratio = (hits: number, total: number) =>
@@ -82,7 +104,9 @@ type EvalResult = {
 
 const results: EvalResult[] = [];
 for (const q of questions) {
-  const retrieved = await retrieveKnowledge(q.question);
+  const retrieved = await withRetry(`${q.id} 検索`, () =>
+    retrieveKnowledge(q.question),
+  );
   const retrievedIds = retrieved.map((chunk) => chunk.id);
   const foundSources = q.sources.filter((s) => retrievedIds.includes(s));
 
@@ -122,7 +146,9 @@ for (const q of questions) {
   const cited =
     answer === null || q.sources.length === 0
       ? null
-      : q.sources.some((source) => answer.includes(anchorLabel(source)));
+      : q.sources.some((source) =>
+          normalize(answer).includes(normalize(citationLabel(source))),
+        );
 
   const result: EvalResult = {
     id: q.id,
@@ -167,7 +193,12 @@ const summaryRow = (name: string, rows: Row[]) =>
 
 const categories = [...new Set(results.map((r) => r.category))];
 const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-const name = `${date}-${args.label}${retrievalOnly ? "-retrieval" : ""}`;
+const baseName = `${date}-${args.label}${retrievalOnly ? "-retrieval" : ""}`;
+// 同じ日・同じラベルの結果（コミットした基準など）を上書きしない
+let name = baseName;
+for (let n = 2; existsSync(join(root, "eval", "results", `${name}.md`)); n++) {
+  name = `${baseName}-${n}`;
+}
 
 const failures = results.filter(
   (r) =>
