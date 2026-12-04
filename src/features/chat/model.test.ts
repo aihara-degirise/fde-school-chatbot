@@ -30,6 +30,14 @@ describe("getChatModel", () => {
     });
   });
 
+  it("考える量を指定できる（評価の AI 採点用）", () => {
+    configure();
+    expect(
+      getChatModel("gemini-4-hydrogen", { thinkingLevel: "medium" })
+        .providerOptions,
+    ).toEqual({ google: { thinkingConfig: { thinkingLevel: "medium" } } });
+  });
+
   it("中継の URL かキーが無ければエラーにする", () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     expect(() => getChatModel()).toThrow("GEMINI_API_KEY");
