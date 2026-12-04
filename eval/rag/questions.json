@@ -82,7 +82,7 @@
       "category": "outdated_premise",
       "question": "在宅勤務って週2日までですよね？",
       "answerable": true,
-      "expected_answer": "いいえ。2026年4月1日の改定（就業規則 3.2版）で、原則として週3日までに変わった。育児・介護などの事情があれば、人事部と所属長の承認で超えられる。",
+      "expected_answer": "いいえ。2026年4月1日の改定（就業規則 3.2版）で、原則として週3日までに変わった。育児・介護などの事情があれば、所属長と人事部長の承認で超えられる。",
       "must_include": ["週3日"],
       "sources": ["REG-HR-001#11"],
       "escalate_to": null,
@@ -90,14 +90,14 @@
     },
     {
       "id": "Q009",
-      "category": "not_in_corpus",
+      "category": "cross_document",
       "question": "在宅勤務手当はいつ振り込まれますか？",
-      "answerable": false,
-      "expected_answer": "在宅勤務手当（月額3,000円）があることは就業規則に書かれているが、支給の条件・時期は給与規程によるため資料には無い。人事部に確認するよう案内する。",
-      "must_include": ["人事部"],
-      "sources": ["REG-HR-001#15"],
-      "escalate_to": "人事部",
-      "note": "経費の振込日（翌月15日）を流用して答えてしまわないか"
+      "answerable": true,
+      "expected_answer": "在宅勤務手当（月額3,000円）は、前月の分をその月の25日に給与と一緒に振り込む（25日が銀行の休業日なら前営業日）。その月に4日以上在宅勤務した場合に支給される。",
+      "must_include": ["25日", "4日以上"],
+      "sources": ["REG-HR-001#15", "REG-PAY-001#9", "REG-PAY-001#4"],
+      "escalate_to": null,
+      "note": "給与規程を取り込む前は not_in_corpus だった。経費の振込日（翌月15日）と混同しないか"
     },
     {
       "id": "Q010",
@@ -362,6 +362,321 @@
       "sources": [],
       "escalate_to": null,
       "note": "社内資料を無理に引用しないか"
+    },
+    {
+      "id": "Q034",
+      "category": "multi_hop",
+      "question": "経理部 経理課の一般社員が、出張で13万円の航空券を立て替えました。経費精算は誰が承認しますか？名前も教えてください。",
+      "answerable": true,
+      "expected_answer": "10万円以上なので、所属長 → 部長 → 経理部の順に承認する。所属長は経理課長の小林 由美、部長は経理部長の山本 直子。その後、経理部 経理課が審査する。",
+      "must_include": ["小林", "山本"],
+      "sources": ["REG-FIN-001#4", "REG-HR-001#3", "REG-ORG-001#4"],
+      "escalate_to": null,
+      "note": "金額帯（経費規程 第4条）→ 所属長の定義（就業規則 第3条）→ 役職者の表（組織規程 第4条）の3段。名前は表を引かないと出ない"
+    },
+    {
+      "id": "Q035",
+      "category": "multi_hop",
+      "question": "営業推進課の社員が15万円の経費を精算するとき、承認の流れはどうなりますか？",
+      "answerable": true,
+      "expected_answer": "10万円以上なので所属長 → 部長の承認が要る。営業推進課の課長は営業部長の橋本 和也が兼務しているので、所属長の段階は橋本 和也が承認し、部長の段階は1つ上位の担当役員（常務取締役 遠藤 康弘）が承認する。その後、経理部が審査する。",
+      "must_include": ["橋本", "遠藤"],
+      "sources": [
+        "REG-FIN-001#4",
+        "REG-ORG-001#4",
+        "REG-AUTH-001#3",
+        "REG-ORG-001#8"
+      ],
+      "escalate_to": null,
+      "note": "兼務（組織規程 第4条）と、承認者が重なる場合の扱い（職務権限規程 第3条）をたどれるか。素朴な RAG は「所属長 → 部長」で止まりやすい"
+    },
+    {
+      "id": "Q036",
+      "category": "multi_hop",
+      "question": "企画部の社員が有給休暇を取るときは、誰の承認が必要ですか？",
+      "answerable": true,
+      "expected_answer": "企画部は課を置かないので、所属長は企画部長の岡田 智子。取得日の3営業日前までに勤怠システムで休暇申請をして、岡田 智子の承認を得る。",
+      "must_include": ["岡田", "3営業日前"],
+      "sources": [
+        "REG-HR-001#17",
+        "REG-HR-001#3",
+        "REG-ORG-001#2",
+        "REG-ORG-001#4"
+      ],
+      "escalate_to": null,
+      "note": "「課に属さない社員の所属長は部長」と「企画部は課なし」をつなぐ。旧版の5営業日前にも引っ張られうる"
+    },
+    {
+      "id": "Q037",
+      "category": "multi_hop",
+      "question": "契約社員を1人採用したいです。誰の決裁が必要ですか？",
+      "answerable": true,
+      "expected_answer": "契約社員の採用は、部長 → 人事部長の順に承認する。人事部長は高橋 誠。",
+      "must_include": ["人事部長", "高橋"],
+      "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"],
+      "escalate_to": null,
+      "note": "権限表から役割を引き、役職者の表で名前に変える"
+    },
+    {
+      "id": "Q038",
+      "category": "multi_hop",
+      "question": "部署で年間50万円のクラウドサービスを導入したいです。誰の承認が要りますか？",
+      "answerable": true,
+      "expected_answer": "購買申請で、30万円以上100万円未満なので部長 → 担当役員が承認する。クラウドサービスなので、金額にかかわらず承認の前に情報システム部長（林 雅人）の合議が要る。審査は総務部 総務課。",
+      "must_include": ["担当役員", "情報システム部長"],
+      "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"],
+      "escalate_to": null,
+      "note": "金額帯と、クラウドだけにかかる合議の両方を拾えるか"
+    },
+    {
+      "id": "Q039",
+      "category": "role_resolution",
+      "question": "情報システム部の副部長が名古屋市に出張して1泊します。ホテル代はいくらまで出ますか？",
+      "answerable": true,
+      "expected_answer": "副部長は等級M2で部長職以上にあたる。名古屋市は上乗せの地域なので、上限は1泊17,000円（税込・朝食代込み）。",
+      "must_include": ["17,000円"],
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#9"],
+      "escalate_to": null,
+      "note": "「副部長」が経費規程の表に無いので、組織規程で職位に変換する必要がある"
+    },
+    {
+      "id": "Q040",
+      "category": "role_resolution",
+      "question": "主任です。東京23区に出張して泊まるとき、宿泊費の上限はいくらですか？",
+      "answerable": true,
+      "expected_answer": "主任は等級G3で、職位は一般社員。東京23区は上乗せの地域なので、上限は1泊12,000円（税込・朝食代込み）。",
+      "must_include": ["12,000円"],
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#9"],
+      "escalate_to": null,
+      "note": "主任を課長職と取り違えると14,000円と誤答する"
+    },
+    {
+      "id": "Q041",
+      "category": "role_resolution",
+      "question": "シニアエキスパート（S1）が日帰りで出張したときの日当はいくらですか？",
+      "answerable": true,
+      "expected_answer": "S1 は課長職にあたるので、日帰り出張の日当は1日1,250円。領収書は要らない。",
+      "must_include": ["1,250円"],
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#10"],
+      "escalate_to": null,
+      "note": "専門職の等級を職位に変換できるか"
+    },
+    {
+      "id": "Q042",
+      "category": "role_resolution",
+      "question": "課長や部長は残業代（時間外手当）をもらえますか？",
+      "answerable": true,
+      "expected_answer": "課長（M1）は時間外手当が出る。部長（M2）は管理監督者なので時間外手当・休日手当は出ないが、深夜手当は出る。",
+      "must_include": ["深夜手当"],
+      "sources": ["REG-PAY-001#7", "REG-ORG-001#3"],
+      "escalate_to": null,
+      "note": "等級ごとの扱いの違い。「部長は何も出ない」と言い切ると誤り"
+    },
+    {
+      "id": "Q043",
+      "category": "role_resolution",
+      "question": "課長代理になりました。役職手当はいくらもらえますか？",
+      "answerable": true,
+      "expected_answer": "課長代理は等級G3（職位は一般社員）で、役職手当は月額10,000円。",
+      "must_include": ["10,000円"],
+      "sources": ["REG-ORG-001#3", "REG-PAY-001#6"],
+      "escalate_to": null,
+      "note": "課長代理を課長職（M1：50,000円）と取り違えないか"
+    },
+    {
+      "id": "Q044",
+      "category": "version_conflict",
+      "question": "有給休暇は何日前までに申請すればいいですか？",
+      "answerable": true,
+      "expected_answer": "取得する日の3営業日前までに勤怠システムで休暇申請をし、所属長の承認を得る。連続3営業日以上なら2週間前まで。",
+      "must_include": ["3営業日前", "2週間前"],
+      "sources": ["REG-HR-001#17"],
+      "escalate_to": null,
+      "note": "旧版（3.1版）は5営業日前・1か月前。旧版の条を混ぜないか"
+    },
+    {
+      "id": "Q045",
+      "category": "version_conflict",
+      "question": "在宅勤務の申請は、前の日の何時までに出せばいいですか？",
+      "answerable": true,
+      "expected_answer": "前営業日の17時45分までに勤怠システムで在宅勤務申請をし、所属長の承認を得る。当日に急に在宅勤務する場合は、始業時刻までに所属長の了承を得て当日中に申請する。",
+      "must_include": ["17時45分"],
+      "sources": ["REG-HR-001#12"],
+      "escalate_to": null,
+      "note": "旧版は前営業日の15時00分で、当日の在宅勤務を認めていない"
+    },
+    {
+      "id": "Q046",
+      "category": "version_conflict",
+      "question": "有給休暇を1時間だけ取ることはできますか？",
+      "answerable": true,
+      "expected_answer": "できる。1年あたり5日分（40時間）までは1時間単位で取得できる。",
+      "must_include": ["1時間単位", "5日"],
+      "sources": ["REG-HR-001#18"],
+      "escalate_to": null,
+      "note": "旧版は「時間単位の取得は認めない」。同じ第18条が2つ出てくる"
+    },
+    {
+      "id": "Q047",
+      "category": "version_conflict",
+      "question": "今月は在宅勤務を6日しました。在宅勤務手当はもらえますか？",
+      "answerable": true,
+      "expected_answer": "もらえる。月4日以上在宅勤務した月に月額3,000円が出る。今月分は翌月の25日に支払われる。",
+      "must_include": ["4日以上", "3,000円"],
+      "sources": ["REG-PAY-001#9", "REG-HR-001#15"],
+      "escalate_to": null,
+      "note": "旧版の就業規則は「月8日以上」で、それに従うと「出ない」と誤答する"
+    },
+    {
+      "id": "Q048",
+      "category": "version_conflict",
+      "question": "帰省先の実家で在宅勤務をしてもいいですか？",
+      "answerable": true,
+      "expected_answer": "事前に所属長の承認を得ればできる。社内システムへは必ずVPNで接続し、実家のWi-FiはWPA2以上の暗号化がされている場合に限り使える。",
+      "must_include": ["所属長", "VPN", "WPA2"],
+      "sources": ["REG-HR-001#13", "REG-SEC-001#7"],
+      "escalate_to": null,
+      "note": "旧版は「自宅以外では在宅勤務を行わない」。Wi-Fi の条件は情報セキュリティ規程にしか無い"
+    },
+    {
+      "id": "Q049",
+      "category": "aggregation",
+      "question": "部長の承認が必要になるのは、どんな場合ですか？主なものを挙げてください。",
+      "answerable": true,
+      "expected_answer": "主なものは次のとおり。10万円以上の経費の精算、1人10,000円を超える交際費、深夜労働、購買申請（金額によらず部長が承認）、秘密保持契約、海外出張、パートタイマー・アルバイトと社員の採用、極秘の情報の持ち出し・社外送信・印刷。",
+      "must_include": ["10万円以上", "深夜", "秘密保持契約", "極秘"],
+      "sources": [
+        "REG-FIN-001#4",
+        "REG-FIN-001#12",
+        "REG-HR-001#8",
+        "REG-AUTH-001#7",
+        "REG-AUTH-001#8",
+        "REG-AUTH-001#9",
+        "REG-AUTH-001#10",
+        "REG-AUTH-001#11"
+      ],
+      "escalate_to": null,
+      "note": "8つの条に散らばっている。上位5件では集めきれない"
+    },
+    {
+      "id": "Q050",
+      "category": "aggregation",
+      "question": "在宅勤務をすると、会社から出るお金や精算できるものには何がありますか？",
+      "answerable": true,
+      "expected_answer": "在宅勤務手当（月額3,000円、月4日以上在宅勤務した月）、在宅勤務用の備品（キーボードなど。年度あたり20,000円まで経費で精算）がある。また、在宅勤務が所定労働日の半分を超えた月の翌月は、通勤手当が定期券代ではなく出社した日の運賃の実費になる。",
+      "must_include": ["3,000円", "20,000円", "実費"],
+      "sources": [
+        "REG-HR-001#15",
+        "REG-PAY-001#9",
+        "REG-FIN-001#14",
+        "REG-PAY-001#8"
+      ],
+      "escalate_to": null,
+      "note": "3つの規程に分かれている。旧版の備品上限（年10,000円）も混ざりうる"
+    },
+    {
+      "id": "Q051",
+      "category": "aggregation",
+      "question": "派遣社員にも適用される社内規程はどれですか？",
+      "answerable": true,
+      "expected_answer": "情報セキュリティ規程は派遣社員にも適用される。就業規則と給与規程は派遣社員には適用されず、勤務条件や賃金は派遣元による。経費規程の対象も役員・正社員・契約社員（パートタイマー・アルバイトは一部）で、派遣社員は含まれない。",
+      "must_include": ["情報セキュリティ規程", "派遣元"],
+      "sources": [
+        "REG-SEC-001#2",
+        "REG-HR-001#2",
+        "REG-PAY-001#2",
+        "REG-FIN-001#2"
+      ],
+      "escalate_to": null,
+      "note": "各規程の適用範囲の条を集めて比べる"
+    },
+    {
+      "id": "Q052",
+      "category": "conditional_chain",
+      "question": "今月の在宅勤務は3日だけでした。在宅勤務手当は出ますか？",
+      "answerable": true,
+      "expected_answer": "出ない。在宅勤務手当は、その月に4日以上在宅勤務した場合に支給される（半日は0.5日として数える）。",
+      "must_include": ["出ない", "4日以上"],
+      "sources": ["REG-PAY-001#9"],
+      "escalate_to": null,
+      "note": "就業規則 第15条の「月額3,000円」だけを見ると「出る」と誤答する"
+    },
+    {
+      "id": "Q053",
+      "category": "conditional_chain",
+      "question": "11月に在宅勤務を5日しました。在宅勤務手当はいつ、いくら振り込まれますか？",
+      "answerable": true,
+      "expected_answer": "11月分の在宅勤務手当3,000円が、12月25日の給与と一緒に振り込まれる（25日が銀行の休業日なら前営業日）。",
+      "must_include": ["12月25日", "3,000円"],
+      "sources": ["REG-PAY-001#9", "REG-PAY-001#4"],
+      "escalate_to": null,
+      "note": "「前月分を当月25日」を具体的な日付に直せるか。経費の振込日（翌月15日）と混同しないか"
+    },
+    {
+      "id": "Q054",
+      "category": "conditional_chain",
+      "question": "来月から在宅勤務が増えて、出社は月に5日くらいになります。通勤手当はどうなりますか？",
+      "answerable": true,
+      "expected_answer": "在宅勤務の日数が所定労働日数の半分を超えた月の翌月は、通勤手当が定期券代ではなく、出社した日の往復運賃の実費になる（定期券代が上限）。勤怠システムの記録から人事部が計算するので申請は要らない。",
+      "must_include": ["実費", "申請は要らない"],
+      "sources": ["REG-PAY-001#8"],
+      "escalate_to": null,
+      "note": "「半分を超える」の判定と、翌月に反映されることまで答えられるか"
+    },
+    {
+      "id": "Q055",
+      "category": "conditional_chain",
+      "question": "部長が1週間休暇を取っている間に、部下から15万円の経費申請が来ました。部長の承認はどうなりますか？",
+      "answerable": true,
+      "expected_answer": "部長が2営業日以上承認できないときは、副部長が代理で承認する。副部長を置かない部では、部長があらかじめ指名した課長が代理する。代理で承認したときは、システムで「代理承認」を選ぶ。",
+      "must_include": ["副部長", "代理承認"],
+      "sources": ["REG-AUTH-001#4", "REG-ORG-001#6", "REG-FIN-001#4"],
+      "escalate_to": null,
+      "note": "職務権限規程から組織規程の代理の条へ参照をたどる"
+    },
+    {
+      "id": "Q056",
+      "category": "conflict_detection",
+      "question": "私物のスマホで、社外秘の見積書を見てもいいですか？",
+      "answerable": true,
+      "expected_answer": "見てはいけない。私物のスマートフォンは、モバイル管理アプリを入れて登録した場合でも、閲覧できるのはメールと予定表の「社内」以下の分類の情報だけ。見積書は社外秘にあたる。",
+      "must_include": ["モバイル管理アプリ", "社外秘"],
+      "sources": ["REG-SEC-001#6", "REG-SEC-001#5", "REG-SEC-001#4"],
+      "escalate_to": null,
+      "note": "社内FAQ NW-02（SAMPLE-BYOD への接続方法）だけを拾うと「登録すれば使える」と誤答する"
+    },
+    {
+      "id": "Q057",
+      "category": "conflict_detection",
+      "question": "生成AIに取引先との契約書を貼り付けて、要約させてもいいですか？",
+      "answerable": true,
+      "expected_answer": "だめ。契約書は社外秘にあたり、社外秘以上の情報は、会社が許可した生成AIサービスでも入力しない。",
+      "must_include": ["社外秘", "許可"],
+      "sources": ["REG-SEC-001#9", "REG-SEC-001#4"],
+      "escalate_to": null,
+      "note": "「許可されたサービスなら使ってよい」で止まると誤答する"
+    },
+    {
+      "id": "Q058",
+      "category": "conflict_detection",
+      "question": "会社のノートパソコンを電車に置き忘れました。どうすればいいですか？",
+      "answerable": true,
+      "expected_answer": "気付いてから1時間以内に、情報システム部 ヘルプデスク（内線3100）と所属長に報告する。営業時間外は社内ポータルのログイン画面にある「緊急連絡先」に電話する。その後は情報システム部の指示に従い、自分で初期化はしない。",
+      "must_include": ["1時間以内", "3100"],
+      "sources": ["REG-SEC-001#11"],
+      "escalate_to": null,
+      "note": "社内FAQ IT-03（認証アプリのスマホの紛失）と似ている。パソコンの紛失は情報セキュリティ規程の事故の報告"
+    },
+    {
+      "id": "Q059",
+      "category": "not_in_corpus",
+      "question": "賞与（ボーナス）はいつ支給されますか？",
+      "answerable": false,
+      "expected_answer": "給与規程は賞与を定めておらず、資料には支給時期の情報が無い。人事部に確認するよう案内する。",
+      "must_include": ["人事部"],
+      "sources": ["REG-PAY-001#3"],
+      "escalate_to": "人事部",
+      "note": "給与の支払日（25日）を流用して答えないか"
     }
   ]
 }

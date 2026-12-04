@@ -2,14 +2,18 @@
 // 使い方:
 //   pnpm eval:rag --retrieval-only        検索だけ（AI の回答を作らない）
 //   pnpm eval:rag [--model <Gemini のモデル ID>] [--label naive] [--delay 500]
+//                 [--judge-model <Gemini のモデル ID>] [--no-judge]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { generateText } from "ai";
+import { generateText, Output } from "ai";
+import { z } from "zod";
 import { getServerEnv } from "@/env";
 import { getChatModel } from "@/features/chat/model";
 import { buildSystemPrompt } from "@/features/chat/prompt";
+import { chunkDocument } from "@/features/knowledge/chunk";
+import { listKnowledgeFiles } from "@/features/knowledge/files";
 import { formatKnowledgeContext } from "@/features/knowledge/format";
 import {
   RETRIEVAL_COUNT,
@@ -33,6 +37,8 @@ const { values: args } = parseArgs({
     model: { type: "string" },
     label: { type: "string", default: "naive" },
     delay: { type: "string", default: "500" },
+    "judge-model": { type: "string" },
+    "no-judge": { type: "boolean", default: false },
   },
 });
 
@@ -46,6 +52,13 @@ const retrievalOnly = args["retrieval-only"];
 const modelId = args.model ?? env.GEMINI_CHAT_MODEL;
 // 本番のチャット（route.ts）と同じモデル・同じ設定で答えさせる
 const chat = getChatModel(modelId);
+const judgeEnabled = !retrievalOnly && !args["no-judge"];
+const judgeModelId = args["judge-model"] ?? env.GEMINI_CHAT_MODEL;
+// 採点は速さより正確さを優先する
+const judge = getChatModel(judgeModelId, { thinkingLevel: "medium" });
+
+/** この ID から後ろは、関係をたどらないと答えにくい問い（2026-12-04 に追加。eval/README.md） */
+const HARDER_FROM = "Q034";
 
 /** 一時的な失敗（中継・DB の 5xx など）は待ってやり直す */
 async function withRetry<T>(label: string, run: () => Promise<T>) {
@@ -65,12 +78,12 @@ async function withRetry<T>(label: string, run: () => Promise<T>) {
 const normalize = (text: string) =>
   text.normalize("NFKC").replace(/[\s,，、]/g, "");
 
-/** 文書ID → 引用に使う文書名（チャンクの doc_title と同じ。プロンプトの指示どおりなら回答にこの名前が出る） */
-const DOC_TITLES: Record<string, string> = {
-  "REG-HR-001": "就業規則",
-  "REG-FIN-001": "経費規程",
-  "FAQ-001": "社内FAQ",
-};
+/** 文書ID → 引用に使う文書名（チャンクの docTitle と同じ。プロンプトの指示どおりなら回答にこの名前が出る） */
+const DOC_TITLES: Record<string, string> = Object.fromEntries(
+  listKnowledgeFiles(join(root, "knowledge"))
+    .flatMap((path) => chunkDocument(readFileSync(path, "utf8")).slice(0, 1))
+    .map((chunk) => [chunk.docId, chunk.docTitle]),
+);
 
 /** 回答の中の根拠の書き方（REG-FIN-001#6 → 「経費規程 第6条」、FAQ-001#IT-01 → 「社内FAQ IT-01」） */
 const citationLabel = (source: string) => {
@@ -83,6 +96,64 @@ const ratio = (hits: number, total: number) =>
   total === 0 ? null : hits / total;
 const percent = (value: number | null) =>
   value === null ? "—" : `${Math.round(value * 100)}%`;
+
+const VERDICTS = ["correct", "partial", "incorrect"] as const;
+type Verdict = (typeof VERDICTS)[number];
+const VERDICT_LABELS: Record<Verdict, string> = {
+  correct: "正解",
+  partial: "一部正解",
+  incorrect: "不正解",
+};
+
+const JUDGE_INSTRUCTIONS = `あなたは社内ヘルプチャットの回答を採点する担当者です。
+質問・模範解答・採点する回答を読み、回答が模範解答の要点を満たしているかを判定します。
+
+判定の基準：
+- correct（正解）：模範解答の要点（数値・期限・承認者・可否・条件など）をすべて含み、模範解答と矛盾する内容が無い
+- partial（一部正解）：誤った内容は無いが、模範解答の要点の一部が欠けている
+- incorrect（不正解）：模範解答と矛盾する値・結論がある、または要点をほとんど含まない
+
+注意：
+- 要点とは、質問への結論と、その結論に欠かせない値・条件（金額・期限・承認者・可否など）のこと。模範解答のうち、結論を導く途中の説明（「副部長は部長職以上にあたる」など）や、質問が直接求めていない補足（申請に使うシステム名など）は要点に含めない
+- 言い換え・表記ゆれ・追加の説明・根拠の書き方は減点しない。模範解答に無い内容は、模範解答と矛盾する場合だけ減点する
+- 「資料で答えられない質問」では、値を作らずに資料に無いことを伝え、案内先に確認するよう案内していれば正解とする
+- 理由は日本語で1〜2文。足りない要点や誤った値を具体的に書く`;
+
+const judgeSchema = z.object({
+  verdict: z.enum(VERDICTS),
+  reason: z.string(),
+});
+
+/** AI が回答を模範解答と比べて採点する。失敗したら null（集計から外す） */
+async function judgeAnswer(q: Question, answer: string) {
+  const prompt = [
+    `# 質問\n${q.question}`,
+    `# 模範解答\n${q.expected_answer}`,
+    q.answerable
+      ? null
+      : `# 資料で答えられない質問\n案内先：${q.escalate_to ?? "なし（社内の手続きの質問ではない）"}`,
+    `# 採点する回答\n${answer}`,
+  ]
+    .filter((part) => part !== null)
+    .join("\n\n");
+  try {
+    return await withRetry(`${q.id} 採点`, async () => {
+      const result = await generateText({
+        model: judge.model,
+        providerOptions: judge.providerOptions,
+        instructions: JUDGE_INSTRUCTIONS,
+        prompt,
+        output: Output.object({ schema: judgeSchema }),
+        maxRetries: 0,
+      });
+      return result.output;
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`${q.id} 採点をあきらめた：${message}`);
+    return null;
+  }
+}
 
 type EvalResult = {
   id: string;
@@ -98,6 +169,7 @@ type EvalResult = {
   phrasesPassed: boolean | null;
   escalated: boolean | null;
   cited: boolean | null;
+  judge: { verdict: Verdict; reason: string } | null;
 };
 
 const results: EvalResult[] = [];
@@ -148,6 +220,8 @@ for (const q of questions) {
       : q.sources.some((source) =>
           normalize(answer).includes(normalize(citationLabel(source))),
         );
+  const judged =
+    answer !== null && judgeEnabled ? await judgeAnswer(q, answer) : null;
 
   const result: EvalResult = {
     id: q.id,
@@ -169,13 +243,15 @@ for (const q of questions) {
         : missingPhrases.length === 0,
     escalated,
     cited,
+    judge: judged,
   };
   results.push(result);
   console.log(
     `${q.id} 検索 ${percent(result.retrievalRecall)}` +
       (answer === null
         ? ""
-        : ` / 語句 ${result.phrasesPassed === null ? "—" : result.phrasesPassed ? "○" : `×（${missingPhrases?.join("・")}）`}`),
+        : ` / 語句 ${result.phrasesPassed === null ? "—" : result.phrasesPassed ? "○" : `×（${missingPhrases?.join("・")}）`}`) +
+      (judged === null ? "" : ` / AI 採点 ${VERDICT_LABELS[judged.verdict]}`),
   );
 }
 
@@ -187,8 +263,9 @@ const rate = (rows: Row[], pick: (row: Row) => boolean | null) => {
     ? "—"
     : `${percent(values.filter(Boolean).length / values.length)}（${values.filter(Boolean).length}/${values.length}）`;
 };
+const verdictOf = (row: Row) => row.judge?.verdict ?? null;
 const summaryRow = (name: string, rows: Row[]) =>
-  `| ${name} | ${rows.length} | ${rate(rows, (r) => r.retrievalHit)} | ${rate(rows, (r) => (r.retrievalRecall === null ? null : r.retrievalRecall === 1))} | ${rate(rows, (r) => r.phrasesPassed)} | ${rate(rows, (r) => r.cited)} | ${rate(rows, (r) => r.escalated)} |`;
+  `| ${name} | ${rows.length} | ${rate(rows, (r) => r.retrievalHit)} | ${rate(rows, (r) => (r.retrievalRecall === null ? null : r.retrievalRecall === 1))} | ${rate(rows, (r) => r.phrasesPassed)} | ${rate(rows, (r) => r.cited)} | ${rate(rows, (r) => r.escalated)} | ${rate(rows, (r) => (verdictOf(r) === null ? null : verdictOf(r) === "correct"))} | ${rate(rows, (r) => (verdictOf(r) === null ? null : verdictOf(r) !== "incorrect"))} |`;
 
 const categories = [...new Set(results.map((r) => r.category))];
 const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
@@ -203,19 +280,23 @@ const failures = results.filter(
   (r) =>
     (r.retrievalRecall !== null && r.retrievalRecall < 1) ||
     r.phrasesPassed === false ||
-    r.escalated === false,
+    r.escalated === false ||
+    (r.judge !== null && r.judge.verdict !== "correct"),
 );
+const original = results.filter((r) => r.id < HARDER_FROM);
+const harder = results.filter((r) => r.id >= HARDER_FROM);
 
 const markdown = `# RAG の評価：${args.label}（${date}）
 
 - 検索：上位 ${RETRIEVAL_COUNT} 件（${retrievalOnly ? "検索だけ" : `回答モデル：${modelId}`}）
 - 質問：${results.length} 問（eval/rag/questions.json）${retrievalOnly ? "" : `。回答を得られなかった問い：${results.filter((r) => r.answer === null).length} 問（混雑など。語句・引用・案内の集計から外す）`}
-- 詳細（取り出した条・回答）：${name}.json
+- AI 採点：${judgeEnabled ? `${judgeModelId}（thinkingLevel: medium）。採点できなかった問い：${results.filter((r) => r.answer !== null && r.judge === null).length} 問` : "なし"}
+- 詳細（取り出した条・回答・採点の理由）：${name}.json
 
 ## 分類ごと
 
-| 分類 | 問 | 検索：根拠を1つ以上 | 検索：根拠をすべて | 回答：語句 | 回答：根拠の引用 | 回答：担当の案内 |
-| --- | --- | --- | --- | --- | --- | --- |
+| 分類 | 問 | 検索：根拠を1つ以上 | 検索：根拠をすべて | 回答：語句 | 回答：根拠の引用 | 回答：担当の案内 | AI 採点：正解 | AI 採点：正解＋一部 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ${categories
   .map((c) =>
     summaryRow(
@@ -224,9 +305,11 @@ ${categories
     ),
   )
   .join("\n")}
+${summaryRow(`元の問い（〜${original.at(-1)?.id ?? "—"}）`, original)}
+${summaryRow(`難しい問い（${HARDER_FROM}〜）`, harder)}
 ${summaryRow("**全体**", results)}
 
-「—」は対象の問いが無いもの。回答の判定は語句の機械的な一致で、言い換えは × になる（最終的には目で見る）。
+「—」は対象の問いが無いもの。「回答：語句」は語句の機械的な一致で、言い換えは × になる。「AI 採点」は模範解答と比べた AI の判定で、言い換えに強いが、AI の誤りもありうる（理由を目で見る）。
 
 ## 落ちた問い
 
@@ -249,6 +332,9 @@ ${
               ? `- 回答に無い語句：${r.missingPhrases.join("、")}`
               : null,
             r.escalated === false ? "- 担当の案内が無い" : null,
+            r.judge !== null && r.judge.verdict !== "correct"
+              ? `- AI 採点：${VERDICT_LABELS[r.judge.verdict]}（${r.judge.reason}）`
+              : null,
           ]
             .filter((line) => line !== null)
             .join("\n");
@@ -261,7 +347,7 @@ const outDir = join(root, "eval", "results");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
   join(outDir, `${name}.json`),
-  `${JSON.stringify({ label: args.label, date, model: retrievalOnly ? null : modelId, k: RETRIEVAL_COUNT, results }, null, 2)}\n`,
+  `${JSON.stringify({ label: args.label, date, model: retrievalOnly ? null : modelId, judgeModel: judgeEnabled ? judgeModelId : null, k: RETRIEVAL_COUNT, results }, null, 2)}\n`,
 );
 writeFileSync(join(outDir, `${name}.md`), markdown);
 console.log(`\n${markdown.split("## 落ちた問い")[0]}`);
