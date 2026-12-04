@@ -37,7 +37,7 @@ RAG の評価用の質問集。knowledge/ の社内資料（就業規則・経�
 ```bash
 pnpm rag:ingest                                           # knowledge/ を取り込み直す（資料を直したら先に実行）
 pnpm eval:rag --retrieval-only                            # 検索だけ測る（AI の回答を作らない。速い）
-pnpm eval:rag --model google/gemma-4-31b-it:free          # 回答まで測る。モデルは固定する
+pnpm eval:rag --model nvidia/nemotron-3-ultra-550b-a55b:free   # 回答まで測る。モデルは固定する
 pnpm eval:rag --model <id> --label ontology               # 結果のファイル名に付けるラベル（既定は naive）
 ```
 
