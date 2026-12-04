@@ -9,9 +9,12 @@
     "check": "biome check --write",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "rag:ingest": "tsx --env-file=.env.local scripts/rag-ingest.mts",
+    "eval:rag": "tsx --env-file=.env.local scripts/rag-eval.mts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.130",
     "@ai-sdk/react": "^4.0.192",
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "@supabase/supabase-js": "^2.120.0",
@@ -42,6 +45,7 @@
     "secretlint": "^14.1.0",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

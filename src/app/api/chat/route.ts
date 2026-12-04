@@ -24,7 +24,9 @@ import {
   type ChatErrorCode,
   toChatErrorCode,
 } from "@/features/chat/error-code";
-import { SYSTEM_PROMPT } from "@/features/chat/prompt";
+import { buildSystemPrompt } from "@/features/chat/prompt";
+import { formatKnowledgeContext } from "@/features/knowledge/format";
+import { retrieveKnowledge } from "@/features/knowledge/retrieve";
 
 /** 本文はエラーコードだけにする（useChat は本文を error.message にする） */
 const errorResponse = (code: ChatErrorCode, status: number) =>
@@ -120,11 +122,24 @@ export async function POST(req: Request) {
     return errorResponse("storage", 500);
   }
 
+  // 素朴な RAG：最新の発言だけで社内資料を検索する。失敗しても資料なしで答える（画面のエラーにはしない）
+  let knowledge: string | null;
+  try {
+    knowledge = formatKnowledgeContext(
+      await retrieveKnowledge(getMessageText(userMessage), {
+        abortSignal: req.signal,
+      }),
+    );
+  } catch (error) {
+    logError(error);
+    knowledge = null;
+  }
+
   const openrouter = createOpenRouter({ apiKey: env.OPENROUTER_API_KEY });
 
   const result = streamText({
     model: openrouter(env.OPENROUTER_MODEL),
-    instructions: SYSTEM_PROMPT,
+    instructions: buildSystemPrompt(knowledge),
     // 長い会話は直近だけを渡す（費用と待ち時間を抑える）
     messages: await convertToModelMessages(
       history.slice(-MAX_HISTORY_MESSAGES),

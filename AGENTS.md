@@ -51,15 +51,16 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## 技術スタック（決定済み・置き換えない）
 
-| 領域           | 使うもの                                                                                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                           |
-| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                               |
-| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）     |
-| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@openrouter/ai-sdk-provider`。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md） |
-| テスト         | Vitest + Testing Library（jsdom）                                                                                                   |
-| Lint/Format    | Biome                                                                                                                               |
-| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                       |
+| 領域           | 使うもの                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                  |
+| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                      |
+| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）                                            |
+| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@openrouter/ai-sdk-provider`。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md）                                        |
+| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md） |
+| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                          |
+| Lint/Format    | Biome                                                                                                                                                                      |
+| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                              |
 
 **汎用的な機能は自作しない。** 書く前に docs/conventions/libraries.md を見る。表に無いライブラリを足す前にはユーザーに確認し、決まったら表と ADR に書く。
 
@@ -94,7 +95,7 @@ docs 全体の索引は docs/README.md。
 ## ルール
 
 - Server Component を既定にする。`"use client"` は操作・ブラウザ API が必要な末端のコンポーネントだけに付ける。
-- 外部サービスは OpenRouter と Supabase だけ（どちらもサーバーから呼ぶ。Supabase は `src/features/chat/chat-store.ts` からだけ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
+- 外部サービスは OpenRouter・Supabase・Gemini（埋め込みだけ。社内のキー中継経由）だけ（どれもサーバーから呼ぶ。Supabase は `src/features/chat/chat-store.ts` と `src/features/knowledge/knowledge-store.ts` からだけ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
 - テーブルを変えるときは `supabase/migrations/` にマイグレーションを足し、docs/DATA_MODEL.md と `src/lib/database.types.ts` も直す。
 - エラーの中身（キー・API の応答）を画面に出さない。サーバーはエラーコードだけを返し、画面は日本語の案内に置き換える。
 - ユーザー入力はテキストとして表示する。`dangerouslySetInnerHTML` を使わない。
@@ -113,6 +114,8 @@ pnpm check       # Biome（lint + format、自動修正あり）
 pnpm typecheck   # 型チェック（next typegen + tsc）
 pnpm test        # Vitest
 pnpm build       # 本番ビルド
+pnpm rag:ingest  # knowledge/ の社内資料を取り込み直す（資料を直したら実行）
+pnpm eval:rag    # 評価用の質問集で RAG を測る（eval/README.md）
 ```
 
 ## 完了の定義

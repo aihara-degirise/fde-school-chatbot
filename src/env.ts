@@ -17,6 +17,8 @@ const serverEnvSchema = z.object({
   ),
   SUPABASE_URL: optionalString,
   SUPABASE_SECRET_KEY: optionalString,
+  GOOGLE_GEMINI_BASE_URL: optionalString,
+  GEMINI_API_KEY: optionalString,
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -35,5 +37,9 @@ export function getServerEnv(): ServerEnv {
     SUPABASE_URL: process.env.SUPABASE_URL,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    GOOGLE_GEMINI_BASE_URL: process.env.GOOGLE_GEMINI_BASE_URL,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   });
 }

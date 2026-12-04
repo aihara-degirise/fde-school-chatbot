@@ -8,6 +8,7 @@ import {
   MAX_HISTORY_MESSAGES,
   MAX_MESSAGE_LENGTH,
 } from "@/features/chat/constants";
+import { retrieveKnowledge } from "@/features/knowledge/retrieve";
 import { POST } from "./route";
 
 // DB（Supabase）には接続しない。本文の取り出しなどの純粋関数は本物を使う
@@ -15,6 +16,11 @@ vi.mock("@/features/chat/chat-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/chat/chat-store")>()),
   loadMessages: vi.fn(),
   saveMessage: vi.fn(),
+}));
+
+// 社内資料の検索（Gemini・Supabase）は呼ばない
+vi.mock("@/features/knowledge/retrieve", () => ({
+  retrieveKnowledge: vi.fn(),
 }));
 
 // OpenRouter は呼ばず、決まった返事をストリーミングするモデルに差し替える
@@ -69,6 +75,7 @@ describe("POST /api/chat", () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-key");
     vi.mocked(loadMessages).mockResolvedValue([]);
     vi.mocked(saveMessage).mockResolvedValue();
+    vi.mocked(retrieveKnowledge).mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterEach(() => {
@@ -76,6 +83,7 @@ describe("POST /api/chat", () => {
     vi.restoreAllMocks();
     vi.mocked(loadMessages).mockReset();
     vi.mocked(saveMessage).mockReset();
+    vi.mocked(retrieveKnowledge).mockReset();
   });
 
   it("キーが無いときは OpenRouter を呼ばず unauthorized だけを返す", async () => {
@@ -257,6 +265,60 @@ describe("POST /api/chat", () => {
           expect.objectContaining({ type: "text", text: "締め日は月末です" }),
         ]),
       }),
+    );
+  });
+
+  it("最新の発言で社内資料を検索し、引用名付きでシステムプロンプトに入れる", async () => {
+    vi.mocked(retrieveKnowledge).mockResolvedValue([
+      {
+        id: "REG-FIN-001#5",
+        docId: "REG-FIN-001",
+        docTitle: "経費規程",
+        anchor: "5",
+        heading: "第5条（締め日と申請期限）",
+        content: "経費規程 / 第2章 / 第5条\n\n経費は毎月末日で締め…",
+        effectiveDate: "2026-04-01",
+        similarity: 0.8,
+      },
+    ]);
+    const mock = replyModel("末日締めです");
+    model.current = mock;
+
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: userMessage("u1", "締め日は？"),
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("末日締めです");
+    expect(vi.mocked(retrieveKnowledge).mock.calls[0][0]).toBe("締め日は？");
+    const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
+    expect(prompt).toContain("経費規程 第5条（締め日と申請期限）");
+    expect(prompt).toContain("経費は毎月末日で締め");
+  });
+
+  it("社内資料の検索に失敗しても、資料なしで返事をする（エラーの中身は出さない）", async () => {
+    vi.mocked(retrieveKnowledge).mockRejectedValue(
+      new Error("secret embedding error"),
+    );
+    const mock = replyModel("担当部署に確認してください");
+    model.current = mock;
+
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: userMessage("u1", "締め日は？"),
+      }),
+    );
+
+    const body = await res.text();
+    expect(res.status).toBe(200);
+    expect(body).toContain("担当部署に確認してください");
+    expect(body).not.toContain("secret embedding error");
+    expect(JSON.stringify(mock.doStreamCalls[0].prompt)).toContain(
+      "社内資料を参照できませんでした",
     );
   });
 });

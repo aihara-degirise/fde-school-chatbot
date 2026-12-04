@@ -3,7 +3,7 @@
 会話の履歴を Supabase（Postgres）に保存する。なぜ Supabase にしたか・アクセスの仕方は [ADR-0003](decisions/0003-supabase-conversation-history.md)。
 
 - **正はマイグレーション**：`supabase/migrations/*.sql`。テーブルを変えるときは新しいマイグレーションを足し（`pnpm supabase migration new <名前>`）、この表と `src/lib/database.types.ts` を同じ変更で直す。
-- 保存と読み込みは `src/features/chat/chat-store.ts` にまとめる。ほかのファイルから Supabase を直接呼ばない。
+- 会話の保存と読み込みは `src/features/chat/chat-store.ts`、社内資料のチャンクは `src/features/knowledge/knowledge-store.ts` にまとめる。ほかのファイルから Supabase を直接呼ばない。
 
 ## テーブル
 
@@ -41,6 +41,29 @@ conversations 1 ──── * messages
 | `save_message(p_conversation_id, p_title, p_id, p_role, p_parts)` | 発言を 1 件保存する。会話が無ければ `p_title` で作る。会話と発言を 1 トランザクションで書く。同じ発言は二重にしない |
 | `touch_conversation()`（トリガー）                                | `messages` に行が増えたら `conversations.updated_at` を進める                                                       |
 
+### knowledge_chunks（社内資料のチャンク）
+
+正は knowledge/ の Markdown。このテーブルは `pnpm rag:ingest` で丸ごと入れ替える写し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）。
+
+| 列               | 型                        | 制約・既定値      | 意味                                                                          |
+| ---------------- | ------------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `id`             | `text`                    | PK                | `<文書ID>#<番号>`（例：`REG-FIN-001#5`）。評価用の質問集の `sources` と同じ形 |
+| `doc_id`         | `text`                    | not null          | 文書ID（frontmatter の `id`）                                                 |
+| `doc_title`      | `text`                    | not null          | 引用に使う短い文書名（例：経費規程）                                          |
+| `anchor`         | `text`                    | not null          | 条番号・FAQ番号（`5`、`IT-01`）。それ以外の節は見出し                         |
+| `heading`        | `text`                    | not null          | 見出し（例：第5条（締め日と申請期限））                                       |
+| `content`        | `text`                    | not null          | 埋め込みに使った文（文書名・章・見出し + 本文）                               |
+| `effective_date` | `date`                    |                   | 文書の施行日                                                                  |
+| `embedding`      | `extensions.vector(1536)` | not null          | Gemini Embedding 2 のベクトル                                                 |
+| `updated_at`     | `timestamptz`             | not null、`now()` | 取り込んだ時刻                                                                |
+
+索引：ベクトルの索引は無い（約 60 件なので全件を比べる）。増えたら HNSW を足す。
+
+| 関数                                                   | 何をするか                                                                  |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `match_knowledge_chunks(query_embedding, match_count)` | コサイン類似度の高い順に `match_count` 件（1〜20）返す。`similarity` も返す |
+| `replace_knowledge_chunks(p_chunks)`                   | チャンクを丸ごと入れ替える（1 トランザクション）。入った件数を返す          |
+
 ## 設計の理由
 
 - **UIMessage の形のまま保存する**：ai-sdk の推奨（画面用の形で保存し、AI に渡すときに `convertToModelMessages` で変える）。将来ツール呼び出しや Markdown のパーツが増えても列を変えずに済む。読み込んだ発言は AI に渡す前に 1 件ずつ検証し（`safeValidateUIMessages`）、形のおかしいものは飛ばす（1 件のせいで会話全体を使えなくしない）。
@@ -54,7 +77,7 @@ conversations 1 ──── * messages
 ## アクセス制御
 
 - いまはログインが無く、**全員が全部の会話を読み書きできる**（ユーザーの指定。ADR-0003）。
-- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からのテーブルの権限と `save_message` の実行権限は外している。読み書きできるのは secret key を持つサーバーだけ。
+- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からのテーブルの権限と関数（`save_message`・`match_knowledge_chunks`・`replace_knowledge_chunks`）の実行権限は外している。読み書きできるのは secret key を持つサーバーだけ。
 - ユーザーごとに分けるときは、`conversations` に `user_id uuid references auth.users` を足し、`user_id = auth.uid()` の RLS ポリシーと、サーバー側での絞り込みを足す。
 
 ## 運用（Supabase CLI）

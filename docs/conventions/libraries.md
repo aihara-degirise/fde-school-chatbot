@@ -28,3 +28,5 @@
 | DB のマイグレーション・型生成              | `supabase`（Supabase CLI。`pnpm supabase ...`）                                                         | 導入済み |
 | AI エージェント・ツール・RAG・ワークフロー | `@mastra/core`（ai-sdk だけで足りない機能が必要になったら。ADR-0002）                                   | 必要時   |
 | E2E テスト                                 | `@playwright/test`                                                                                      | 必要時   |
+| 埋め込み（RAG）                            | `@ai-sdk/google`（Gemini Embedding 2。ADR-0005）                                                        | 導入済み |
+| TypeScript のスクリプトの実行              | `tsx`（`pnpm rag:ingest`・`pnpm eval:rag`。ADR-0005）                                                   | 導入済み |
