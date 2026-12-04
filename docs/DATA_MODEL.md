@@ -60,13 +60,14 @@ conversations 1 ──── * messages
 ## 運用（Supabase CLI）
 
 CLI は devDependency（`supabase`）。`pnpm supabase <コマンド>` で使う。
+**DB を触るコマンドは既定でローカル（Docker の `supabase start`）に向く**。本番（link したプロジェクト）に向けるときは `--remote` を付ける（付けないと `127.0.0.1:54322` に接続できずに失敗する）。
 
 ```bash
 pnpm supabase login                         # 初回だけ。ブラウザでログイン
 pnpm supabase link --project-ref <ref>      # 初回だけ。ref はダッシュボードの URL の英数字
-pnpm supabase db push                       # まだ適用していないマイグレーションを本番に適用
+pnpm supabase db push --remote              # まだ適用していないマイグレーションを本番（link したプロジェクト）に適用
 pnpm supabase migration new <名前>          # 新しいマイグレーションを作る
-pnpm supabase gen types typescript --linked > src/lib/database.types.ts   # 型を作り直す
+pnpm supabase gen types --lang=typescript --remote > src/lib/database.types.ts   # 型を作り直す
 ```
 
 ローカルの Supabase（`pnpm supabase start`）は Docker が要る。いまはテストで Supabase をモックしているので必須ではない。

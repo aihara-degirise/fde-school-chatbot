@@ -7,7 +7,7 @@ Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handl
 ```
 supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
-└── migrations/               # テーブルの定義（正）。pnpm supabase db push で適用
+└── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
 src/
 ├── env.ts                    # サーバー専用の環境変数（zod）。process.env はここでだけ読む
 ├── lib/
