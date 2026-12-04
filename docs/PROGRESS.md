@@ -5,24 +5,41 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（RAG の準備として社内資料と評価用の質問集を作った）
-- 次にやること：RAG の計画（取り込み・検索方式・埋め込みの提供元・オントロジーの置き場所・Mastra の要否）をユーザーと決め、まず素朴な RAG を作って質問集で測る。並行して、ユーザーが Supabase のプロジェクトを作ってキーを入れ、マイグレーションを適用する（docs/TASKS.md の「ユーザーの対応待ち」）。その後は「未着手」の先頭（E2E）
-- 詰まっていること：実際の Supabase にはまだつないでいない。画面の確認は PostgREST をまねた使い捨てのサーバーで行った
+- 今やっていること：なし（Lv.4 素朴な RAG を作り、質問集でベースラインを測った）
+- 次にやること：オントロジーを設計し、素朴な RAG が落とした問い（定義を別の文書にたどる Q007・規程の対象外の人 Q030）が解けるかを `pnpm eval:rag --label ontology` で比べる。その後は「未着手」の E2E
+- 詰まっていること：なし
 
 ## 既知の問題・注意点
 
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
-- 既定モデル `openrouter/free` は無料モデルを自動で選ぶ。混むと 429（上限の案内）が出やすく、回答の質もモデルによって変わる。固定したいときは `OPENROUTER_MODEL` を設定する。
+- 回答のモデルは Gemini の `gemini-4-hydrogen`（thinkingLevel low。`GEMINI_CHAT_MODEL` で差し替え）。回答と埋め込みが同じ社内のキー中継に依存するので、中継が止まるとチャットは答えられない（`unauthorized`・通信エラーの案内になる）。
 - `.gitignore` は `.env*` を除外し、`.env.example` だけ例外にしている。
 - 履歴は全員共通で、ログインが無い。URL を知っている人や一覧を開いた人は誰でも全部の会話を読める（ADR-0003。ユーザーごとの分離は将来対応）。
 - Supabase CLI の DB を触るコマンド（`db push`・`gen types` など）は既定でローカルの Docker に向く。本番には `--remote` を付ける。
+- knowledge/ を直したら `pnpm rag:ingest` を実行する（DB の写しは自動では更新されない）。
+- RAG の基準は eval/results/2026-12-04-naive-gemini.md（gemini-4-hydrogen）。比べるときは同じモデルで測る（OpenRouter の無料モデルで測った 2026-12-04-naive.md は参考）。
 - `next dev` は Server Component の `console.error` をブラウザのコンソールにも転送する（開発時だけ）。本番では画面・コンソールに出ない。
 - public/ に create-next-app の未使用 SVG が残っている（Biome の対象外にしている）。不要なら削除してよい。
 
 ---
 
 ## ログ
+
+### 2026-12-04（回答を Gemini に）
+
+- やったこと：回答のモデルを OpenRouter から Gemini（`gemini-4-hydrogen`、thinkingLevel low、埋め込みと同じ社内のキー中継）に替え、`@openrouter/ai-sdk-provider` と `OPENROUTER_*` を外した。プロバイダは src/lib/gemini.ts、回答のモデルと設定は src/features/chat/model.ts（チャットと評価で共用）。
+- 決めたこと：[ADR-0006](decisions/0006-gemini-chat-model.md)。ADR-0002 の OpenRouter の部分を置き換えた。
+- 結果（eval/results/2026-12-04-naive-gemini.md）：検索は前と同じ 29/31。回答の語句一致は 28/32（Nemotron では 25/32）。目で見ると誤りは検索で落ちた Q007・Q030 だけで、Q013・Q024・Q026 は言い換えによる ×（正しい）。
+- 確認：画面（モバイル幅）で「経費の締め日」→ 第5条・第6条の根拠付きで回答。
+
+### 2026-12-04（Lv.4 素朴な RAG）
+
+- やったこと：knowledge/ を見出しごとに 63 チャンクに分け、Gemini Embedding 2（社内のキー中継経由、1536 次元）で埋め込んで Supabase pgvector（knowledge_chunks）に入れた（`pnpm rag:ingest`）。/api/chat は最新の発言で上位 5 件を検索し、引用名付きでプロンプトに入れる。検索の失敗・5 秒超えは資料なしで答える。評価スクリプト `pnpm eval:rag` を作った。マイグレーションは本番に適用済み。
+- 決めたこと：[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)。tsx と `@ai-sdk/google` を追加。
+- 結果（eval/results/2026-12-04-naive.md）：検索は根拠をすべて取れたのが 29/31。落ちたのは定義を別の文書にたどる Q007 と、対象外の人の Q030 で、どちらも意味の近さだけでは届かない（オントロジーで試す対象）。回答の語句一致は 25/32。目で見ると Q008・Q026 は言い換えによる ×（正しい）で、実際の誤りは Q001（申請期限を書かない）・Q016（公衆Wi-Fi に触れない）・Q018（レシートの例外を書かない）・Q007・Q030。
+- レビュー（`/code-review medium`）の指摘 6 件を直した：検索の時間切れ、評価の検索のやり直し、同じ日の結果の上書き、引用の判定に文書名を含める、CRLF、docs のずれ。
+- 確認：画面（モバイル幅）で「3月の経費の締め切り」→ 第6条の特例と根拠付きで回答、「健康診断」→ 資料に無いことと問い合わせ先を案内。
 
 ### 2026-12-04（RAG の評価用の質問集）
 

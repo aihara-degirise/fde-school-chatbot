@@ -1,7 +1,7 @@
 # ADR-0002: Lv.2 の AI 呼び出しは ai-sdk + OpenRouter にし、Mastra は必要になるまで入れない
 
 - 日付：2026-12-03
-- 状態：承認
+- 状態：一部廃止（OpenRouter を使う部分は ADR-0006 で Gemini に置き換えた。ai-sdk を使うこと・Mastra を入れないことは有効）
 
 ## 背景
 

@@ -67,9 +67,67 @@ export type Database = {
           },
         ];
       };
+      knowledge_chunks: {
+        Row: {
+          id: string;
+          doc_id: string;
+          doc_title: string;
+          anchor: string;
+          heading: string;
+          content: string;
+          effective_date: string | null;
+          embedding: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          doc_id: string;
+          doc_title: string;
+          anchor: string;
+          heading: string;
+          content: string;
+          effective_date?: string | null;
+          embedding: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          doc_id?: string;
+          doc_title?: string;
+          anchor?: string;
+          heading?: string;
+          content?: string;
+          effective_date?: string | null;
+          embedding?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
+      match_knowledge_chunks: {
+        Args: {
+          query_embedding: string;
+          match_count: number;
+        };
+        Returns: {
+          id: string;
+          doc_id: string;
+          doc_title: string;
+          anchor: string;
+          heading: string;
+          content: string;
+          effective_date: string | null;
+          similarity: number;
+        }[];
+      };
+      replace_knowledge_chunks: {
+        Args: {
+          p_chunks: Json;
+        };
+        Returns: number;
+      };
       save_message: {
         Args: {
           p_conversation_id: string;

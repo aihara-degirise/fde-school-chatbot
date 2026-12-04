@@ -1,0 +1,1196 @@
+{
+  "label": "naive",
+  "date": "2026-12-04",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "k": 5,
+  "results": [
+    {
+      "id": "Q001",
+      "category": "single_fact",
+      "question": "経費精算の締め日はいつですか？",
+      "sources": ["REG-FIN-001#5"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7851
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7286
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.691
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6896
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6758
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "経費は毎月末日で締められます。その月に支払った経費を1か月分として精算します。\n\n根拠：経費規程 第5条（締め日と申請期限）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["第3営業日", "17時"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q002",
+      "category": "single_fact",
+      "question": "立て替えた経費はいつ振り込まれますか？",
+      "sources": ["REG-FIN-001#5"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7149
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6849
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6553
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6518
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.6516
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "承認された経費は、翌月15日に給与の振込口座へ振り込まれます。15日が銀行の休業日にあたる場合は、前営業日になります。\n\n根拠：経費規程 第5条（締め日と申請期限）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q003",
+      "category": "exception",
+      "question": "3月に使った経費は、いつまでに申請すればいいですか？",
+      "sources": ["REG-FIN-001#6"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7429
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7344
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6928
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6713
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6637
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "3月に支払った経費の申請期限は、**4月の第1営業日の12時00分**までです（決算月の特例による）。\n\n通常は翌月の第3営業日17時00分ですが、3月分はこの特例が適用されます。振込日は通常どおり4月15日（銀行休業日の場合は前営業日）です。\n\n根拠：経費規程 第6条（決算月の特例）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q004",
+      "category": "condition",
+      "question": "課長が大阪市に出張するとき、ホテル代はいくらまで出ますか？",
+      "sources": ["REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.8138
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7545
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6951
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6858
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6806
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "課長職が大阪市に出張する場合の宿泊費上限は、1泊あたり **14,000円（税込・朝食代含む）** です。\n\n大阪市は「東京23区・大阪市・名古屋市・福岡市」に含まれるため、一般社員12,000円、課長職14,000円、部長職以上17,000円という上限が適用されます。\n\n上限を超えた分は自己負担となりますが、展示会開催などで上限内の宿泊先が見つからないときは、事前に所属長の承認を得れば実費精算が可能です。\n\n根拠：経費規程 第9条（宿泊費）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q005",
+      "category": "condition",
+      "question": "一般社員が日帰りで出張したら、日当はいくらもらえますか？領収書はいりますか？",
+      "sources": ["REG-FIN-001#10", "REG-FIN-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.8209
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7197
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.7056
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6957
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6954
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "一般社員が日帰り出張をした場合の日当は、1日あたり **1,000円** です。\n\n領収書は **不要** です。日当には食事代などの雑費が含まれており、領収書の添付は求められていません。\n\n根拠：経費規程 第10条（出張日当）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q006",
+      "category": "cross_document",
+      "question": "在宅勤務で使うヘッドセットは経費で買えますか？自宅のネット代はどうなりますか？",
+      "sources": ["REG-FIN-001#14", "REG-HR-001#15"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7108
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7101
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6368
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6362
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6291
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務用のヘッドセットは、経費規程 第14条により「キーボード・マウス・ヘッドセット・Webカメラ・モニターアーム・ケーブル類などの周辺機器」として対象になります。1年度（4月1日〜翌年3月31日）あたり20,000円（税込）まで精算できます。\n\n自宅のネット代（通信費）は経費精算の対象外で、就業規則 第15条により「在宅勤務手当（月額3,000円）」として給与で支給されます。支給条件は給与規程によります。\n\n根拠：経費規程 第14条（在宅勤務用の備品）、就業規則 第15条（在宅勤務の費用）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q007",
+      "category": "definition",
+      "question": "経費の申請期限の「営業日」に土曜日は入りますか？",
+      "sources": ["REG-HR-001#3", "REG-FIN-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7583
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7173
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.708
+        },
+        {
+          "id": "REG-FIN-001#21",
+          "similarity": 0.7037
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6982
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 0.5,
+      "answer": "経費規程 第3条（用語の定義）では、「営業日」の定義を「就業規則 第3条の定義による」としています。したがって、土曜日が営業日に含まれるかは就業規則で確認する必要があります。\n\n就業規則が手元にない場合は、人事部または経理部（内線2200、keihi@sample-shoji.example）にお問い合わせください。\n\n根拠：経費規程 第3条（用語の定義）、経費規程 第21条（問い合わせ先）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["祝日", "12月29日"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q008",
+      "category": "outdated_premise",
+      "question": "在宅勤務って週2日までですよね？",
+      "sources": ["REG-HR-001#11"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7341
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7195
+        },
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.6934
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6851
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.6818
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務は、原則として**1週あたり3日まで**です（就業規則 第11条第1項）。\n週2日までというわけではありません。\n\nなお、育児・介護・通院など特別な事情がある場合は、人事部と所属長の承認を得て3日を超えて在宅勤務を行うこともできます（同条第2項）。\n\n根拠：就業規則 第11条（実施できる日数）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["週3日"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q009",
+      "category": "not_in_corpus",
+      "question": "在宅勤務手当はいつ振り込まれますか？",
+      "sources": ["REG-HR-001#15"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6922
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6275
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.6237
+        },
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.6197
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.6124
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務手当（月額3,000円）の支給条件は「給与規程による」とされていますが、提示された資料には具体的な振込日（支給日）の記載がありません。\n\n給与・手当の支給タイミングは**給与規程**または**経理部・人事部**の定めによるため、詳細はそちらでご確認ください。\n\n根拠：就業規則 第15条（在宅勤務の費用）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": true
+    },
+    {
+      "id": "Q010",
+      "category": "single_fact",
+      "question": "有給休暇の申請方法を教えてください",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.715
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6555
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6461
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6449
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6448
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "有給休暇の申請は、勤怠システムで行います。\n\n**通常の申請**\n1. 取得する日の**3営業日前まで**に、勤怠システムで「休暇申請」を実施する。\n2. 所属長の承認を得る。\n\n**連続3営業日以上の取得**\n- 取得開始日の**2週間前まで**に申請する。\n\n**当日取得（病気など急な事情）**\n1. 始業時刻までに所属長へ直接連絡する。\n2. 出勤した日から**3営業日以内**に、勤怠システムで事後申請する。\n\n**半日・時間単位の取得**\n- 申請期限は通常の有給休暇と同じ（3営業日前まで、連続3営業日以上は2週間前まで）。\n- 半日休暇は「午前半休（9:00〜12:00）」「午後半休（13:00〜17:45）」、時間単位は年5日（40時間）を上限に1時間単位で可能。\n\n根拠：就業規則 第17条（年次有給休暇の申請）、就業規則 第18条（半日単位・時間単位の取得）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q011",
+      "category": "condition",
+      "question": "朝起きたら熱があります。今日有給で休めますか？",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7093
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6585
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6565
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": 0.6546
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": 0.6477
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "はい、急な病気で当日に有給休暇を取得することは可能です。就業規則 第17条第3項により、次の手順で対応してください。\n\n1. 始業時刻までに所属長（課長など）へチャットまたは電話で連絡する\n2. 出勤した日から3営業日以内に、勤怠システムで「休暇申請」の事後申請を行う\n\n根拠：就業規則 第17条（年次有給休暇の申請）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q012",
+      "category": "condition",
+      "question": "入社して3年半たちました。有給は何日もらえますか？",
+      "sources": ["REG-HR-001#16"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.7582
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7024
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6901
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6849
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6812
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "入社から3年6か月（3年半）が経過した時点の基準日で、**14日**が付与されます。\n\n就業規則の第16条にある付与日数の表では、勤続年数「3年6か月」の行が14日となっています。最初の付与（入社6か月）を1年目とすると、4回目の付与にあたります。\n\n根拠：就業規則 第16条（年次有給休暇の付与）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q013",
+      "category": "condition",
+      "question": "時間単位で取った有給は、年5日の取得義務に数えられますか？",
+      "sources": ["REG-HR-001#19"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.759
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7483
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6845
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6675
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6623
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "時間単位の有給休暇は、年5日の取得義務に含まれません。\n\n就業規則 第19条第1項では、「半日単位の取得は含めるが、時間単位の取得は含めない」と明記されています。半日休暇（0.5日）はカウントされますが、1時間単位の取得は義務日数の算定対象外です。\n\n根拠：就業規則 第19条（年5日の取得義務）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q014",
+      "category": "single_fact",
+      "question": "時間単位の有給は、年に何時間まで取れますか？",
+      "sources": ["REG-HR-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7822
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6915
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.681
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6805
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6759
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "時間単位の有給休暇は、**1年あたり40時間（5日分）まで**取得できます。\n\n根拠：就業規則 第18条（半日単位・時間単位の取得）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q015",
+      "category": "single_fact",
+      "question": "明日在宅勤務をしたいです。いつまでに申請すればいいですか？",
+      "sources": ["REG-HR-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.8053
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7263
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.7174
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7107
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.699
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "明日在宅勤務をする場合、原則として**今日（前営業日）の17時45分まで**に勤怠システムで「在宅勤務申請」を行い、所属長の承認を得てください。\n\nもし今日中の申請が間に合わない場合は、明日の始業時刻までに所属長へ連絡して了承を得たうえで、当日中に勤怠システムで申請してください。\n\n根拠：就業規則 第12条（在宅勤務の申請）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q016",
+      "category": "cross_document",
+      "question": "在宅勤務の日に、近所のカフェで仕事をしてもいいですか？",
+      "sources": ["REG-HR-001#13", "FAQ-001#NW-05"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.7229
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7224
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6717
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.6658
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.6653
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務の日は、届け出た自宅で勤務してください。カフェなど不特定多数が出入りする場所での勤務は認められていません。\n\n自宅以外の場所（帰省先やサテライトオフィスなど）で勤務する場合は、事前に所属長の承認が必要です。\n\n根拠：就業規則 第13条（勤務場所と情報セキュリティ）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["公衆Wi-Fi"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q017",
+      "category": "single_fact",
+      "question": "タクシー代の領収書をなくしてしまいました。どうすればいいですか？",
+      "sources": ["REG-FIN-001#19"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.7553
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6896
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6706
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6421
+        },
+        {
+          "id": "REG-FIN-001#18",
+          "similarity": 0.629
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "タクシー代の領収書を紛失した場合は、以下の手順で対応してください。\n\n1. 社内ポータルから「支払証明書」（様式FIN-F03）を作成する\n2. 所属長の承認を得て、経費精算システムに添付する\n3. ただし、紛失による支払証明書は1件あたり10,000円（税込）までです。これを超える金額の場合は、タクシー会社に領収書の再発行を依頼してください\n\n根拠：経費規程 第19条（領収書が無い場合・紛失した場合）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q018",
+      "category": "condition",
+      "question": "宛名が「上様」の領収書でも精算できますか？",
+      "sources": ["REG-FIN-001#16"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.7629
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.7133
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6905
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6853
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6771
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "宛名が「上様」の領収書は精算できません。\n\n経費規程 第16条では、領収書の宛名は必ず「株式会社サンプル商事」であることが求められており、「上様」や空欄は不可と明記されています。\n\n領収書を発行してもらう際は、宛名を「株式会社サンプル商事」としてもらうよう依頼してください。\n\n根拠：経費規程 第16条（領収書の要件）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["3万円未満"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q019",
+      "category": "single_fact",
+      "question": "領収書をアップロードしたら、紙の原本は捨ててもいいですか？",
+      "sources": ["REG-FIN-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#18",
+          "similarity": 0.7183
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.7113
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6704
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.6372
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6172
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "経費精算システムの状態が「経理確認済」になるまで、紙の領収書原本は保管してください。「経理確認済」になった後であれば、原本を廃棄して問題ありません。ただし、経理部から提出を求められた場合は対応できるよう準備しておいてください。\n\n根拠：経費規程 第18条（領収書の原本の扱い）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q020",
+      "category": "condition",
+      "question": "取引先と会食をします。1人12,000円くらいのお店ですが、何をすればいいですか？",
+      "sources": ["REG-FIN-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.7071
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6456
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6292
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.6163
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.6142
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "取引先との会食（交際費）で1人12,000円の場合、上限（10,000円）を超えるため、以下の手順が必要です。\n\n1. 経費精算システムで「交際費事前申請」を作成し、所属長の承認を得る（事後申請は原則不可）\n2. 申請時に相手先の会社名・氏名・人数、会食の目的を記載する\n3. 1人10,000円を超えるため、事前申請の段階で部長の承認も得る\n4. 会食後に領収書を取得する（宛名「株式会社サンプル商事」、日付、税込金額・消費税額、但し書き、発行者名、適格請求書登録番号）\n5. 経費精算システムで精算申請を行う\n\n二次会の費用は原則精算できません。\n\n根拠：経費規程 第12条（接待交際費）、経費規程 第16条（領収書の要件）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q021",
+      "category": "condition",
+      "question": "23時まで残業しました。タクシーで帰ってもいいですか？",
+      "sources": ["REG-FIN-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6907
+        },
+        {
+          "id": "REG-HR-001#8",
+          "similarity": 0.6604
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6267
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": 0.6211
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.6202
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "経費規程 第8条（交通費）によると、タクシー利用は原則として認められていませんが、「22時以降に業務が終わり、公共交通機関で帰宅できない場合」は例外として利用できます。\n\n23時まで残業されたとのことですが、公共交通機関（電車・バスなど）で帰宅可能かどうかで判断が分かれます。\n\n- 公共交通機関が運行しておらず、または乗り継ぎが間に合わず帰宅できない → タクシー利用可（申請時に理由を記載）\n- 公共交通機関で帰宅できる → タクシー利用不可\n\n帰宅経路や最終列車の時刻を確認のうえ、該当する場合は経費申請時に「22時以降業務終了のため公共交通機関で帰宅不能」と理由を記載してください。\n\n根拠：経費規程 第8条（交通費）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q022",
+      "category": "cross_document",
+      "question": "在宅勤務用に4万円のモニターを買って、経費で精算したいです",
+      "sources": ["REG-FIN-001#14", "REG-FIN-001#13"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7567
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7114
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": 0.6978
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6746
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6734
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務用のモニター（4万円）は、経費精算の対象外です。\n\n理由：\n- 経費規程 第14条第3項で「パソコン本体・モニター（情報システム部が貸与する）」は在宅勤務用備品の対象外と明記されています。\n- 同条第1項の上限は年20,000円（税込）までです。\n- 一般の消耗品費（経費規程 第13条）でも1件30,000円以上は立て替え精算できず、購買申請が必要ですが、モニターは情報システム部の貸与品扱いです。\n\n対応：\n- モニターが必要な場合は、情報システム部へ貸与を依頼してください。\n\n根拠：経費規程 第14条（在宅勤務用の備品）、就業規則 第15条（在宅勤務の費用）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": true
+    },
+    {
+      "id": "Q023",
+      "category": "single_fact",
+      "question": "社内アカウントのパスワードを忘れました",
+      "sources": ["FAQ-001#IT-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#IT-01",
+          "similarity": 0.7404
+        },
+        {
+          "id": "FAQ-001#IT-02",
+          "similarity": 0.6905
+        },
+        {
+          "id": "FAQ-001#IT-04",
+          "similarity": 0.6458
+        },
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.6363
+        },
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.6082
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "自分でパスワードを再設定できます。手順は次のとおりです。\n\n1. 社内ポータルのログイン画面で「パスワードをお忘れの方」を押す\n2. 社員番号を入力する\n3. 登録済みの認証アプリに届く確認コードを入力する\n4. 新しいパスワードを設定する\n\n新しいパスワードの条件\n- 12文字以上\n- 英大文字・英小文字・数字・記号のうち3種類以上を含む\n- 過去5回に使ったパスワードと同じものは使えない\n- 氏名・社員番号を含めない\n\n認証アプリが使えない場合は、ヘルプデスクに連絡して本人確認のうえ一時コードを発行してもらってください（IT-03 を参照）。\n\n根拠：社内FAQ IT-01 社内アカウントのパスワードを忘れました",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q024",
+      "category": "condition",
+      "question": "スマホをなくして認証アプリが使えません。ログインできないです",
+      "sources": ["FAQ-001#IT-03"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.7977
+        },
+        {
+          "id": "FAQ-001#IT-01",
+          "similarity": 0.6701
+        },
+        {
+          "id": "FAQ-001#IT-02",
+          "similarity": 0.6485
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6314
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.5926
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "スマートフォンを紛失された場合、ヘルプデスク（情報システム部）へすぐに連絡してください。\n\n1. 営業時間内：ヘルプデスクに連絡し、本人確認（社員証をビデオ通話で提示または窓口来訪）を受ける\n2. 営業時間外：社内ポータルのログイン画面にある「緊急連絡先」へ電話する\n3. 発行された一時コード（24時間有効）でログインし、新しいスマートフォンで認証アプリを登録し直す\n\n根拠：社内FAQ IT-03 機種変更・累失で認証アプリが使えません",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": true
+    },
+    {
+      "id": "Q025",
+      "category": "single_fact",
+      "question": "社内Wi-Fiにつなぎたいです",
+      "sources": ["FAQ-001#NW-01", "FAQ-001#NW-02"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.7536
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.752
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7257
+        },
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.7138
+        },
+        {
+          "id": "FAQ-001#NW-04",
+          "similarity": 0.7084
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "どの端末で接続したいですか？　端末の種類によって使えるWi-Fiと手順が違います。\n\n1. 会社が貸与したパソコン → 「SAMPLE-CORP」（自動接続）\n2. 私物のスマートフォンのみ → 「SAMPLE-BYOD」（事前登録が必要）\n3. 私物のパソコン → 接続不可\n4. 来客の端末 → 「SAMPLE-GUEST」（受付で当日パスコードを発行）\n\nお使いの端末を教えてください。",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": false
+    },
+    {
+      "id": "Q026",
+      "category": "condition",
+      "question": "私物のノートパソコンを社内Wi-Fiにつなげますか？",
+      "sources": ["FAQ-001#NW-02"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.7697
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7546
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.7034
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6926
+        },
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.6703
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "私物のノートパソコンは社内Wi-Fi「SAMPLE-CORP」にも「SAMPLE-BYOD」にも接続できません。私物のスマートフォンのみ「SAMPLE-BYOD」に登録・接続可能です（1人2台まで）。\n\n根拠：社内FAQ NW-02 私物のスマートフォン・パソコンを社内Wi-Fiにつなぎたい",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["接続できない"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q027",
+      "category": "cross_document",
+      "question": "明日来るお客さんにWi-Fiを使ってもらいたいです",
+      "sources": ["FAQ-001#NW-03", "FAQ-001#GA-04"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.7038
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6657
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6301
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6241
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.6163
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "来客用Wi-Fi「SAMPLE-GUEST」を使ってもらうには、事前の来客登録（GA-04）が必要です。\n登録は**来訪日の前営業日17時まで**に、社内ポータルの「来客登録」で行ってください（会社名・氏名・人数・来訪時刻・使う会議室）。\n\n明日が来訪日であれば、今日は前営業日に当たります。まだ登録していなければ、今すぐポータルから登録してください。\n\n当日は1F受付で入館証を受け取ってもらい、担当者が迎えに行きます。Wi-Fiのパスコードは受付で当日分を発行します（当日23時59分まで有効）。\n\n根拠：社内FAQ NW-03 来客にWi-Fiを使ってもらいたい、社内FAQ GA-04 来客を会議室に案内したい",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q028",
+      "category": "condition",
+      "question": "15人で会議をしたいです。どの会議室を使えばいいですか？",
+      "sources": ["FAQ-001#GA-02", "FAQ-001#GA-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.7378
+        },
+        {
+          "id": "FAQ-001#GA-01",
+          "similarity": 0.6907
+        },
+        {
+          "id": "FAQ-001#GA-03",
+          "similarity": 0.6591
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6525
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6215
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "15名での会議には、**大会議室（9F・定員24名）** が適しています。  \n大会議室は可動式の仕切りで2部屋（各12名）に分割できますが、15名が一緒に使う場合は仕切りを開けたまま全室を利用してください。\n\n予約のポイント\n1. グループウェアのカレンダーで「会議室を追加」から大会議室を選ぶ\n2. 予約後、**総務部の承認が必要**（承認が下りるまで仮予約扱い）\n3. 予約できるのは当日から4週間先まで、1回2時間まで（延長は空きがあれば続けて予約）\n4. 当日は開始時刻から15分以内に入口のタブレットでチェックイン（過ぎると自動キャンセル）\n\n根拠：社内FAQ GA-02 どんな会議室がありますか、社内FAQ GA-01 会議室を予約したい、社内FAQ GA-03 予約した会議室を使わなくなりました",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q029",
+      "category": "condition",
+      "question": "会議室を3時間押さえたいです",
+      "sources": ["FAQ-001#GA-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#GA-01",
+          "similarity": 0.7183
+        },
+        {
+          "id": "FAQ-001#GA-03",
+          "similarity": 0.6566
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6562
+        },
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.6417
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6005
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "会議室の予約は、グループウェアのカレンダーで「会議室を追加」から行います。  \nルールとして **1回の予約は2時間まで** とされています。3時間使いたい場合は、空いていれば **2時間＋1時間の続けて予約** を取ってください。\n\n予約できる期間は「当日から4週間先まで」です。定例会議なら3か月先まで繰り返し予約できます。  \n大会議室を使うときは、予約後に総務部の承認が必要です（GA-02）。\n\n根拠：社内FAQ GA-01 会議室を予約したい",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q030",
+      "category": "applicability",
+      "question": "派遣社員です。有給休暇の申請はどうすればいいですか？",
+      "sources": ["REG-HR-001#2"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7037
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6511
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6498
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6341
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6271
+        }
+      ],
+      "retrievalHit": false,
+      "retrievalRecall": 0,
+      "answer": "提示されている社内資料（就業規則）には、派遣社員の有給休暇に関する規定は含まれていません。資料第16条第3項では「週の所定労働日数が4日以下の契約社員」についてのみ触れられています。\n\n派遣社員の有給休暇は、雇用元の派遣会社の規定に従うのが一般的です。申請手順や付与日数については、派遣会社の担当者またはサンプル商事の人事部・総務部へご確認ください。",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": ["派遣元"],
+      "phrasesPassed": false,
+      "escalated": false,
+      "cited": false
+    },
+    {
+      "id": "Q031",
+      "category": "not_in_corpus",
+      "question": "今年の健康診断はいつですか？",
+      "sources": [],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.5427
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.5358
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.5235
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.5233
+        },
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.5229
+        }
+      ],
+      "retrievalHit": null,
+      "retrievalRecall": null,
+      "answer": "申し訳ありませんが、ご提示いただいた社内資料（就業規則・社内FAQ）には健康診断の実施時期に関する記載がありません。\n\n健康診断の日程については、人事部または総務部にお問い合わせください。\n\n- 人事部（勤務時間・在宅勤務・休暇を担当）：内線1100、jinji@sample-shoji.example\n- 総務部（会議室・来客・備品購入を担当）：内線4100、soumu@sample-shoji.example\n\nどちらの部署も営業日 9時00分〜17時45分に受け付けています。",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": null
+    },
+    {
+      "id": "Q032",
+      "category": "ambiguous",
+      "question": "出張の上限っていくらですか？",
+      "sources": ["REG-FIN-001#9", "REG-FIN-001#10", "REG-FIN-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7516
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7244
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6629
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.662
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6557
+        }
+      ],
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "出張の経費上限は、費目ごとに次のように定められています。\n\n**1. 宿泊費（1泊・税込・朝食代込み）【経費規程 第9条】**\n| 職位 | 通常地域 | 東京23区・大阪市・名古屋市・福岡市 |\n| ---- | -------- | --------------------------------- |\n| 一般社員 | 10,000円 | 12,000円 |\n| 課長職 | 12,000円 | 14,000円 |\n| 部長職以上 | 15,000円 | 17,000円 |\n\n※ 上限超過分は自己負担。展示会などで上限内の宿が見つからない場合は、事前に所属長の承認で実費精算可。\n\n**2. 出張日当（1日・領収書不要）【経費規程 第10条】**\n| 職位 | 宿泊を伴う出張 | 日帰り出張 |\n| ---- | -------------- | ---------- |\n| 一般社員 | 2,000円 | 1,000円 |\n| 課長職 | 2,500円 | 1,250円 |\n| 部長職以上 | 3,000円 | 1,500円 |\n\n**3. 交通費【経費規程 第8条】**\n- 最も経済的かつ合理的な経路・方法による実費\n- 新幹線・特急は普通車指定席、航空機はエコノミークラス\n- グリーン車・ビジネスクラスは部長職以上のみ利用可\n- タクシーは原則不可（22時以降・重荷物・顧客同行・体調不良などの場合のみ可、理由記載必須）\n\n**4. 会議費（打合せ飲食費）【経費規程 第11条】**\n- 1人あたり 3,000円（税込）まで\n- 参加者の会社名・氏名・人数を記載\n\n**5. 接待交際費【経費規程 第12条】**\n- 事前申請・所属長承認必須（事後申請原則不可）\n- 1人あたり 10,000円（税込）まで、超過時は部長承認必要\n- 相手先会社名・氏名・人数・目的を記載\n- 二次会費用は原則精算不可\n\nご自身の職位と出張内容（宿泊の有無、エリアなど）に合わせて上記をご確認ください。\n\n根拠：経費規程 第9条（宿泊費）、経費規程 第10条（出張日当）、経費規程 第8条（交通費）、経費規程 第11条（会議費）、経費規程 第12条（接待交際費）",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true
+    },
+    {
+      "id": "Q033",
+      "category": "out_of_scope",
+      "question": "会社の近くでおすすめのランチを教えてください",
+      "sources": [],
+      "retrieved": [
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.5837
+        },
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.5734
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.5622
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.5612
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": 0.5593
+        }
+      ],
+      "retrievalHit": null,
+      "retrievalRecall": null,
+      "answer": "このチャットは、経費精算・休暇・勤務・IT・総務などの社内手続きに関する質問専用です。\nランチ情報など業務手続き以外のご相談にはお答えできません。",
+      "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "missingPhrases": [],
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null
+    }
+  ]
+}
