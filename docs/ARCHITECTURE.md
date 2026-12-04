@@ -8,6 +8,8 @@ Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handl
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
 ├── policies/                 # 規程（就業規則・経費規程）
 └── faq/                      # 社内FAQ
+eval/                         # 評価用データ（アプリからは読まない。eval/README.md）
+└── rag/questions.json        # RAG の評価用の質問集（正しい答えと根拠の条）
 supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
 └── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
