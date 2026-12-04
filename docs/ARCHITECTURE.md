@@ -41,8 +41,9 @@ src/
 入力欄 / FAQ ボタン ──send(text)──▶ useChat（返事の途中は受け付けない）
                                     └─ POST /api/chat { id, message }（新しい発言 1 件だけ）
 route.ts ── 検証（UUID・ユーザーの発言だけ）
-         ── loadMessages(id) + 新しい発言 → validateUIMessages
-         ── saveMessage(ユーザーの発言)（会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
+         ── 文字だけ・2000 文字以内のユーザーの発言か（MAX_MESSAGE_LENGTH）
+         ── loadMessages(id, 直近 20 件) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
+         ── saveMessage(ユーザーの発言)（rpc save_message。会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
          ── streamText（OpenRouter、instructions = SYSTEM_PROMPT、直近 20 件）
          ◀── UI メッセージストリーム（SSE）。返事の ID はサーバーが採番。エラーはコードだけ（toChatErrorCode）
          ── onEnd：本文があれば saveMessage(返事)。失敗はログだけ
@@ -59,7 +60,7 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 - `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase を呼ぶのは `chat-store.ts` だけ。
 - `cacheComponents` が有効なので、DB を読む部分・`params` を使う部分は `<Suspense>` の中に置く（外側のヘッダーは静的に配信される）。
 - エラーの中身はサーバーのログ（`console.error`）にだけ出す。レスポンス・画面にはエラーコード・日本語の案内だけを出す。
-- 「新しい会話」のリンクは `prefetch={false}`（開くたびに新しい ID を採番するため、先読みの結果を使い回さない）。
+- 「新しい会話」のリンクは `prefetch={false}`（開くたびに新しい ID を採番するため、先読みの結果を使い回さない）。一覧の会話へのリンクも `prefetch={false}`（全件の先読みで DB を読みに行かない。開くときに最新を読む）。
 - モバイル：高さは `h-dvh`、viewport は `interactiveWidget: "resizes-content"`（キーボードで入力欄が隠れない）と `viewportFit: "cover"` + `env(safe-area-inset-*)`。入力欄の文字は 16px 以上（iOS の自動ズーム防止）。
 
 ## 環境変数

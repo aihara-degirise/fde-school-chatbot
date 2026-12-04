@@ -27,7 +27,8 @@
 
 - やったこと：会話の履歴を Supabase に保存するようにした。`conversations` / `messages` テーブル（supabase/migrations、docs/DATA_MODEL.md）、サーバー専用のクライアント（src/lib/supabase.ts）と保存・読み込み（src/features/chat/chat-store.ts）。/ は会話 ID を採番して /c/[id] へ移り、/c/[id] は保存した会話を続きから表示し、/conversations は一覧を出す。クライアントは新しい発言 1 件だけを送り、サーバーが過去の発言を DB から読む。保存の失敗は `storage` の案内を出す。
 - 決めたこと：Supabase にはサーバーから secret key でだけアクセスし、RLS は有効・ポリシーなし。ログインが無いので全員共通。Mastra は入れない（[ADR-0003](decisions/0003-supabase-conversation-history.md)）。
-- 確認：単体テスト（route は MockLanguageModelV4 と store のモック）。画面は PostgREST をまねた使い捨てのサーバーと実際の OpenRouter で、送信 → リロードで復元 → 続きの質問で前の会話を踏まえる → 一覧 → 新しい会話（毎回別の ID）をモバイル幅で確認した。
+- レビュー（`/code-review medium`）の指摘を直した：題名の切り詰めで絵文字を壊さない、発言の主キーを `(conversation_id, id)` に、文字だけ・2000 文字以内の発言だけを受け付ける、保存済みの発言は 1 件ずつ検証、AI に渡す直近分だけを読む、会話と発言を `save_message` で 1 トランザクションに、一覧の先読みを止める、nav の名前の重複、store のテスト。
+- 確認：単体テスト（route は MockLanguageModelV4 と store のモック、store は Supabase クライアントのモック）。画面は PostgREST をまねた使い捨てのサーバーと実際の OpenRouter で、送信 → リロードで復元 → 続きの質問で前の会話を踏まえる → 一覧 → 新しい会話（毎回別の ID）をモバイル幅で確認した。
 
 ### 2026-12-03（運用）
 

@@ -4,6 +4,10 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadMessages, saveMessage } from "@/features/chat/chat-store";
+import {
+  MAX_HISTORY_MESSAGES,
+  MAX_MESSAGE_LENGTH,
+} from "@/features/chat/constants";
 import { POST } from "./route";
 
 // DB（Supabase）には接続しない。本文の取り出しなどの純粋関数は本物を使う
@@ -121,6 +125,77 @@ describe("POST /api/chat", () => {
     expect(saveMessage).not.toHaveBeenCalled();
   });
 
+  it("文字以外のパーツ（ファイルなど）を含む発言は受け付けない", async () => {
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: {
+          id: "u1",
+          role: "user",
+          parts: [
+            { type: "text", text: "これを見て" },
+            {
+              type: "file",
+              mediaType: "image/png",
+              url: "data:image/png;base64,AAAA",
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(saveMessage).not.toHaveBeenCalled();
+  });
+
+  it("上限より長い発言は受け付けない", async () => {
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: userMessage("u1", "あ".repeat(MAX_MESSAGE_LENGTH + 1)),
+      }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(saveMessage).not.toHaveBeenCalled();
+  });
+
+  it("保存済みのボットの発言と同じ id は受け付けない", async () => {
+    vi.mocked(loadMessages).mockResolvedValue([
+      {
+        id: "a0",
+        role: "assistant",
+        parts: [{ type: "text", text: "前の返事" }],
+      },
+    ]);
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("a0", "上書き") }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(saveMessage).not.toHaveBeenCalled();
+  });
+
+  it("形のおかしい保存済みの発言は飛ばし、会話は使い続けられる", async () => {
+    vi.mocked(loadMessages).mockResolvedValue([
+      userMessage("u0", "前の質問"),
+      { id: "bad", role: "assistant", parts: [{ type: "unknown-part" }] },
+    ] as UIMessage[]);
+    const mock = replyModel("答えです");
+    model.current = mock;
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "次の質問") }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("答えです");
+    const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
+    expect(prompt).toContain("前の質問");
+    expect(prompt).toContain("次の質問");
+  });
+
   it("DB に読めないときは storage だけを返し、AI は呼ばない", async () => {
     vi.mocked(loadMessages).mockRejectedValue(new Error("secret db error"));
     model.current = replyModel("呼ばれない");
@@ -155,6 +230,10 @@ describe("POST /api/chat", () => {
 
     expect(res.status).toBe(200);
     expect(body).toContain("締め日は月末です");
+    // AI に渡す分（直近）だけを DB から読む
+    expect(loadMessages).toHaveBeenCalledWith(CONVERSATION_ID, {
+      limit: MAX_HISTORY_MESSAGES,
+    });
 
     // AI には DB の発言 + 新しい質問を渡す
     const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);

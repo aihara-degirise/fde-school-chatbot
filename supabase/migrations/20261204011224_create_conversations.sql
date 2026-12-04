@@ -15,15 +15,17 @@ comment on column public.conversations.title is '一覧に出す名前。最初�
 comment on column public.conversations.updated_at is '最後に発言が増えた時刻。一覧の並び順に使う（messages のトリガーで更新）';
 
 create table public.messages (
-  id text primary key,
   conversation_id uuid not null references public.conversations (id) on delete cascade,
+  id text not null,
   role text not null check (role in ('user', 'assistant')),
   parts jsonb not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- id はクライアントが採番することもあるので、会話をまたいで一意とは限らない。会話の中で一意にする
+  primary key (conversation_id, id)
 );
 
 comment on table public.messages is '会話の発言。ai-sdk の UIMessage の形（id・role・parts）のまま保存する';
-comment on column public.messages.id is 'UIMessage の id（ユーザーの発言はクライアント、ボットの返事はサーバーが採番）';
+comment on column public.messages.id is 'UIMessage の id（ユーザーの発言はクライアント、ボットの返事はサーバーが採番）。会話の中で一意';
 comment on column public.messages.parts is 'UIMessage の parts（いまは text だけ）';
 
 create index messages_conversation_id_created_at_idx
@@ -49,6 +51,29 @@ create trigger messages_touch_conversation
   after insert on public.messages
   for each row execute function public.touch_conversation();
 
+-- 発言を 1 件保存する。会話が無ければ（最初の発言なら）p_title で作る。
+-- 会話と発言を 1 つのトランザクションで書く（発言の無い会話を一覧に残さない）。同じ発言は二重に保存しない
+create function public.save_message(
+  p_conversation_id uuid,
+  p_title text,
+  p_id text,
+  p_role text,
+  p_parts jsonb
+)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  insert into public.conversations (id, title)
+    values (p_conversation_id, p_title)
+    on conflict (id) do nothing;
+  insert into public.messages (conversation_id, id, role, parts)
+    values (p_conversation_id, p_id, p_role, p_parts)
+    on conflict (conversation_id, id) do nothing;
+end;
+$$;
+
 alter table public.conversations enable row level security;
 alter table public.messages enable row level security;
 
@@ -57,3 +82,5 @@ grant select, insert, update, delete on public.conversations to service_role;
 grant select, insert, update, delete on public.messages to service_role;
 revoke all on public.conversations from anon, authenticated;
 revoke all on public.messages from anon, authenticated;
+revoke execute on function public.save_message(uuid, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.save_message(uuid, text, text, text, jsonb) to service_role;

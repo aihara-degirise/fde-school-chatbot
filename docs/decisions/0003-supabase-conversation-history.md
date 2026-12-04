@@ -19,7 +19,7 @@ ADR-0001 で「DB は入れない」、ADR-0002 で「会話の永続化が必�
 - 保存先：Supabase（Postgres）。テーブルは `conversations` と `messages`（docs/DATA_MODEL.md）。マイグレーションは `supabase/migrations/`、CLI は devDependency の `supabase`。
 - アクセス：`@supabase/supabase-js` を **サーバー（Route Handler・Server Component）からだけ** 使い、secret key（`SUPABASE_SECRET_KEY`）で読み書きする（`src/lib/supabase.ts`）。ブラウザには Supabase のキーも URL も渡さない。
 - RLS：有効にしてポリシーは作らない。`anon` / `authenticated` の権限も外す（ブラウザから直接読めない）。
-- 保存の流れ：クライアントは会話 ID と新しい発言 1 件だけを送り、サーバーが過去の発言を DB から読む（`prepareSendMessagesRequest`）。ユーザーの発言は AI を呼ぶ前に、返事は `toUIMessageStream` の `onEnd` で保存する。返事の ID は `generateMessageId` でサーバーが採番する。
+- 保存の流れ：クライアントは会話 ID と新しい発言 1 件だけを送り、サーバーが過去の発言を DB から読む（`prepareSendMessagesRequest`）。ユーザーの発言は AI を呼ぶ前に、返事は `toUIMessageStream` の `onEnd` で保存する。返事の ID は `generateMessageId` でサーバーが採番する。会話の作成と発言の保存は DB の関数 `save_message` で 1 トランザクションにする。受け付けるのは文字だけ・2000 文字以内のユーザーの発言。
 - 画面：`/` は会話 ID（UUID）を採番して `/c/[id]` に移る。`/c/[id]` は保存した会話を読んで続きを表示する。`/conversations` は会話の一覧（新しい順に 50 件）。
 - エラー：保存・読み込みの失敗は `storage` コードにし、日本語の案内を出す。中身はサーバーのログにだけ出す。
 - Mastra は入れない（ai-sdk の永続化の仕組みで足りる）。

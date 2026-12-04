@@ -11,6 +11,9 @@ import type { ChatErrorCode } from "./error-code";
 /** AI に渡す会話の上限（直近の件数）。長い会話で費用と待ち時間が増えすぎないようにする */
 export const MAX_HISTORY_MESSAGES = 20;
 
+/** 1 回に送れる文字数の上限（履歴は全員共通の DB に残るので、大きすぎる発言を受け付けない） */
+export const MAX_MESSAGE_LENGTH = 2000;
+
 /** 会話の名前（最初の質問の先頭）の最大文字数 */
 export const CONVERSATION_TITLE_MAX = 40;
 

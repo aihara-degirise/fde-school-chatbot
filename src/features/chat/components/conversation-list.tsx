@@ -30,6 +30,8 @@ export function ConversationList({
         <li key={conversation.id}>
           <Link
             href={`/c/${conversation.id}`}
+            // 一覧の全件を先読みすると、そのたびに DB を読みに行く。開くときに最新を読む
+            prefetch={false}
             className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 transition-colors hover:border-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <MessageSquareText

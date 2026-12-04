@@ -20,7 +20,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </h1>
             <p className="text-xs text-muted">サンプル商事</p>
           </div>
-          <nav aria-label="会話" className="flex shrink-0 items-center gap-1">
+          <nav
+            aria-label="会話の操作"
+            className="flex shrink-0 items-center gap-1"
+          >
             {/* 開くたびに新しい ID を採番するので、先読みした結果を使い回さない */}
             <Link
               href="/"

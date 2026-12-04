@@ -69,7 +69,18 @@ export type Database = {
       };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      save_message: {
+        Args: {
+          p_conversation_id: string;
+          p_title: string;
+          p_id: string;
+          p_role: string;
+          p_parts: Json;
+        };
+        Returns: undefined;
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

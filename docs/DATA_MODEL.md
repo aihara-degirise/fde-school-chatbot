@@ -24,28 +24,37 @@ conversations 1 ──── * messages
 
 ### messages（発言）
 
-| 列                | 型            | 制約・既定値                                 | 意味                                                                         |
-| ----------------- | ------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `id`              | `text`        | PK                                           | ai-sdk の `UIMessage.id`。ユーザーの発言はクライアント、返事はサーバーが採番 |
-| `conversation_id` | `uuid`        | not null、FK → `conversations.id`（cascade） | どの会話の発言か。会話を消すと発言も消える                                   |
-| `role`            | `text`        | not null、`'user'` か `'assistant'`          | 誰の発言か。`system` は保存しない                                            |
-| `parts`           | `jsonb`       | not null                                     | `UIMessage.parts` をそのまま。いまは `text` パーツだけ                       |
-| `created_at`      | `timestamptz` | not null、`now()`                            | 保存した時刻。会話の中の並び順に使う（同じ時刻なら `id` 順）                 |
+| 列                | 型            | 制約・既定値                                     | 意味                                                                                         |
+| ----------------- | ------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `conversation_id` | `uuid`        | PK の 1 つ目、FK → `conversations.id`（cascade） | どの会話の発言か。会話を消すと発言も消える                                                   |
+| `id`              | `text`        | PK の 2 つ目                                     | ai-sdk の `UIMessage.id`。ユーザーの発言はクライアント、返事はサーバーが採番。会話の中で一意 |
+| `role`            | `text`        | not null、`'user'` か `'assistant'`              | 誰の発言か。`system` は保存しない                                                            |
+| `parts`           | `jsonb`       | not null                                         | `UIMessage.parts` をそのまま。いまは `text` パーツだけ                                       |
+| `created_at`      | `timestamptz` | not null、`now()`                                | 保存した時刻。会話の中の並び順に使う（同じ時刻なら `id` 順）                                 |
 
-インデックス：`(conversation_id, created_at)`（会話の読み込み）。
+主キーは `(conversation_id, id)`。インデックス：`(conversation_id, created_at)`（会話の読み込み）。
+
+### 関数
+
+| 関数                                                              | 意味                                                                                                                |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `save_message(p_conversation_id, p_title, p_id, p_role, p_parts)` | 発言を 1 件保存する。会話が無ければ `p_title` で作る。会話と発言を 1 トランザクションで書く。同じ発言は二重にしない |
+| `touch_conversation()`（トリガー）                                | `messages` に行が増えたら `conversations.updated_at` を進める                                                       |
 
 ## 設計の理由
 
-- **UIMessage の形のまま保存する**：ai-sdk の推奨（画面用の形で保存し、AI に渡すときに `convertToModelMessages` で変える）。将来ツール呼び出しや Markdown のパーツが増えても列を変えずに済む。読み込んだ発言は AI に渡す前に `validateUIMessages` で検証する。
-- **会話の行は最初の発言を保存するときに作る**：`/` を開いただけの空の会話を一覧に残さない。
-- **同じ `id` の発言は二重に保存しない**（`upsert` の `ignoreDuplicates`）：送り直しで重複しない。
+- **UIMessage の形のまま保存する**：ai-sdk の推奨（画面用の形で保存し、AI に渡すときに `convertToModelMessages` で変える）。将来ツール呼び出しや Markdown のパーツが増えても列を変えずに済む。読み込んだ発言は AI に渡す前に 1 件ずつ検証し（`safeValidateUIMessages`）、形のおかしいものは飛ばす（1 件のせいで会話全体を使えなくしない）。
+- **会話の行は最初の発言を保存するときに作る**（`save_message`）：`/` を開いただけの空の会話や、発言の保存に失敗した会話を一覧に残さない。
+- **`id` は会話の中で一意**（主キーが `(conversation_id, id)`）：ユーザーの発言の id はクライアントが決めるので、別の会話の id とぶつかっても保存が飛ばされないようにする。同じ会話の同じ id は二重に保存しない（送り直し）。ボットの発言と同じ id の送信は route.ts で断る。
+- **受け付けるのは文字だけのユーザーの発言で、`MAX_MESSAGE_LENGTH`（2000 文字）以内**：ログインが無く全員共通の DB に残るので、ファイルや大きすぎる発言を保存しない。
+- **AI に渡す分（直近 `MAX_HISTORY_MESSAGES` 件）だけを読む**：長い会話でも 1 回の送信で読む量を増やさない。画面（`/c/[id]`）は全件を読む。
 - **返事は本文が届き終わってから保存する**（`toUIMessageStream` の `onEnd`）。エラーなどで本文が空の返事は保存しない。保存に失敗しても返事は画面に出ているので、ログにだけ残す。
 - **ユーザーの発言は AI を呼ぶ前に保存する**：保存できなければ AI を呼ばずに `storage` エラーを返す。
 
 ## アクセス制御
 
 - いまはログインが無く、**全員が全部の会話を読み書きできる**（ユーザーの指定。ADR-0003）。
-- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からの権限は外している。読み書きできるのは secret key を持つサーバーだけ。
+- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からのテーブルの権限と `save_message` の実行権限は外している。読み書きできるのは secret key を持つサーバーだけ。
 - ユーザーごとに分けるときは、`conversations` に `user_id uuid references auth.users` を足し、`user_id = auth.uid()` の RLS ポリシーと、サーバー側での絞り込みを足す。
 
 ## 運用（Supabase CLI）

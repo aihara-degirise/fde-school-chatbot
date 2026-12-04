@@ -3,6 +3,7 @@ import {
   convertToModelMessages,
   createIdGenerator,
   createUIMessageStreamResponse,
+  safeValidateUIMessages,
   streamText,
   toUIMessageStream,
   type UIMessage,
@@ -15,7 +16,10 @@ import {
   loadMessages,
   saveMessage,
 } from "@/features/chat/chat-store";
-import { MAX_HISTORY_MESSAGES } from "@/features/chat/constants";
+import {
+  MAX_HISTORY_MESSAGES,
+  MAX_MESSAGE_LENGTH,
+} from "@/features/chat/constants";
 import {
   type ChatErrorCode,
   toChatErrorCode,
@@ -36,6 +40,33 @@ const requestSchema = z.object({
   id: z.uuid(),
   message: z.unknown(),
 });
+
+/**
+ * 保存済みの発言を 1 件ずつ検証し、形のおかしいものは飛ばす
+ * （1 件のせいで会話全体を使えなくしない）
+ */
+async function toValidMessages(messages: UIMessage[]): Promise<UIMessage[]> {
+  const results = await Promise.all(
+    messages.map(async (message) => {
+      const result = await safeValidateUIMessages({ messages: [message] });
+      if (result.success) return result.data[0];
+      logError(result.error);
+      return undefined;
+    }),
+  );
+  return results.filter((message) => message !== undefined);
+}
+
+/** 受け付けるのは、文字だけで、空でなく、上限以内のユーザーの発言 */
+const isAcceptableUserMessage = (message: UIMessage) => {
+  const text = getMessageText(message);
+  return (
+    message.role === "user" &&
+    message.parts.every((part) => part.type === "text") &&
+    text.trim() !== "" &&
+    text.length <= MAX_MESSAGE_LENGTH
+  );
+};
 
 /** ボットの返事の ID はサーバーで採番する（保存した ID と画面の ID をそろえる） */
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
@@ -58,8 +89,9 @@ export async function POST(req: Request) {
     return errorResponse("unknown", 400);
   }
 
-  // クライアントから system やボットの発言を差し込めないよう、受け取るのはユーザーの発言だけ
-  if (message.role !== "user" || getMessageText(message).trim() === "") {
+  // system・ボットの発言・ファイルなどを差し込めないよう、文字だけのユーザーの発言に限る。
+  // 履歴は全員共通の DB に残るので、大きすぎる発言も受け付けない
+  if (!isAcceptableUserMessage(message)) {
     logError(new Error(`受け付けない発言（role: ${message.role}）`));
     return errorResponse("unknown", 400);
   }
@@ -67,13 +99,21 @@ export async function POST(req: Request) {
 
   let history: UIMessage[];
   try {
-    const previous = await loadMessages(conversationId);
-    // 保存より先に読む：送り直しで同じ発言が DB にあっても二重にしない
-    const merged = [
-      ...previous.filter((saved) => saved.id !== userMessage.id),
+    // AI に渡す分（直近）だけを読む。保存より先に読み、送り直しで同じ発言を二重にしない
+    const previous = await loadMessages(conversationId, {
+      limit: MAX_HISTORY_MESSAGES,
+    });
+    const sameId = previous.find((saved) => saved.id === userMessage.id);
+    if (sameId && sameId.role !== "user") {
+      logError(new Error("ボットの発言と同じ id の発言を受け付けない"));
+      return errorResponse("unknown", 400);
+    }
+    history = [
+      ...(await toValidMessages(
+        previous.filter((saved) => saved.id !== userMessage.id),
+      )),
       userMessage,
     ];
-    history = await validateUIMessages({ messages: merged });
     await saveMessage(conversationId, userMessage);
   } catch (error) {
     logError(error);

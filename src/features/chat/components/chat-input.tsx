@@ -2,6 +2,7 @@
 
 import { SendHorizontal } from "lucide-react";
 import { type FormEvent, type KeyboardEvent, useRef, useState } from "react";
+import { MAX_MESSAGE_LENGTH } from "../constants";
 
 const MAX_TEXTAREA_HEIGHT = 160;
 
@@ -58,6 +59,7 @@ export function ChatInput({ onSend, disabled = false }: Props) {
           resize();
         }}
         onKeyDown={handleKeyDown}
+        maxLength={MAX_MESSAGE_LENGTH}
         rows={1}
         enterKeyHint="send"
         placeholder="質問を入力（Shift+Enter で改行）"

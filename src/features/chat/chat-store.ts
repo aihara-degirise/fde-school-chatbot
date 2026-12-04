@@ -27,26 +27,35 @@ export const getMessageText = (message: UIMessage) =>
 export const toConversationTitle = (text: string) => {
   const line = text.replace(/\s+/g, " ").trim();
   if (line === "") return "新しい会話";
-  return line.length > CONVERSATION_TITLE_MAX
-    ? `${line.slice(0, CONVERSATION_TITLE_MAX)}…`
+  // 絵文字などを途中で切らないよう、UTF-16 の単位ではなく文字（コードポイント）で数える
+  const chars = Array.from(line);
+  return chars.length > CONVERSATION_TITLE_MAX
+    ? `${chars.slice(0, CONVERSATION_TITLE_MAX).join("")}…`
     : line;
 };
 
-/** 会話の発言を古い順に読む。会話がまだ無ければ空 */
+/**
+ * 会話の発言を古い順に読む。会話がまだ無ければ空。
+ * limit を渡すと直近の limit 件だけを読む（AI に渡す分だけ読む）。
+ * 形の検証はしない（route.ts で AI に渡す前に検証する。画面は text パーツだけを表示する）。
+ */
 export async function loadMessages(
   conversationId: string,
+  { limit }: { limit?: number } = {},
 ): Promise<UIMessage[]> {
   const supabase = createSupabaseServerClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("messages")
     .select("id, role, parts")
     .eq("conversation_id", conversationId)
-    .order("created_at", { ascending: true })
-    .order("id", { ascending: true });
+    // 新しい順に読んで limit 件で切り、あとで古い順に戻す
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
+  if (limit !== undefined) query = query.limit(limit);
+  const { data, error } = await query;
   if (error) throw error;
 
-  // 形の検証は route.ts で AI に渡す前に validateUIMessages で行う。画面は text パーツだけを表示する
-  return data.map((row) => ({
+  return data.reverse().map((row) => ({
     id: row.id,
     role: row.role,
     parts: row.parts as unknown as UIMessage["parts"],
@@ -55,33 +64,22 @@ export async function loadMessages(
 
 /**
  * 発言を 1 件保存する。会話が無ければ（最初の発言なら）その本文から名前を付けて作る。
- * 同じ id の発言がすでにあれば何もしない（送り直しで二重にしない）。
+ * 会話と発言は DB の関数（save_message）で 1 つのトランザクションにまとめて書く。
+ * 同じ会話に同じ id の発言がすでにあれば何もしない（送り直しで二重にしない）。
  */
 export async function saveMessage(
   conversationId: string,
   message: UIMessage & { role: StoredRole },
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
-
-  const conversation = await supabase.from("conversations").upsert(
-    {
-      id: conversationId,
-      title: toConversationTitle(getMessageText(message)),
-    },
-    { onConflict: "id", ignoreDuplicates: true },
-  );
-  if (conversation.error) throw conversation.error;
-
-  const saved = await supabase.from("messages").upsert(
-    {
-      id: message.id,
-      conversation_id: conversationId,
-      role: message.role,
-      parts: message.parts as unknown as Json,
-    },
-    { onConflict: "id", ignoreDuplicates: true },
-  );
-  if (saved.error) throw saved.error;
+  const { error } = await supabase.rpc("save_message", {
+    p_conversation_id: conversationId,
+    p_title: toConversationTitle(getMessageText(message)),
+    p_id: message.id,
+    p_role: message.role,
+    p_parts: message.parts as unknown as Json,
+  });
+  if (error) throw error;
 }
 
 /** 会話の一覧（最後に発言があった順） */
