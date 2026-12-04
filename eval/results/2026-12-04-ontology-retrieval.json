@@ -304,8 +304,13 @@
         },
         {
           "id": "REG-HR-001#13",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.6362,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.631,
+          "via": null
         },
         {
           "id": "REG-PAY-001#4",
@@ -314,7 +319,7 @@
         }
       ],
       "facts": [],
-      "contextChars": 1320,
+      "contextChars": 1600,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -397,12 +402,27 @@
         },
         {
           "id": "REG-HR-001#12",
+          "similarity": 0.6934,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6779,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6851,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
           "similarity": null,
-          "via": "旧版の今の版"
+          "via": "REG-HR-001#15 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 575,
+      "contextChars": 1417,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -440,13 +460,18 @@
           "via": null
         },
         {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.6434,
+          "via": null
+        },
+        {
           "id": "REG-FIN-001#14",
           "similarity": null,
           "via": "REG-HR-001#15 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 1484,
+      "contextChars": 1764,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -482,10 +507,15 @@
           "id": "REG-HR-001#16",
           "similarity": 0.6449,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6448,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 1388,
+      "contextChars": 2094,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -516,10 +546,20 @@
           "id": "REG-HR-001#21",
           "similarity": 0.6565,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": 0.6546,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6438,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 1421,
+      "contextChars": 2119,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -553,12 +593,17 @@
         },
         {
           "id": "REG-HR-001#18",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.6849,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6812,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 1388,
+      "contextChars": 1617,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -589,10 +634,20 @@
           "id": "REG-HR-001#17",
           "similarity": 0.6845,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6675,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6623,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 944,
+      "contextChars": 1617,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -626,12 +681,17 @@
         },
         {
           "id": "REG-HR-001#17",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.6805,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6759,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 1139,
+      "contextChars": 1617,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -664,6 +724,16 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7107,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.699,
+          "via": null
+        },
+        {
           "id": "REG-HR-001#4",
           "similarity": null,
           "via": "REG-HR-001#14 からの参照"
@@ -685,7 +755,7 @@
         }
       ],
       "facts": [],
-      "contextChars": 1769,
+      "contextChars": 2133,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -721,10 +791,35 @@
           "id": "REG-HR-001#10",
           "similarity": 0.6717,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.6653,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 1216,
+      "contextChars": 2603,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -944,8 +1039,8 @@
         },
         {
           "id": "REG-HR-001#15",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.613,
+          "via": null
         },
         {
           "id": "REG-FIN-001#11",
@@ -995,10 +1090,25 @@
           "id": "REG-AUTH-001#7",
           "similarity": 0.6836,
           "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6746,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 1212,
+      "contextChars": 2240,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -1384,6 +1494,11 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6271,
+          "via": null
+        },
+        {
           "id": "REG-HR-001#2",
           "similarity": null,
           "via": "派遣社員への適用範囲"
@@ -1400,7 +1515,7 @@
           ]
         }
       ],
-      "contextChars": 1816,
+      "contextChars": 2045,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -1434,13 +1549,13 @@
         },
         {
           "id": "REG-HR-001#改定履歴",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.5178,
+          "via": null
         },
         {
           "id": "REG-HR-001#17",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.5233,
+          "via": null
         }
       ],
       "facts": [],
@@ -1766,6 +1881,11 @@
           "id": "REG-ORG-001#8",
           "similarity": 0.6962,
           "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6887,
+          "via": null
         }
       ],
       "facts": [
@@ -1780,7 +1900,7 @@
           ]
         }
       ],
-      "contextChars": 1770,
+      "contextChars": 1988,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2261,10 +2381,15 @@
           "id": "REG-HR-001#18",
           "similarity": 0.6728,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6726,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 1139,
+      "contextChars": 1617,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2297,6 +2422,16 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6912,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.6809,
+          "via": null
+        },
+        {
           "id": "REG-HR-001#4",
           "similarity": null,
           "via": "REG-HR-001#14 からの参照"
@@ -2318,7 +2453,7 @@
         }
       ],
       "facts": [],
-      "contextChars": 1769,
+      "contextChars": 2133,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2349,10 +2484,20 @@
           "id": "REG-HR-001#19",
           "similarity": 0.6706,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6591,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6463,
+          "via": null
         }
       ],
       "facts": [],
-      "contextChars": 944,
+      "contextChars": 1845,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2390,6 +2535,11 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7282,
+          "via": null
+        },
+        {
           "id": "REG-FIN-001#14",
           "similarity": null,
           "via": "REG-HR-001#15 からの参照"
@@ -2401,7 +2551,7 @@
         }
       ],
       "facts": [],
-      "contextChars": 1481,
+      "contextChars": 1659,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2430,8 +2580,8 @@
         },
         {
           "id": "REG-HR-001#11",
-          "similarity": null,
-          "via": "旧版の今の版"
+          "similarity": 0.667,
+          "via": null
         },
         {
           "id": "REG-HR-001#10",
@@ -2439,13 +2589,23 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6565,
+          "via": null
+        },
+        {
           "id": "REG-SEC-001#7",
           "similarity": null,
           "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 1394,
+      "contextChars": 1924,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2603,13 +2763,18 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6725,
+          "via": null
+        },
+        {
           "id": "REG-PAY-001#4",
           "similarity": null,
           "via": "REG-PAY-001#9 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 1288,
+      "contextChars": 1600,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2650,6 +2815,11 @@
           "id": "REG-SEC-001#12",
           "similarity": 0.6805,
           "via": null
+        },
+        {
+          "id": "REG-HR-001#前文",
+          "similarity": 0.6698,
+          "via": null
         }
       ],
       "facts": [
@@ -2663,7 +2833,7 @@
           ]
         }
       ],
-      "contextChars": 973,
+      "contextChars": 1134,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2701,6 +2871,11 @@
           "via": null
         },
         {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7246,
+          "via": null
+        },
+        {
           "id": "REG-FIN-001#14",
           "similarity": null,
           "via": "REG-HR-001#15 からの参照"
@@ -2712,7 +2887,7 @@
         }
       ],
       "facts": [],
-      "contextChars": 1481,
+      "contextChars": 1659,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2750,13 +2925,18 @@
           "via": null
         },
         {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7171,
+          "via": null
+        },
+        {
           "id": "REG-FIN-001#14",
           "similarity": null,
           "via": "REG-HR-001#15 からの参照"
         }
       ],
       "facts": [],
-      "contextChars": 1484,
+      "contextChars": 1764,
       "retrievalHit": true,
       "retrievalRecall": 1,
       "answer": null,
@@ -2794,14 +2974,14 @@
           "via": null
         },
         {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6783,
+          "via": null
+        },
+        {
           "id": "REG-FIN-001#14",
           "similarity": null,
           "via": "REG-HR-001#15 からの参照"
-        },
-        {
-          "id": "REG-PAY-001#4",
-          "similarity": null,
-          "via": "REG-PAY-001#9 からの参照"
         }
       ],
       "facts": [],

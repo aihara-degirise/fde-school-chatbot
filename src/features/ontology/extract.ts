@@ -56,12 +56,15 @@ function findReferences(
     .join("|");
   const references: Reference[] = [];
   const article = new RegExp(
-    `(?:(${titles}) ?)?第(\\d+)条((?:・第\\d+条)*)`,
+    `(?:(${titles}) ?の? ?)?第(\\d+)条((?:・第\\d+条)*)`,
     "g",
   );
   for (const match of text.matchAll(article)) {
     const [, title, first, rest] = match;
-    if (!title && /(規程|規則|規約|法) ?$/.test(text.slice(0, match.index))) {
+    if (
+      !title &&
+      /(規程|規則|規約|法) ?の? ?$/.test(text.slice(0, match.index))
+    ) {
       // 「賞与規程 第3条」のような、コーパスに無い文書への参照
       continue;
     }

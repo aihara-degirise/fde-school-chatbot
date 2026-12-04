@@ -134,6 +134,25 @@ describe("オントロジーのグラフ", () => {
     expect(graph.terms.some((t) => t.definedIn.startsWith("OLD-"))).toBe(false);
   });
 
+  it("「〇〇規程の第N条」は、その文書の条を指す（同じ文書の条と取り違えない）", () => {
+    const doc = (id: string, title: string, body: string) =>
+      `---\nid: ${id}\ntitle: ${title}\n---\n\n### 第1条（目的）\n\n${body}\n\n### 第5条（本文）\n\n本文\n`;
+    const { graph: g } = buildOntologyGraph({
+      ...sources,
+      documents: [
+        doc("REG-FIN-001", "経費規程", "本文"),
+        doc(
+          "REG-PAY-001",
+          "給与規程",
+          "経費規程の第5条による。賞与規程の第5条は別。",
+        ),
+      ],
+    });
+    expect(g.refersTo).toEqual([
+      { from: "REG-PAY-001#1", to: "REG-FIN-001#5" },
+    ]);
+  });
+
   it("旧版の置き換えと適用範囲を frontmatter から取る", () => {
     const old = graph.documents.find((d) => d.id === "OLD-HR-001");
     expect(old?.supersededBy).toBe("REG-HR-001");

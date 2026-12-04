@@ -82,9 +82,14 @@ export function createOntology(graph: OntologyGraph) {
   const officerOf = (department: string) =>
     org.officers.find((o) => o.departments.includes(department));
 
-  /** 所属長（課の課長。課に属さないなら部長。課長を部長が兼務する課は、その部長） */
+  /**
+   * 所属長（課の課長。課を置かない部は部長。課長を部長が兼務する課は、その部長）。
+   * 課のある部で課が分からないときは決められない（undefined）
+   */
   const supervisorOf = (unit: Unit) => {
     if (unit.section === null) {
+      if ((departments.get(unit.department)?.sections.length ?? 0) > 0)
+        return undefined;
       const head = headOf(unit.department);
       return head ? { post: head, concurrent: false } : undefined;
     }
@@ -126,6 +131,10 @@ export function createOntology(graph: OntologyGraph) {
     return null;
   };
 
+  /** 1 つ上位の役割（人事部長のような部の長は、部長と同じく担当役員） */
+  const escalationOf = (role: string): string | undefined =>
+    ESCALATION[role] ?? (namedHead(role) ? "担当役員" : undefined);
+
   /** 名前だけを取り出す（「営業部長 橋本 和也」→「橋本 和也」）。同じ人かを比べるため */
   const personOf = (label: string) => label.split(" ").slice(-2).join(" ");
 
@@ -149,10 +158,10 @@ export function createOntology(graph: OntologyGraph) {
           (s) =>
             s.person !== null && personOf(s.person) === personOf(person ?? ""),
         ) &&
-        ESCALATION[role]
+        escalationOf(role)
       ) {
         const sameAs = person;
-        role = ESCALATION[role];
+        role = escalationOf(role) ?? role;
         person = resolveRole(role, unit);
         note = `${personOf(sameAs)}が前の段階と重なるため、1つ上位の${role}が承認する`;
         escalated = true;

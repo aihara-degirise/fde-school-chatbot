@@ -88,11 +88,23 @@ export function linkEntities(question: string, ontology: Ontology) {
     authority,
   } = ontology.graph;
   const text = compact(question);
+  // 「人事部長」「営業推進課長」は承認者の名前で、質問した人の所属ではない。部署を探すときは除く
+  const unitNames = [
+    ...org.departments.map((d) => d.name),
+    ...org.departments.flatMap((d) => d.sections),
+  ];
+  const unitText = unitNames
+    .sort((a, b) => b.length - a.length)
+    .reduce(
+      (rest, name) =>
+        rest.replaceAll(`${name}副部長`, "＿").replaceAll(`${name}長`, "＿"),
+      text,
+    );
   const sections = org.departments.flatMap((d) =>
     d.sections.map((section) => ({ department: d.name, section })),
   );
   const linkedSections = linkNames(
-    text,
+    unitText,
     sections.map((s) => s.section),
     aliases,
   ).flatMap((name) => sections.filter((s) => s.section === name));
@@ -103,7 +115,7 @@ export function linkEntities(question: string, ontology: Ontology) {
   );
   return {
     departments: linkNames(
-      text,
+      unitText,
       org.departments.map((d) => d.name),
       aliases,
     ),
@@ -215,6 +227,22 @@ function mattersApprovedBy(
       cases: m.cases.filter((c) => c.approvers.some((a) => roles.includes(a))),
     }))
     .filter((m) => m.cases.length > 0);
+}
+
+/**
+ * ベクトル検索の結果（近い順）を今の版の条にそろえ、重複を除いて count 件にする。
+ * 旧版と今の版の同じ条が並んでも、種が減らないように多めに取った結果から選ぶ
+ */
+export function selectSeeds(
+  ids: string[],
+  count: number,
+  ontology: Ontology,
+): string[] {
+  return [
+    ...new Set(
+      ids.map((id) => ontology.currentArticle(id)).filter((id) => id !== null),
+    ),
+  ].slice(0, count);
 }
 
 export function expandWithOntology(

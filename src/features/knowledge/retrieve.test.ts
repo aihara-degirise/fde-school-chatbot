@@ -85,8 +85,8 @@ describe("retrieveWithOntology", () => {
 
     const { chunks } = await retrieveWithOntology("在宅勤務の申請は？");
 
-    // 旧版も含めて上位 5 件を取り、グラフで差し替える
-    expect(vi.mocked(searchChunks).mock.calls[0][1]).toBe(5);
+    // 旧版を差し替えても 5 件残るよう多めに取り、グラフで差し替える
+    expect(vi.mocked(searchChunks).mock.calls[0][1]).toBe(20);
     expect(chunks.map((c) => [c.id, c.similarity, c.via])).toEqual([
       ["REG-HR-001#12", null, "旧版の今の版"],
       ["REG-FIN-001#3", 0.9, null],

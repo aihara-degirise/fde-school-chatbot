@@ -1,5 +1,5 @@
-import { expandWithOntology } from "@/features/ontology/expand";
-import { ontology } from "@/features/ontology/graph";
+import { expandWithOntology, selectSeeds } from "@/features/ontology/expand";
+import { getOntology } from "@/features/ontology/graph";
 import type { KnowledgeChunk } from "./chunk";
 import { embedQuery } from "./embedding";
 import {
@@ -63,7 +63,7 @@ export type ContextFact = {
 export type KnowledgeContext = { chunks: ContextChunk[]; facts: ContextFact[] };
 
 /**
- * オントロジーで広げた検索（ADR-0007）。ベクトル検索（旧版も含めて上位 count 件）の後に、
+ * オントロジーで広げた検索（ADR-0007）。ベクトル検索（旧版は今の版の同じ条にそろえて上位 count 件）の後に、
  * グラフで旧版を今の版に差し替え、参照・定義・適用範囲の条と、組織・決裁権限の事実を足す。
  */
 export async function retrieveWithOntology(
@@ -73,11 +73,20 @@ export async function retrieveWithOntology(
     abortSignal,
   }: { count?: number; abortSignal?: AbortSignal } = {},
 ): Promise<KnowledgeContext> {
+  const ontology = getOntology();
   const embedding = await embedQuery(question, abortSignal);
-  const retrieved = await searchChunks(embedding, count);
+  // 旧版を今の版に差し替えて重複が出ても count 件残るよう、多めに取る
+  const retrieved = await searchChunks(
+    embedding,
+    Math.max(count, SEARCH_LIMIT),
+  );
   const expansion = expandWithOntology(
     question,
-    retrieved.map((chunk) => chunk.id),
+    selectSeeds(
+      retrieved.map((chunk) => chunk.id),
+      count,
+      ontology,
+    ),
     ontology,
   );
   const byId = new Map(retrieved.map((chunk) => [chunk.id, chunk]));

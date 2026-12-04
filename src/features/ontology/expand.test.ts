@@ -5,8 +5,11 @@ import {
   linkEntities,
   MAX_ADDED_ARTICLES,
   parseAmounts,
+  selectSeeds,
 } from "./expand";
-import { ontology } from "./graph";
+import { getOntology } from "./graph";
+
+const ontology = getOntology();
 
 const expand = (question: string, seeds: string[]) =>
   expandWithOntology(question, seeds, ontology);
@@ -35,10 +38,47 @@ describe("linkEntities", () => {
     expect(linkEntities("担当役員と担当部署", ontology).titles).toEqual([]);
   });
 
+  it("「人事部長」「営業推進課長」のような承認者の名前は、質問した人の所属にしない", () => {
+    const links = linkEntities(
+      "人事部長と営業推進課長と経理部副部長の承認は要る？",
+      ontology,
+    );
+    expect(links.departments).toEqual([]);
+    expect(links.sections).toEqual([]);
+    expect(
+      linkEntities("情報システム部の副部長", ontology).departments,
+    ).toEqual(["情報システム部"]);
+  });
+
   it("別名で雇用区分を結び付ける", () => {
     expect(
       linkEntities("派遣で働いています", ontology).employmentTypes,
     ).toEqual(["派遣社員"]);
+  });
+});
+
+describe("selectSeeds", () => {
+  it("旧版を今の版にそろえて重複を除き、count 件を選ぶ", () => {
+    expect(
+      selectSeeds(
+        [
+          "OLD-HR-001#11",
+          "REG-HR-001#11",
+          "OLD-HR-001#10",
+          "REG-HR-001#10",
+          "OLD-HR-001#12",
+          "REG-HR-001#12",
+          "REG-HR-001#13",
+        ],
+        4,
+        ontology,
+      ),
+    ).toEqual([
+      "REG-HR-001#11",
+      "REG-HR-001#10",
+      "REG-HR-001#12",
+      "REG-HR-001#13",
+    ]);
   });
 });
 
@@ -61,6 +101,19 @@ describe("expandWithOntology", () => {
     expect(text).toContain("担当役員（常務取締役 遠藤 康弘");
     // 金額に合わない帯は出さない
     expect(text).not.toContain("10万円未満");
+  });
+
+  it("課のある部で課が分からなければ、所属長を決めず、格上げもしない", () => {
+    const text = factText("経理部の社員が15万円の経費を精算したら誰が承認？");
+    expect(text).toContain(
+      "1件10万円以上：所属長 → 部長（経理部長 山本 直子）",
+    );
+    expect(text).not.toContain("担当役員（");
+  });
+
+  it("承認者の名前に出てくる部署で、承認者を解かない", () => {
+    const text = factText("経費の精算で人事部長の承認は要りますか？");
+    expect(text).not.toContain("所属長（");
   });
 
   it("課を置かない部は、所属長が部長になる（Q036）", () => {
