@@ -1,7 +1,7 @@
 "use client";
 
 import { useChat as useAiChat } from "@ai-sdk/react";
-import { isTextUIPart, type UIMessage } from "ai";
+import { DefaultChatTransport, isTextUIPart, type UIMessage } from "ai";
 import { CHAT_ERROR_MESSAGES } from "./constants";
 import { isChatErrorCode } from "./error-code";
 import type { ChatMessage } from "./types";
@@ -25,11 +25,33 @@ const toErrorMessage = (error: Error) =>
     : CHAT_ERROR_MESSAGES.network;
 
 /**
+ * 過去の発言はサーバーが DB から読むので、送るのは会話の ID と新しい発言 1 件だけにする。
+ * モジュールに 1 つだけ作る（描画のたびに作り直さない）。
+ */
+const transport = new DefaultChatTransport({
+  api: "/api/chat",
+  prepareSendMessagesRequest: ({ id, messages }) => ({
+    body: { id, message: messages.at(-1) },
+  }),
+});
+
+type UseChatOptions = {
+  /** 会話の ID（URL の /c/[id]）。保存先の会話を決める */
+  conversationId: string;
+  /** DB から読んだ、これまでの発言 */
+  initialMessages: UIMessage[];
+};
+
+/**
  * 会話の状態と送信。/api/chat（OpenRouter）の返事をストリーミングで受け取り、
  * 届いた分から messages に反映する。画面側はこのフックの戻り値だけに依存する。
  */
-export function useChat() {
-  const { messages, sendMessage, status, error } = useAiChat();
+export function useChat({ conversationId, initialMessages }: UseChatOptions) {
+  const { messages, sendMessage, status, error } = useAiChat({
+    id: conversationId,
+    messages: initialMessages,
+    transport,
+  });
   const isReplying = status === "submitted" || status === "streaming";
 
   // 最初の文字が届くまでは空の吹き出しを出さず、入力中の表示にする

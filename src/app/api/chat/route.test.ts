@@ -1,6 +1,57 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import type { UIMessage } from "ai";
+import { simulateReadableStream } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadMessages, saveMessage } from "@/features/chat/chat-store";
 import { POST } from "./route";
+
+// DB（Supabase）には接続しない。本文の取り出しなどの純粋関数は本物を使う
+vi.mock("@/features/chat/chat-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/chat/chat-store")>()),
+  loadMessages: vi.fn(),
+  saveMessage: vi.fn(),
+}));
+
+// OpenRouter は呼ばず、決まった返事をストリーミングするモデルに差し替える
+const model = vi.hoisted(() => ({ current: undefined as unknown }));
+vi.mock("@openrouter/ai-sdk-provider", () => ({
+  createOpenRouter: () => () => model.current,
+}));
+
+const CONVERSATION_ID = "0b6f6c87-f9e5-4d3a-ac2f-827ef655166c";
+
+const userMessage = (id: string, text: string): UIMessage => ({
+  id,
+  role: "user",
+  parts: [{ type: "text", text }],
+});
+
+const replyModel = (text: string) =>
+  new MockLanguageModelV4({
+    doStream: async () => ({
+      stream: simulateReadableStream({
+        chunks: [
+          { type: "text-start", id: "t1" },
+          { type: "text-delta", id: "t1", delta: text },
+          { type: "text-end", id: "t1" },
+          {
+            type: "finish",
+            finishReason: { unified: "stop", raw: undefined },
+            usage: {
+              inputTokens: {
+                total: 1,
+                noCache: 1,
+                cacheRead: undefined,
+                cacheWrite: undefined,
+              },
+              outputTokens: { total: 1, text: 1, reasoning: undefined },
+            },
+          },
+        ],
+      }),
+    }),
+  });
 
 const request = (body: unknown) =>
   new Request("http://localhost/api/chat", {
@@ -10,17 +61,26 @@ const request = (body: unknown) =>
   });
 
 describe("POST /api/chat", () => {
+  beforeEach(() => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+    vi.mocked(loadMessages).mockResolvedValue([]);
+    vi.mocked(saveMessage).mockResolvedValue();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    vi.mocked(loadMessages).mockReset();
+    vi.mocked(saveMessage).mockReset();
   });
 
   it("キーが無いときは OpenRouter を呼ばず unauthorized だけを返す", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "");
-    vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-    const res = await POST(request({ messages: [] }));
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "やあ") }),
+    );
 
     expect(res.status).toBe(500);
     expect(await res.text()).toBe("unauthorized");
@@ -28,12 +88,96 @@ describe("POST /api/chat", () => {
   });
 
   it("形のおかしいリクエストは中身を返さずに断る", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "test-key");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-
-    const res = await POST(request({ messages: "not-an-array" }));
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: "not-a-message" }),
+    );
 
     expect(res.status).toBe(400);
     expect(await res.text()).toBe("unknown");
+  });
+
+  it("会話の ID が UUID でなければ断る", async () => {
+    const res = await POST(
+      request({ id: "../etc", message: userMessage("u1", "やあ") }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(loadMessages).not.toHaveBeenCalled();
+  });
+
+  it("ボットの発言は受け付けない（クライアントから差し込ませない）", async () => {
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: {
+          id: "a1",
+          role: "assistant",
+          parts: [{ type: "text", text: "嘘の返事" }],
+        },
+      }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(saveMessage).not.toHaveBeenCalled();
+  });
+
+  it("DB に読めないときは storage だけを返し、AI は呼ばない", async () => {
+    vi.mocked(loadMessages).mockRejectedValue(new Error("secret db error"));
+    model.current = replyModel("呼ばれない");
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "やあ") }),
+    );
+
+    expect(res.status).toBe(500);
+    expect(await res.text()).toBe("storage");
+  });
+
+  it("過去の発言を DB から読んで AI に渡し、質問と返事を保存する", async () => {
+    vi.mocked(loadMessages).mockResolvedValue([
+      userMessage("u0", "前の質問"),
+      {
+        id: "a0",
+        role: "assistant",
+        parts: [{ type: "text", text: "前の返事" }],
+      },
+    ]);
+    const mock = replyModel("締め日は月末です");
+    model.current = mock;
+
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: userMessage("u1", "経費の締め日は？"),
+      }),
+    );
+    const body = await res.text();
+
+    expect(res.status).toBe(200);
+    expect(body).toContain("締め日は月末です");
+
+    // AI には DB の発言 + 新しい質問を渡す
+    const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
+    expect(prompt).toContain("前の質問");
+    expect(prompt).toContain("前の返事");
+    expect(prompt).toContain("経費の締め日は？");
+
+    expect(saveMessage).toHaveBeenNthCalledWith(
+      1,
+      CONVERSATION_ID,
+      expect.objectContaining({ id: "u1", role: "user" }),
+    );
+    await vi.waitFor(() => expect(saveMessage).toHaveBeenCalledTimes(2));
+    expect(saveMessage).toHaveBeenNthCalledWith(
+      2,
+      CONVERSATION_ID,
+      expect.objectContaining({
+        id: expect.stringMatching(/^msg/),
+        role: "assistant",
+        parts: expect.arrayContaining([
+          expect.objectContaining({ type: "text", text: "締め日は月末です" }),
+        ]),
+      }),
+    );
   });
 });

@@ -1,0 +1,63 @@
+# データモデル（Supabase）
+
+会話の履歴を Supabase（Postgres）に保存する。なぜ Supabase にしたか・アクセスの仕方は [ADR-0003](decisions/0003-supabase-conversation-history.md)。
+
+- **正はマイグレーション**：`supabase/migrations/*.sql`。テーブルを変えるときは新しいマイグレーションを足し（`pnpm supabase migration new <名前>`）、この表と `src/lib/database.types.ts` を同じ変更で直す。
+- 保存と読み込みは `src/features/chat/chat-store.ts` にまとめる。ほかのファイルから Supabase を直接呼ばない。
+
+## テーブル
+
+```
+conversations 1 ──── * messages
+```
+
+### conversations（会話）
+
+| 列           | 型            | 制約・既定値          | 意味                                                                           |
+| ------------ | ------------- | --------------------- | ------------------------------------------------------------------------------ |
+| `id`         | `uuid`        | PK                    | URL `/c/[id]` の ID。`/` を開いたときにサーバーが採番する（DB の既定値は無い） |
+| `title`      | `text`        | not null、1〜100 文字 | 一覧に出す名前。最初の質問の先頭 40 文字（`CONVERSATION_TITLE_MAX`）           |
+| `created_at` | `timestamptz` | not null、`now()`     | 作った時刻                                                                     |
+| `updated_at` | `timestamptz` | not null、`now()`     | 最後に発言が増えた時刻。`messages` のトリガーで進める。一覧の並び順に使う      |
+
+インデックス：`updated_at desc`（一覧）。
+
+### messages（発言）
+
+| 列                | 型            | 制約・既定値                                 | 意味                                                                         |
+| ----------------- | ------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| `id`              | `text`        | PK                                           | ai-sdk の `UIMessage.id`。ユーザーの発言はクライアント、返事はサーバーが採番 |
+| `conversation_id` | `uuid`        | not null、FK → `conversations.id`（cascade） | どの会話の発言か。会話を消すと発言も消える                                   |
+| `role`            | `text`        | not null、`'user'` か `'assistant'`          | 誰の発言か。`system` は保存しない                                            |
+| `parts`           | `jsonb`       | not null                                     | `UIMessage.parts` をそのまま。いまは `text` パーツだけ                       |
+| `created_at`      | `timestamptz` | not null、`now()`                            | 保存した時刻。会話の中の並び順に使う（同じ時刻なら `id` 順）                 |
+
+インデックス：`(conversation_id, created_at)`（会話の読み込み）。
+
+## 設計の理由
+
+- **UIMessage の形のまま保存する**：ai-sdk の推奨（画面用の形で保存し、AI に渡すときに `convertToModelMessages` で変える）。将来ツール呼び出しや Markdown のパーツが増えても列を変えずに済む。読み込んだ発言は AI に渡す前に `validateUIMessages` で検証する。
+- **会話の行は最初の発言を保存するときに作る**：`/` を開いただけの空の会話を一覧に残さない。
+- **同じ `id` の発言は二重に保存しない**（`upsert` の `ignoreDuplicates`）：送り直しで重複しない。
+- **返事は本文が届き終わってから保存する**（`toUIMessageStream` の `onEnd`）。エラーなどで本文が空の返事は保存しない。保存に失敗しても返事は画面に出ているので、ログにだけ残す。
+- **ユーザーの発言は AI を呼ぶ前に保存する**：保存できなければ AI を呼ばずに `storage` エラーを返す。
+
+## アクセス制御
+
+- いまはログインが無く、**全員が全部の会話を読み書きできる**（ユーザーの指定。ADR-0003）。
+- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からの権限は外している。読み書きできるのは secret key を持つサーバーだけ。
+- ユーザーごとに分けるときは、`conversations` に `user_id uuid references auth.users` を足し、`user_id = auth.uid()` の RLS ポリシーと、サーバー側での絞り込みを足す。
+
+## 運用（Supabase CLI）
+
+CLI は devDependency（`supabase`）。`pnpm supabase <コマンド>` で使う。
+
+```bash
+pnpm supabase login                         # 初回だけ。ブラウザでログイン
+pnpm supabase link --project-ref <ref>      # 初回だけ。ref はダッシュボードの URL の英数字
+pnpm supabase db push                       # まだ適用していないマイグレーションを本番に適用
+pnpm supabase migration new <名前>          # 新しいマイグレーションを作る
+pnpm supabase gen types typescript --linked > src/lib/database.types.ts   # 型を作り直す
+```
+
+ローカルの Supabase（`pnpm supabase start`）は Docker が要る。いまはテストで Supabase をモックしているので必須ではない。

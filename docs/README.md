@@ -8,6 +8,7 @@ AI エージェントと人間の両方が読むプロジェクト文書。毎�
 | [TASKS.md](TASKS.md)                         | タスク一覧と状態                                                     | 作業の開始時・終了時                           | 高         |
 | [PROGRESS.md](PROGRESS.md)                   | 現在の状況・引き継ぎ・既知の問題                                     | **毎セッションの開始時**、終了時に更新         | 高         |
 | [ARCHITECTURE.md](ARCHITECTURE.md)           | ディレクトリ・データの流れ・設計上の制約                             | ファイルの置き場所や層の分け方を決めるとき     | 中         |
+| [DATA_MODEL.md](DATA_MODEL.md)               | テーブルの設計（Supabase）・保存の仕方・アクセス制御・CLI の使い方   | テーブルや保存の仕方を変えるとき               | 中         |
 | [GLOSSARY.md](GLOSSARY.md)                   | ドメイン用語とコード上の名前                                         | 仕様の言葉とコードの名前を対応させるとき       | 低         |
 | [CODING_GUIDELINES.md](CODING_GUIDELINES.md) | 命名・書き方・禁止事項・コミット                                     | コードを書くとき                               | 低         |
 | [WORKFLOW.md](WORKFLOW.md)                   | ブランチの切り方・名前・マージ方法・エージェントの権限               | ブランチを切る・マージする・push するとき      | 低         |
@@ -15,7 +16,7 @@ AI エージェントと人間の両方が読むプロジェクト文書。毎�
 | [conventions/](conventions/)                 | 領域ごとの判断基準（UI、表示速度、ライブラリ、レビュー）             | その領域を触るとき（AGENTS.md の目次から）     | 中         |
 | [decisions/](decisions/)                     | 設計判断の記録（ADR）。書式は [_template.md](decisions/_template.md) | 技術や方針の経緯を知りたいとき、判断したとき   | 判断のたび |
 
-DB・認証は無いため、DATA_MODEL.md や conventions/db.md などは作っていない。必要になったら足す。
+認証は無いため、認証まわりの docs は作っていない。必要になったら足す。
 
 ## 運用ルール
 

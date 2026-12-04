@@ -8,6 +8,7 @@ export const CHAT_ERROR_CODES = [
   "unauthorized",
   "rate_limit",
   "network",
+  "storage",
   "unknown",
 ] as const;
 

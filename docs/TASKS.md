@@ -9,10 +9,11 @@
 
 ## 未着手（優先度順）
 
-- [ ] E2E テスト（Playwright）を入れる — 完了条件：送信→AI の返事（/api/chat をモック）、FAQ ボタン、エラーの案内、モバイル幅の表示を E2E で確認できる
+- [ ] E2E テスト（Playwright）を入れる — 完了条件：送信→AI の返事（/api/chat をモック）、FAQ ボタン、エラーの案内、会話の一覧・続きの表示、モバイル幅の表示を E2E で確認できる
 
 ## ユーザーの対応待ち
 
+- [ ] Supabase のプロジェクトを作り、`SUPABASE_URL` と `SUPABASE_SECRET_KEY` を `.env.local` に入れ、`pnpm supabase link` → `pnpm supabase db push` でテーブルを作る（docs/DATA_MODEL.md の「運用」）。その後、送信 → リロード → 履歴の一覧を実際の DB で確認する
 - [ ] OpenRouter の API キーを `.env.local` に入れ、実際の返事（ストリーミング）を画面で確認する（`.env.example` を写す）
 
 ## 完了
@@ -20,3 +21,4 @@
 - [x] 開発環境の整備（pnpm・Biome・Vitest・lefthook・AGENTS.md / docs）（2026-12-03）
 - [x] Lv.1 チャット画面（フロントのみ）（2026-12-03）
 - [x] Lv.2：OpenRouter の AI につなぐ（ai-sdk、ストリーミング、エラーの案内）（2026-12-03）
+- [x] Lv.3：会話の履歴を Supabase に保存する（複数の会話・一覧・全員共通）（2026-12-04）

@@ -11,6 +11,12 @@ import type { ChatErrorCode } from "./error-code";
 /** AI に渡す会話の上限（直近の件数）。長い会話で費用と待ち時間が増えすぎないようにする */
 export const MAX_HISTORY_MESSAGES = 20;
 
+/** 会話の名前（最初の質問の先頭）の最大文字数 */
+export const CONVERSATION_TITLE_MAX = 40;
+
+/** 履歴の一覧に出す会話の件数（新しい順） */
+export const CONVERSATION_LIST_LIMIT = 50;
+
 /** エラーのときに画面に出す案内。エラーの中身（キーや API の応答）は出さない */
 export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
   unauthorized:
@@ -19,6 +25,8 @@ export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
     "いまは利用が集中しているか、利用の上限に達しています。少し時間をおいてから、もう一度送ってください。",
   network:
     "通信エラーが発生しました。ネットワークの接続を確認して、もう一度送ってください。",
+  storage:
+    "会話の履歴を保存・読み込みできませんでした。少し時間をおいてから、もう一度送ってください。",
   unknown:
     "返事を作れませんでした。少し時間をおいてから、もう一度送ってください。",
 };
