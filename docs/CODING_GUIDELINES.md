@@ -21,7 +21,7 @@ Biome で機械的に直るもの（整形、import の順番など）はここ�
 ## 禁止事項
 
 - 新しいライブラリを無断で追加しない（conventions/libraries.md に無いものは確認し、採用したら ADR に書く）
-- OpenRouter 以外の外部 API を足さない（足すなら ADR を書いてから）。`process.env` は `src/env.ts` でだけ読む
+- OpenRouter・Supabase 以外の外部 API を足さない（足すなら ADR を書いてから）。Supabase は `src/features/chat/chat-store.ts` からだけ呼ぶ。`process.env` は `src/env.ts` でだけ読む
 - コメントアウトしたコードを残さない
 - テストを削除・skip して通さない
 

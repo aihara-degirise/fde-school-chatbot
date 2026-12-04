@@ -5,9 +5,9 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（Lv.2 で OpenRouter の AI につないだ）
-- 次にやること：ユーザーがキーを `.env.local` に入れ、実際の返事を確認する。その後は docs/TASKS.md の「未着手」の先頭（E2E）
-- 詰まっていること：実キーが無いため、成功時のストリーミングは単体テスト（fetch のモック）でだけ確認済み
+- 今やっていること：なし（Lv.3 で会話の履歴を Supabase に保存するようにした）
+- 次にやること：ユーザーが Supabase のプロジェクトを作ってキーを入れ、マイグレーションを適用する（docs/TASKS.md の「ユーザーの対応待ち」）。その後は「未着手」の先頭（E2E）
+- 詰まっていること：実際の Supabase にはまだつないでいない。画面の確認は PostgREST をまねた使い捨てのサーバーで行った
 
 ## 既知の問題・注意点
 
@@ -15,11 +15,20 @@
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
 - 既定モデル `openrouter/free` は無料モデルを自動で選ぶ。混むと 429（上限の案内）が出やすく、回答の質もモデルによって変わる。固定したいときは `OPENROUTER_MODEL` を設定する。
 - `.gitignore` は `.env*` を除外し、`.env.example` だけ例外にしている。
+- 履歴は全員共通で、ログインが無い。URL を知っている人や一覧を開いた人は誰でも全部の会話を読める（ADR-0003。ユーザーごとの分離は将来対応）。
+- `next dev` は Server Component の `console.error` をブラウザのコンソールにも転送する（開発時だけ）。本番では画面・コンソールに出ない。
 - public/ に create-next-app の未使用 SVG が残っている（Biome の対象外にしている）。不要なら削除してよい。
 
 ---
 
 ## ログ
+
+### 2026-12-04（Lv.3）
+
+- やったこと：会話の履歴を Supabase に保存するようにした。`conversations` / `messages` テーブル（supabase/migrations、docs/DATA_MODEL.md）、サーバー専用のクライアント（src/lib/supabase.ts）と保存・読み込み（src/features/chat/chat-store.ts）。/ は会話 ID を採番して /c/[id] へ移り、/c/[id] は保存した会話を続きから表示し、/conversations は一覧を出す。クライアントは新しい発言 1 件だけを送り、サーバーが過去の発言を DB から読む。保存の失敗は `storage` の案内を出す。
+- 決めたこと：Supabase にはサーバーから secret key でだけアクセスし、RLS は有効・ポリシーなし。ログインが無いので全員共通。Mastra は入れない（[ADR-0003](decisions/0003-supabase-conversation-history.md)）。
+- レビュー（`/code-review medium`）の指摘を直した：題名の切り詰めで絵文字を壊さない、発言の主キーを `(conversation_id, id)` に、文字だけ・2000 文字以内の発言だけを受け付ける、保存済みの発言は 1 件ずつ検証、AI に渡す直近分だけを読む、会話と発言を `save_message` で 1 トランザクションに、一覧の先読みを止める、nav の名前の重複、store のテスト。
+- 確認：単体テスト（route は MockLanguageModelV4 と store のモック、store は Supabase クライアントのモック）。画面は PostgREST をまねた使い捨てのサーバーと実際の OpenRouter で、送信 → リロードで復元 → 続きの質問で前の会話を踏まえる → 一覧 → 新しい会話（毎回別の ID）をモバイル幅で確認した。
 
 ### 2026-12-03（運用）
 

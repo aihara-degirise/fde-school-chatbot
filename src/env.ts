@@ -15,6 +15,8 @@ const serverEnvSchema = z.object({
   OPENROUTER_MODEL: optionalString.transform(
     (value) => value ?? DEFAULT_OPENROUTER_MODEL,
   ),
+  SUPABASE_URL: optionalString,
+  SUPABASE_SECRET_KEY: optionalString,
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -29,5 +31,9 @@ export function getServerEnv(): ServerEnv {
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     OPENROUTER_MODEL: process.env.OPENROUTER_MODEL,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
   });
 }

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { UIMessage } from "ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAT_ERROR_MESSAGES, FAQ_ITEMS } from "../constants";
 import { Chat } from "./chat";
@@ -41,9 +42,13 @@ const createChatStream = () => {
 
 const fetchMock = vi.fn<typeof fetch>();
 
-const setup = () => {
+const CONVERSATION_ID = "0b6f6c87-f9e5-4d3a-ac2f-827ef655166c";
+
+const setup = (initialMessages: UIMessage[] = []) => {
   const user = userEvent.setup({ delay: null });
-  render(<Chat />);
+  render(
+    <Chat conversationId={CONVERSATION_ID} initialMessages={initialMessages} />,
+  );
   const input = screen.getByRole("textbox", { name: "メッセージ" });
   const sendButton = screen.getByRole("button", { name: "送信" });
   return { user, input, sendButton };
@@ -66,6 +71,34 @@ describe("Chat", () => {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     }
     expect(FAQ_ITEMS).toHaveLength(4);
+  });
+
+  it("保存済みの発言があれば、最初の画面ではなく会話の続きを表示する", async () => {
+    const stream = createChatStream();
+    fetchMock.mockResolvedValue(stream.response);
+    const { user, input } = setup([
+      { id: "u0", role: "user", parts: [{ type: "text", text: "前の質問" }] },
+      {
+        id: "a0",
+        role: "assistant",
+        parts: [{ type: "text", text: "前の返事" }],
+      },
+    ]);
+
+    const log = getLog();
+    expect(within(log).getByText("前の質問")).toBeInTheDocument();
+    expect(within(log).getByText("前の返事")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: FAQ_ITEMS[0].label }),
+    ).not.toBeInTheDocument();
+
+    await user.type(input, "続きの質問{Enter}");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.message.parts[0].text).toBe("続きの質問");
+    stream.start();
+    stream.delta("続きの返事");
+    stream.finish();
+    expect(await within(log).findByText("続きの返事")).toBeInTheDocument();
   });
 
   it("空・空白だけでは送れない", async () => {
@@ -94,7 +127,14 @@ describe("Chat", () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/chat");
-    expect(String(init?.body)).toContain("経費の締め日は？");
+    // 過去の発言はサーバーが DB から読むので、送るのは会話の ID と新しい発言だけ
+    const body = JSON.parse(String(init?.body));
+    expect(body.id).toBe(CONVERSATION_ID);
+    expect(body.message).toMatchObject({
+      role: "user",
+      parts: [{ type: "text", text: "経費の締め日は？" }],
+    });
+    expect(body.messages).toBeUndefined();
 
     stream.start();
     stream.delta("締め日は");
@@ -197,6 +237,13 @@ describe("Chat", () => {
       stream.finish();
 
       expect(await alert).toHaveTextContent(CHAT_ERROR_MESSAGES.rate_limit);
+    });
+
+    it("履歴の保存・読み込みの失敗", async () => {
+      fetchMock.mockResolvedValue(new Response("storage", { status: 500 }));
+      expect(await sendAndGetAlert()).toHaveTextContent(
+        CHAT_ERROR_MESSAGES.storage,
+      );
     });
 
     it("通信エラー", async () => {

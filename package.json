@@ -14,6 +14,7 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.192",
     "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.0.187",
     "clsx": "^2.1.1",
     "lucide-react": "^1.85.0",
@@ -39,6 +40,7 @@
     "jsdom": "^31.0.1",
     "lefthook": "^2.2.4",
     "secretlint": "^14.1.0",
+    "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

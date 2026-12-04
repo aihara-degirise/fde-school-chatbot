@@ -55,7 +55,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                           |
 | UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                               |
-| 状態           | クライアントのメモリ（`useChat`）。DB・認証は無い（docs/decisions/0001-frontend-only-lv1.md）                                       |
+| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書き）。認証は無い（docs/decisions/0003-supabase-conversation-history.md）     |
 | AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@openrouter/ai-sdk-provider`。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md） |
 | テスト         | Vitest + Testing Library（jsdom）                                                                                                   |
 | Lint/Format    | Biome                                                                                                                               |
@@ -76,6 +76,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 | テストを書く                           | docs/TESTING.md                 |
 | ブランチを切る・レビュー・マージ・push | docs/WORKFLOW.md                |
 | commit 前に差分を見直す                | docs/conventions/review.md      |
+| テーブル・保存の仕方を変える           | docs/DATA_MODEL.md              |
 | 技術判断の経緯を知る                   | docs/decisions/                 |
 
 docs 全体の索引は docs/README.md。
@@ -93,7 +94,8 @@ docs 全体の索引は docs/README.md。
 ## ルール
 
 - Server Component を既定にする。`"use client"` は操作・ブラウザ API が必要な末端のコンポーネントだけに付ける。
-- 外部 API は OpenRouter だけ（Route Handler から呼ぶ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
+- 外部サービスは OpenRouter と Supabase だけ（どちらもサーバーから呼ぶ。Supabase は `src/features/chat/chat-store.ts` からだけ）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
+- テーブルを変えるときは `supabase/migrations/` にマイグレーションを足し、docs/DATA_MODEL.md と `src/lib/database.types.ts` も直す。
 - エラーの中身（キー・API の応答）を画面に出さない。サーバーはエラーコードだけを返し、画面は日本語の案内に置き換える。
 - ユーザー入力はテキストとして表示する。`dangerouslySetInnerHTML` を使わない。
 - 日本語入力の変換確定の Enter で送信しない（`isComposing` を見る）。

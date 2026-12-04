@@ -1,5 +1,6 @@
 "use client";
 
+import type { UIMessage } from "ai";
 import { MessageCircleQuestion } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useChat } from "../use-chat";
@@ -7,8 +8,17 @@ import { ChatInput } from "./chat-input";
 import { FaqButtons } from "./faq-buttons";
 import { ErrorNotice, MessageBubble, TypingIndicator } from "./message-bubble";
 
-export function Chat() {
-  const { messages, isReplying, isWaiting, errorMessage, send } = useChat();
+type ChatProps = {
+  conversationId: string;
+  /** サーバー（DB）から読んだ、これまでの発言。そのまま useChat に渡す */
+  initialMessages: UIMessage[];
+};
+
+export function Chat({ conversationId, initialMessages }: ChatProps) {
+  const { messages, isReplying, isWaiting, errorMessage, send } = useChat({
+    conversationId,
+    initialMessages,
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
   const isEmpty = messages.length === 0;
 
