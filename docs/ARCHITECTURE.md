@@ -5,6 +5,9 @@
 Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し、認証は無い（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
+knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
+├── policies/                 # 規程（就業規則・経費規程）
+└── faq/                      # 社内FAQ
 supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
 └── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
