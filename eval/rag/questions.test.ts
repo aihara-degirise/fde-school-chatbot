@@ -20,6 +20,13 @@ const CATEGORIES = [
   "applicability",
   "ambiguous",
   "out_of_scope",
+  // 関係をたどらないと答えにくい問い（オントロジーとの比較用。eval/README.md）
+  "multi_hop",
+  "role_resolution",
+  "version_conflict",
+  "aggregation",
+  "conditional_chain",
+  "conflict_detection",
 ] as const;
 
 const questionSchema = z.strictObject({
@@ -98,6 +105,12 @@ describe("評価用の質問集", () => {
     questions.filter((q) => !q.answerable && q.category !== "out_of_scope"),
   )("$id（資料で答えられない質問）は案内先を持つ", (q) => {
     expect(q.escalate_to).not.toBeNull();
+  });
+
+  it.each(questions)("$id の根拠に廃止した旧版（OLD-）を使わない", (q) => {
+    for (const source of q.sources) {
+      expect(source.startsWith("OLD-"), source).toBe(false);
+    }
   });
 
   it("すべての分類の質問がある", () => {
