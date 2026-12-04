@@ -46,7 +46,7 @@ src/
         ├── files.ts          # knowledge/ の資料の一覧
         ├── embedding.ts      # Gemini Embedding 2（社内のキー中継）で埋め込む
         ├── knowledge-store.ts # knowledge_chunks の入れ替え・検索（Supabase を呼ぶのはここと chat-store.ts だけ）
-        ├── retrieve.ts       # retrieveKnowledge：質問を埋め込み、近い順に 5 件
+        ├── retrieve.ts       # retrieveKnowledge：質問を埋め込み、近い順に 5 件（廃止した旧版 OLD- は除く）
         └── format.ts         # 検索結果をプロンプトに入れる形にする（引用名付き）
 ```
 
@@ -62,7 +62,7 @@ route.ts ── 検証（UUID・ユーザーの発言だけ）
          ── 文字だけ・2000 文字以内のユーザーの発言か（MAX_MESSAGE_LENGTH）
          ── loadMessages(id, 直近 20 件) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
          ── saveMessage(ユーザーの発言)（rpc save_message。会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
-         ── retrieveKnowledge(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks 上位 5 件）。
+         ── retrieveKnowledge(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks。旧版 OLD- を除いた上位 5 件）。
             失敗・5 秒を超えたらログだけ残し、資料なしで答えさせる
          ── streamText（getChatModel：Gemini gemini-4-hydrogen・thinkingLevel low、instructions = buildSystemPrompt(資料)、直近 20 件）
          ◀── UI メッセージストリーム（SSE）。返事の ID はサーバーが採番。エラーはコードだけ（toChatErrorCode）

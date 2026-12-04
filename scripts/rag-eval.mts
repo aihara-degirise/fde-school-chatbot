@@ -175,7 +175,8 @@ type EvalResult = {
 const results: EvalResult[] = [];
 for (const q of questions) {
   const retrieved = await withRetry(`${q.id} 検索`, () =>
-    retrieveKnowledge(q.question),
+    // 素朴な RAG の基準は旧版も区別せずに検索する（版を見分けられるかを測るため。チャットは旧版を除く）
+    retrieveKnowledge(q.question, { includeSuperseded: true }),
   );
   const retrievedIds = retrieved.map((chunk) => chunk.id);
   const foundSources = q.sources.filter((s) => retrievedIds.includes(s));
