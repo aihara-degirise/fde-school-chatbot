@@ -110,6 +110,7 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 - `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase の DB を呼ぶのは `chat-store.ts` と `knowledge-store.ts` だけ。Supabase Auth を呼ぶのは `features/auth/`（components 以外はサーバー専用）だけ。
 - ログインの確認は 2 段：proxy.ts は入口の振り分け（Cookie の更新も）。守りはページ・API の `getCurrentUser()` と、`chat-store.ts` の `user_id` での絞り込み。会話を読み書きする関数は必ず userId を受け取る。
 - ヘッダー（app-shell.tsx）はセッションを読まない（静的に配信する）。セッションを読む `getCurrentUser()` は `cookies()` を使うので `<Suspense>` の中で呼ぶ。`catch` では `unstable_rethrow` で Next.js 自身のエラーを投げ直す。
+- proxy.ts は Server Action（`next-action` ヘッダー）を振り分けずに通す。Server Action を足すときは、中で `getCurrentUser()` を確かめる（ログインとログアウトは不要）。
 - ログイン後の戻り先は `/` に固定する（`?next=` を受けない。外のサイトに飛ばされないように）。
 - knowledge/ を直しても、`pnpm rag:ingest` を実行するまで検索には反映されない（DB の写しを丸ごと入れ替える）。オントロジーは `pnpm rag:ontology` で作り直す（古いままだと graph.test.ts が落ちる）。
 - `cacheComponents` が有効なので、DB を読む部分・`params` を使う部分は `<Suspense>` の中に置く（外側のヘッダーは静的に配信される）。
@@ -121,12 +122,12 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 
 `.env.local` に置く（`.env.example` を写す）。`NEXT_PUBLIC_` は付けない。
 
-| 変数                     | 必須   | 意味                                                                                                                          |
-| ------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_URL`           | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                                                         |
-| `SUPABASE_SECRET_KEY`    | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                       |
-| `SUPABASE_PUBLISHABLE_KEY` | はい | Supabase の publishable key（`sb_publishable_...`）。ログイン（Supabase Auth）に使う。サーバーからだけ使い、`NEXT_PUBLIC_` を付けない。無いと誰もログインできない |
-| `ALLOWED_EMAIL_DOMAINS`  | はい   | ログインを許可するメールのドメイン（カンマ区切り。例：`example.co.jp,example.com`）。空なら誰もログインできない               |
-| `GOOGLE_GEMINI_BASE_URL` | はい   | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。回答と埋め込みに使う。無いと画面に「キーが正しくありません」の案内が出る |
-| `GEMINI_API_KEY`         | はい   | 社内のキー中継のキー。サーバー専用                                                                                            |
-| `GEMINI_CHAT_MODEL`      | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                        |
+| 変数                       | 必須   | 意味                                                                                                                                                              |
+| -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`             | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                                                                                             |
+| `SUPABASE_SECRET_KEY`      | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                                                           |
+| `SUPABASE_PUBLISHABLE_KEY` | はい   | Supabase の publishable key（`sb_publishable_...`）。ログイン（Supabase Auth）に使う。サーバーからだけ使い、`NEXT_PUBLIC_` を付けない。無いと誰もログインできない |
+| `ALLOWED_EMAIL_DOMAINS`    | はい   | ログインを許可するメールのドメイン（カンマ区切り。例：`example.co.jp,example.com`）。空なら誰もログインできない                                                   |
+| `GOOGLE_GEMINI_BASE_URL`   | はい   | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。回答と埋め込みに使う。無いと画面に「キーが正しくありません」の案内が出る                                     |
+| `GEMINI_API_KEY`           | はい   | 社内のキー中継のキー。サーバー専用                                                                                                                                |
+| `GEMINI_CHAT_MODEL`        | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                                                            |

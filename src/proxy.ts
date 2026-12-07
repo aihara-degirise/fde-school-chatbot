@@ -28,7 +28,12 @@ export async function proxy(request: NextRequest) {
         )
       : response;
   }
-  if (isSignedIn || pathname === AUTH_CALLBACK_PATH) return response;
+  // Server Action（ログイン・ログアウト）は移動させずに通す。リダイレクトで返すと、
+  // セッションが切れた後のログアウトなどが失敗する。Server Action の中で必ず本人を確かめること
+  const isServerAction = request.headers.has("next-action");
+  if (isSignedIn || isServerAction || pathname === AUTH_CALLBACK_PATH) {
+    return response;
+  }
 
   if (pathname.startsWith("/api/")) {
     return withSessionCookies(
@@ -45,6 +50,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // 静的なファイル・画像の最適化・favicon などは通す（ログイン画面の CSS・JS も読めなくなるため）
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|txt|xml|webmanifest)$).*)",
   ],
 };

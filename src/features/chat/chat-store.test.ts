@@ -190,6 +190,17 @@ describe("Supabase の読み書き", () => {
     ).rejects.toBe(error);
   });
 
+  it("saveMessage：DB が持ち主の違いで断ったら ConversationNotOwnedError を投げる", async () => {
+    supabase.state.result = { data: null, error: { code: "42501" } };
+    await expect(
+      saveMessage("conv-1", USER_ID, {
+        id: "u1",
+        role: "user",
+        parts: [{ type: "text", text: "a" }],
+      }),
+    ).rejects.toBeInstanceOf(ConversationNotOwnedError);
+  });
+
   it("listConversations：自分の会話だけを新しい順に上限件数読み、画面用の形にする", async () => {
     supabase.state.result = {
       data: [{ id: "c1", title: "t", updated_at: "2026-12-04T00:00:00Z" }],

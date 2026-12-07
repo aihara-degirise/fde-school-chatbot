@@ -47,6 +47,9 @@ export async function updateSession(request: NextRequest): Promise<{
   }
 }
 
+/** @supabase/ssr がセッションの Cookie と一緒に付ける、キャッシュさせないためのヘッダー */
+const NO_STORE_HEADERS = ["cache-control", "expires", "pragma"] as const;
+
 /** 更新した Cookie とキャッシュの指定を、移動先への応答にも引き継ぐ */
 export function withSessionCookies(
   target: NextResponse,
@@ -55,7 +58,9 @@ export function withSessionCookies(
   for (const cookie of source.cookies.getAll()) {
     target.cookies.set(cookie);
   }
-  const cacheControl = source.headers.get("cache-control");
-  if (cacheControl) target.headers.set("cache-control", cacheControl);
+  for (const key of NO_STORE_HEADERS) {
+    const value = source.headers.get(key);
+    if (value) target.headers.set(key, value);
+  }
   return target;
 }

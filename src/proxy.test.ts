@@ -64,6 +64,17 @@ describe("proxy", () => {
     }
   });
 
+  it("Server Action は、ログインしていなくても移動させずに通す（中で確かめる）", async () => {
+    signedOut();
+    const res = await proxy(
+      new NextRequest(new URL("/c/x", "http://localhost:3000"), {
+        method: "POST",
+        headers: { "next-action": "abc" },
+      }),
+    );
+    expect(res.headers.get("location")).toBeNull();
+  });
+
   it("ログイン済みでログイン画面を開いたら、チャットに移す", async () => {
     signedInAs("taro@example.co.jp");
     const res = await get("/login");

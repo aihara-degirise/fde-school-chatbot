@@ -101,6 +101,8 @@ export async function saveMessage(
     p_role: message.role,
     p_parts: message.parts as unknown as Json,
   });
+  // 持ち主の違う会話への書き込みは DB が 42501 で断る（読んで確かめた後に作られた場合）
+  if (error?.code === "42501") throw new ConversationNotOwnedError();
   if (error) throw error;
 }
 
