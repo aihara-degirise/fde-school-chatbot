@@ -16,7 +16,7 @@ AI エージェントと人間の両方が読むプロジェクト文書。毎�
 | [conventions/](conventions/)                 | 領域ごとの判断基準（UI、表示速度、ライブラリ、レビュー）             | その領域を触るとき（AGENTS.md の目次から）     | 中         |
 | [decisions/](decisions/)                     | 設計判断の記録（ADR）。書式は [_template.md](decisions/_template.md) | 技術や方針の経緯を知りたいとき、判断したとき   | 判断のたび |
 
-認証は無いため、認証まわりの docs は作っていない。必要になったら足す。
+認証（Google ログイン、Supabase Auth）の決まりは [ADR-0008](decisions/0008-google-login-supabase-auth.md)、仕組みは [ARCHITECTURE.md](ARCHITECTURE.md)、データの分け方は [DATA_MODEL.md](DATA_MODEL.md) の「アクセス制御」。
 
 ## 運用ルール
 

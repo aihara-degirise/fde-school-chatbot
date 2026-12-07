@@ -10,9 +10,23 @@ const optionalString = z.preprocess(
   z.string().optional(),
 );
 
+/** カンマ区切りのドメイン（例：example.co.jp,example.com）。小文字にそろえ、空のものは捨てる */
+const domainList = z.preprocess(
+  (value) =>
+    typeof value === "string"
+      ? value
+          .split(",")
+          .map((domain) => domain.trim().toLowerCase().replace(/^@/, ""))
+          .filter((domain) => domain !== "")
+      : [],
+  z.array(z.string()),
+);
+
 const serverEnvSchema = z.object({
   SUPABASE_URL: optionalString,
   SUPABASE_SECRET_KEY: optionalString,
+  SUPABASE_PUBLISHABLE_KEY: optionalString,
+  ALLOWED_EMAIL_DOMAINS: domainList,
   GOOGLE_GEMINI_BASE_URL: optionalString,
   GEMINI_API_KEY: optionalString,
   GEMINI_CHAT_MODEL: optionalString.transform(
@@ -23,7 +37,7 @@ const serverEnvSchema = z.object({
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 /**
- * サーバー専用の環境変数。Route Handler の中でだけ呼ぶ（クライアントから import しない）。
+ * サーバー専用の環境変数。Route Handler・Server Component・proxy の中でだけ呼ぶ（クライアントから import しない）。
  * ビルド時にキーが無くても落ちないよう、モジュールの読み込み時ではなく呼び出し時に読む。
  */
 export function getServerEnv(): ServerEnv {
@@ -32,6 +46,10 @@ export function getServerEnv(): ServerEnv {
     SUPABASE_URL: process.env.SUPABASE_URL,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    ALLOWED_EMAIL_DOMAINS: process.env.ALLOWED_EMAIL_DOMAINS,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     GOOGLE_GEMINI_BASE_URL: process.env.GOOGLE_GEMINI_BASE_URL,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む

@@ -17,6 +17,7 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.130",
     "@ai-sdk/react": "^4.0.192",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.0.187",
     "clsx": "^2.1.1",

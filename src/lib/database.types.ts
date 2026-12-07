@@ -17,18 +17,21 @@ export type Database = {
       conversations: {
         Row: {
           id: string;
+          user_id: string | null;
           title: string;
           created_at: string;
           updated_at: string;
         };
         Insert: {
           id: string;
+          user_id?: string | null;
           title: string;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
+          user_id?: string | null;
           title?: string;
           created_at?: string;
           updated_at?: string;
@@ -131,6 +134,7 @@ export type Database = {
       save_message: {
         Args: {
           p_conversation_id: string;
+          p_user_id: string;
           p_title: string;
           p_id: string;
           p_role: string;

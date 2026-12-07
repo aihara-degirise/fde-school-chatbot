@@ -11,7 +11,7 @@ import type { ChatErrorCode } from "./error-code";
 /** AI に渡す会話の上限（直近の件数）。長い会話で費用と待ち時間が増えすぎないようにする */
 export const MAX_HISTORY_MESSAGES = 20;
 
-/** 1 回に送れる文字数の上限（履歴は全員共通の DB に残るので、大きすぎる発言を受け付けない） */
+/** 1 回に送れる文字数の上限（履歴は DB に残るので、大きすぎる発言を受け付けない） */
 export const MAX_MESSAGE_LENGTH = 2000;
 
 /** 会話の名前（最初の質問の先頭）の最大文字数 */
@@ -22,6 +22,8 @@ export const CONVERSATION_LIST_LIMIT = 50;
 
 /** エラーのときに画面に出す案内。エラーの中身（キーや API の応答）は出さない */
 export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
+  unauthenticated:
+    "ログインの有効期限が切れました。ページを読み込み直して、もう一度ログインしてください。",
   unauthorized:
     "AI に接続できませんでした（API キーが正しくありません）。管理者に設定の確認を依頼してください。",
   rate_limit:

@@ -10,6 +10,14 @@ import { CONVERSATION_LIST_LIMIT, CONVERSATION_TITLE_MAX } from "./constants";
 
 export type StoredRole = "user" | "assistant";
 
+/** 会話が別の人のもの（またはログイン前の持ち主のいない会話）。画面では「見つからない」として扱う */
+export class ConversationNotOwnedError extends Error {
+  constructor() {
+    super("会話の持ち主ではない");
+    this.name = "ConversationNotOwnedError";
+  }
+}
+
 export type ConversationSummary = {
   id: string;
   title: string;
@@ -35,15 +43,26 @@ export const toConversationTitle = (text: string) => {
 };
 
 /**
- * 会話の発言を古い順に読む。会話がまだ無ければ空。
+ * userId の会話の発言を古い順に読む。会話がまだ無ければ空。
+ * 会話が別の人のもの（持ち主のいない会話を含む）なら ConversationNotOwnedError を投げる。
  * limit を渡すと直近の limit 件だけを読む（AI に渡す分だけ読む）。
  * 形の検証はしない（route.ts で AI に渡す前に検証する。画面は text パーツだけを表示する）。
  */
 export async function loadMessages(
   conversationId: string,
+  userId: string,
   { limit }: { limit?: number } = {},
 ): Promise<UIMessage[]> {
   const supabase = createSupabaseServerClient();
+  const { data: conversation, error: conversationError } = await supabase
+    .from("conversations")
+    .select("user_id")
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (conversationError) throw conversationError;
+  if (!conversation) return [];
+  if (conversation.user_id !== userId) throw new ConversationNotOwnedError();
+
   let query = supabase
     .from("messages")
     .select("id, role, parts")
@@ -63,31 +82,39 @@ export async function loadMessages(
 }
 
 /**
- * 発言を 1 件保存する。会話が無ければ（最初の発言なら）その本文から名前を付けて作る。
+ * 発言を 1 件保存する。会話が無ければ（最初の発言なら）userId の会話として、その本文から名前を付けて作る。
  * 会話と発言は DB の関数（save_message）で 1 つのトランザクションにまとめて書く。
+ * 会話が別の人のものなら DB が例外を出す（読み込みの確認の後に作られた場合も書き込ませない）。
  * 同じ会話に同じ id の発言がすでにあれば何もしない（送り直しで二重にしない）。
  */
 export async function saveMessage(
   conversationId: string,
+  userId: string,
   message: UIMessage & { role: StoredRole },
 ): Promise<void> {
   const supabase = createSupabaseServerClient();
   const { error } = await supabase.rpc("save_message", {
     p_conversation_id: conversationId,
+    p_user_id: userId,
     p_title: toConversationTitle(getMessageText(message)),
     p_id: message.id,
     p_role: message.role,
     p_parts: message.parts as unknown as Json,
   });
+  // 持ち主の違う会話への書き込みは DB が 42501 で断る（読んで確かめた後に作られた場合）
+  if (error?.code === "42501") throw new ConversationNotOwnedError();
   if (error) throw error;
 }
 
-/** 会話の一覧（最後に発言があった順） */
-export async function listConversations(): Promise<ConversationSummary[]> {
+/** userId の会話の一覧（最後に発言があった順） */
+export async function listConversations(
+  userId: string,
+): Promise<ConversationSummary[]> {
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase
     .from("conversations")
     .select("id, title, updated_at")
+    .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(CONVERSATION_LIST_LIMIT);
   if (error) throw error;
