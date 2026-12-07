@@ -5,8 +5,8 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（オントロジーで検索を広げ、チャットにつないだ）
-- 次にやること：「未着手」の E2E。オントロジーの続き（LLM で抽出したグラフとの比較、問いを足して過学習を確かめる）は TASKS の候補
+- 今やっていること：なし（Google ログインを入れ、会話をユーザーごとに分けた）
+- 次にやること：ユーザーの対応待ちの Google ログインの設定（Google Cloud・Supabase のダッシュボード・環境変数・マイグレーションの適用）と、実際のログインでの確認。その後「未着手」の E2E。オントロジーの続き（LLM で抽出したグラフとの比較、問いを足して過学習を確かめる）は TASKS の候補
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
@@ -15,7 +15,9 @@
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
 - 回答のモデルは Gemini の `gemini-4-hydrogen`（thinkingLevel low。`GEMINI_CHAT_MODEL` で差し替え）。回答と埋め込みが同じ社内のキー中継に依存するので、中継が止まるとチャットは答えられない（`unauthorized`・通信エラーの案内になる）。
 - `.gitignore` は `.env*` を除外し、`.env.example` だけ例外にしている。
-- 履歴は全員共通で、ログインが無い。URL を知っている人や一覧を開いた人は誰でも全部の会話を読める（ADR-0003。ユーザーごとの分離は将来対応）。
+- ログインは Supabase Auth の Google（ADR-0008）。`SUPABASE_PUBLISHABLE_KEY` と `ALLOWED_EMAIL_DOMAINS` が無いと誰もログインできない（全画面がログイン画面になり、サーバーのログに `[proxy] SupabaseNotConfiguredError` が出る）。
+- 許可していないドメインの人も Google でのログイン自体はでき、Supabase の auth.users に行が残る（callback ですぐにログアウトさせ、何も読み書きできない）。気になるなら Auth Hook で断る（ADR-0008）。
+- ログインを入れる前の会話は `user_id` が null で DB に残っている（誰にも見えない）。消すなら docs/DATA_MODEL.md の「アクセス制御」。
 - Supabase CLI の DB を触るコマンド（`db push`・`gen types` など）は既定でローカルの Docker に向く。本番には `--remote` を付ける。
 - knowledge/ を直したら `pnpm rag:ingest` を実行する（DB の写しは自動では更新されない）。オントロジーも `pnpm rag:ontology` で作り直してコミットする（組織規程・職務権限規程の表を直したら knowledge/ontology/*.json も手で直す。ADR-0007）。
 - RAG の基準は eval/results/2026-12-04-naive-v2.md（59 問、回答・AI 採点とも gemini-4-hydrogen）。比べるときは回答と採点のモデルをそろえる。それより前の結果（naive・naive-gemini）は 33 問のときのもので、Q009 の扱いも違うので直接は比べない。
@@ -27,6 +29,13 @@
 ---
 
 ## ログ
+
+### 2026-12-07（Google ログイン）
+
+- やったこと：Supabase Auth の Google ログインを入れた（`@supabase/ssr`）。proxy.ts がセッションを確かめ・更新し、未ログインを /login（API は 401 `unauthenticated`）に振り分ける。ログインの開始は Server Action、戻りは /auth/callback で、どちらもサーバーだけで扱う（`NEXT_PUBLIC_` は使わない）。`ALLOWED_EMAIL_DOMAINS` のドメインだけを通す（callback・proxy・`getCurrentUser` の 3 か所）。`conversations.user_id` を足し、chat-store の読み書き・一覧を本人で絞り、`save_message` は持ち主の違う会話への書き込みを DB で断る。別の人の会話は 404。ヘッダーにログアウト。
+- 決めたこと：[ADR-0008](decisions/0008-google-login-supabase-auth.md)。会話はユーザーごと、許可するドメインだけ、既存の会話は残して非表示、`@supabase/ssr` の追加（どれもユーザーの判断）。DB は今までどおり secret key ＋ サーバーでの絞り込みで、RLS ポリシーは作らない。
+- 注意：`getCurrentUser` の `catch` で `cookies()` の事前描画の中断まで握りつぶすと、ビルドでエラーのログが出た。`unstable_rethrow` で Next.js 自身のエラーを投げ直して直した。
+- 確認：単体テスト（ドメインの判定・callback・proxy・route の 401 と 404・chat-store の絞り込み）。画面（モバイル幅）で、未ログインで / を開くと /login に移る、/api/chat は 401、ボタンを押すと（キーが無いので）「ログインできませんでした」の案内、/auth/callback?error=... も同じ案内、?error=domain の案内、知らない error の値は無視。**実際の Google でのログインと、ログイン後の画面は未確認**（Supabase の設定とキーが無いため。TASKS の「ユーザーの対応待ち」）。
 
 ### 2026-12-04（オントロジーで検索を広げる）
 

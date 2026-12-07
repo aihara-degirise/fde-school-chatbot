@@ -2,7 +2,7 @@
 
 ## 構成
 
-Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し、認証は無い（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
+Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
@@ -22,27 +22,38 @@ supabase/
 └── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
 src/
 ├── env.ts                    # サーバー専用の環境変数（zod）。process.env はここでだけ読む
+├── proxy.ts                  # 全リクエストの前でセッションを確かめ・更新し、未ログインを /login（API は 401）に振り分ける
 ├── lib/
-│   ├── supabase.ts           # サーバー専用の Supabase クライアント（secret key）
+│   ├── supabase.ts           # サーバー専用の Supabase クライアント（DB は secret key、ログインは publishable key ＋ Cookie）
 │   ├── gemini.ts             # サーバー専用の Gemini のプロバイダ（社内のキー中継）。回答と埋め込みで共用
 │   └── database.types.ts     # テーブルの型（supabase gen types と同じ形）
 ├── app/
 │   ├── layout.tsx            # <html lang="ja">、metadata、viewport（モバイル設定）
 │   ├── page.tsx              # /：会話 ID を採番して /c/[id] へ移る
 │   ├── c/[id]/page.tsx       # 会話：DB から発言を読み、<Chat> に渡す
-│   ├── conversations/page.tsx # 会話の一覧（新しい順）
+│   ├── conversations/page.tsx # 自分の会話の一覧（新しい順）
+│   ├── login/page.tsx        # ログイン画面（?error= の案内。ログイン済みなら proxy が / に移す）
+│   ├── auth/callback/route.ts # Google から戻る所：コードをセッションに替え、ドメインを確かめる
 │   ├── globals.css           # Tailwind v4 とデザイントークン（CSS 変数 → @theme）
 │   └── api/chat/route.ts     # 発言を保存し、社内資料を検索し、Gemini を呼び、UI メッセージストリームで返す
 └── features/
+    └── auth/                 # Google ログイン（Supabase Auth）。Supabase Auth を呼ぶのはここだけ。components 以外はサーバー専用
+        ├── actions.ts        # Server Action：signInWithGoogle（Google の URL に移る）・signOut
+        ├── callback.ts       # completeSignIn：コードの交換とドメインの確認（違えばすぐにログアウト）
+        ├── session.ts        # getCurrentUser（getClaims で JWT を確かめ、ドメインも見る）・Cookie のクライアント
+        ├── proxy-session.ts  # proxy.ts 用：セッションの確認と Cookie の更新
+        ├── email.ts          # isAllowedEmail（許可するドメインか）
+        ├── constants.ts      # ログイン画面の URL・エラーコードと案内文
+        └── components/       # login-panel.tsx（Server）、pending-submit-button.tsx（Client：送信中は押せない）
     └── chat/                 # チャット機能。機能ごとにフォルダを分ける
-        ├── chat-store.ts     # 会話の保存・読み込み（Supabase を呼ぶのはここだけ。サーバー専用）
+        ├── chat-store.ts     # 会話の保存・読み込み（userId で絞る。Supabase を呼ぶのはここだけ。サーバー専用）
         ├── constants.ts      # エラーの案内文・会話の上限・よくある質問
-        ├── error-code.ts     # エラー → 画面に出してよいコード（unauthorized・storage など）
+        ├── error-code.ts     # エラー → 画面に出してよいコード（unauthenticated・unauthorized・storage など）
         ├── model.ts          # 回答のモデルと設定（getChatModel。route.ts と評価スクリプトで共用）
         ├── prompt.ts         # システムプロンプト（サーバー専用。route.ts と scripts/rag-eval.mts から import する）
         ├── types.ts
         ├── use-chat.ts       # @ai-sdk/react の useChat を包み、画面用の形にする
-        └── components/       # app-shell.tsx（ヘッダー）, chat.tsx（Client の境界）, chat-input.tsx,
+        └── components/       # app-shell.tsx（ヘッダー。ログアウトのボタンも）, chat.tsx（Client の境界）, chat-input.tsx,
                               # message-bubble.tsx, faq-buttons.tsx, conversation-list.tsx, storage-error-notice.tsx
     └── knowledge/            # 社内資料の検索（素朴な RAG）。すべてサーバー専用
         ├── chunk.ts          # Markdown → チャンク（見出し 1 つ）。引用名 toCitation
@@ -65,15 +76,21 @@ src/
 ## データの流れ
 
 ```
+proxy.ts ── updateSession（getClaims。期限が近ければ Cookie を更新）+ isAllowedEmail
+         ── 未ログイン：画面は /login へ、/api/* は 401 unauthenticated。/login・/auth/callback は通す
+/login ──「Google でログイン」── signInWithGoogle（Server Action）── signInWithOAuth（PKCE、hd・select_account）──▶ Google
+Google ──▶ /auth/callback?code ── completeSignIn（exchangeCodeForSession → ドメインの確認。違えば signOut）──▶ / か /login?error=
+
 / ──connection() → crypto.randomUUID()──▶ redirect /c/[id]
-/c/[id]（Server）── loadMessages(id) ──▶ <Chat conversationId initialMessages>（空なら最初の画面）
+/c/[id]（Server）── getCurrentUser() ── loadMessages(id, user.id)（別の人の会話は 404） ──▶ <Chat conversationId initialMessages>（空なら最初の画面）
 
 入力欄 / FAQ ボタン ──send(text)──▶ useChat（返事の途中は受け付けない）
                                     └─ POST /api/chat { id, message }（新しい発言 1 件だけ）
-route.ts ── 検証（UUID・ユーザーの発言だけ）
+route.ts ── getCurrentUser()（無ければ 401 unauthenticated）
+         ── 検証（UUID・ユーザーの発言だけ）
          ── 文字だけ・2000 文字以内のユーザーの発言か（MAX_MESSAGE_LENGTH）
-         ── loadMessages(id, 直近 20 件) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
-         ── saveMessage(ユーザーの発言)（rpc save_message。会話が無ければ作る）。失敗したら storage を返して AI は呼ばない
+         ── loadMessages(id, user.id, 直近 20 件。別の人の会話なら 404) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
+         ── saveMessage(id, user.id, ユーザーの発言)（rpc save_message。会話が無ければ持ち主付きで作る。持ち主が違えば DB が断る）。失敗したら storage を返して AI は呼ばない
          ── retrieveWithOntology(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks の上位 5 件 →
             expandWithOntology で旧版を今の版に差し替え、条を最大 5 件と事実を最大 15 行足す → 足した条を getChunksByIds で読む）。
             失敗・5 秒を超えたらログだけ残し、資料なしで答えさせる
@@ -83,14 +100,17 @@ route.ts ── 検証（UUID・ユーザーの発言だけ）
 useChat ── 届いた分から messages を更新 ──▶ <Chat> が吹き出しに足していき、一番下までスクロール
 error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内（知らない文字列は通信エラー）
 
-/conversations（Server）── listConversations() ──▶ <ConversationList>（/c/[id] へのリンク）
+/conversations（Server）── getCurrentUser() ── listConversations(user.id) ──▶ <ConversationList>（/c/[id] へのリンク）
 ```
 
 ## 設計上の制約
 
-- `"use client"` は `features/chat/components/chat.tsx` 以下（と `use-chat.ts`）だけ。ヘッダー（app-shell.tsx）・一覧・ページは Server Component のまま。
+- `"use client"` は `features/chat/components/chat.tsx` 以下（と `use-chat.ts`）と `features/auth/components/pending-submit-button.tsx` だけ。ヘッダー（app-shell.tsx）・一覧・ページ・ログイン画面は Server Component のまま。
 - 画面側のコンポーネントは `use-chat.ts` の戻り値（`messages` / `isReplying` / `isWaiting` / `errorMessage` / `send`）だけに依存させる。ai-sdk の型（`UIMessage`）は、ページから `<Chat>` に保存済みの発言を渡すところだけで使う。
-- `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase を呼ぶのは `chat-store.ts` と `knowledge-store.ts` だけ。
+- `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase の DB を呼ぶのは `chat-store.ts` と `knowledge-store.ts` だけ。Supabase Auth を呼ぶのは `features/auth/`（components 以外はサーバー専用）だけ。
+- ログインの確認は 2 段：proxy.ts は入口の振り分け（Cookie の更新も）。守りはページ・API の `getCurrentUser()` と、`chat-store.ts` の `user_id` での絞り込み。会話を読み書きする関数は必ず userId を受け取る。
+- ヘッダー（app-shell.tsx）はセッションを読まない（静的に配信する）。セッションを読む `getCurrentUser()` は `cookies()` を使うので `<Suspense>` の中で呼ぶ。`catch` では `unstable_rethrow` で Next.js 自身のエラーを投げ直す。
+- ログイン後の戻り先は `/` に固定する（`?next=` を受けない。外のサイトに飛ばされないように）。
 - knowledge/ を直しても、`pnpm rag:ingest` を実行するまで検索には反映されない（DB の写しを丸ごと入れ替える）。オントロジーは `pnpm rag:ontology` で作り直す（古いままだと graph.test.ts が落ちる）。
 - `cacheComponents` が有効なので、DB を読む部分・`params` を使う部分は `<Suspense>` の中に置く（外側のヘッダーは静的に配信される）。
 - エラーの中身はサーバーのログ（`console.error`）にだけ出す。レスポンス・画面にはエラーコード・日本語の案内だけを出す。
@@ -105,6 +125,8 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 | ------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `SUPABASE_URL`           | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                                                         |
 | `SUPABASE_SECRET_KEY`    | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                       |
+| `SUPABASE_PUBLISHABLE_KEY` | はい | Supabase の publishable key（`sb_publishable_...`）。ログイン（Supabase Auth）に使う。サーバーからだけ使い、`NEXT_PUBLIC_` を付けない。無いと誰もログインできない |
+| `ALLOWED_EMAIL_DOMAINS`  | はい   | ログインを許可するメールのドメイン（カンマ区切り。例：`example.co.jp,example.com`）。空なら誰もログインできない               |
 | `GOOGLE_GEMINI_BASE_URL` | はい   | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。回答と埋め込みに使う。無いと画面に「キーが正しくありません」の案内が出る |
 | `GEMINI_API_KEY`         | はい   | 社内のキー中継のキー。サーバー専用                                                                                            |
 | `GEMINI_CHAT_MODEL`      | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                        |

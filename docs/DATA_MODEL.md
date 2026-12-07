@@ -16,11 +16,12 @@ conversations 1 ──── * messages
 | 列           | 型            | 制約・既定値          | 意味                                                                           |
 | ------------ | ------------- | --------------------- | ------------------------------------------------------------------------------ |
 | `id`         | `uuid`        | PK                    | URL `/c/[id]` の ID。`/` を開いたときにサーバーが採番する（DB の既定値は無い） |
+| `user_id`    | `uuid`        | FK → `auth.users.id`（cascade）、null 可 | 会話の持ち主（ログインした人）。null はログインを入れる前の会話で、誰にも見せない |
 | `title`      | `text`        | not null、1〜100 文字 | 一覧に出す名前。最初の質問の先頭 40 文字（`CONVERSATION_TITLE_MAX`）           |
 | `created_at` | `timestamptz` | not null、`now()`     | 作った時刻                                                                     |
 | `updated_at` | `timestamptz` | not null、`now()`     | 最後に発言が増えた時刻。`messages` のトリガーで進める。一覧の並び順に使う      |
 
-インデックス：`updated_at desc`（一覧）。
+インデックス：`(user_id, updated_at desc)`（自分の会話の一覧）。
 
 ### messages（発言）
 
@@ -38,7 +39,7 @@ conversations 1 ──── * messages
 
 | 関数                                                              | 意味                                                                                                                |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `save_message(p_conversation_id, p_title, p_id, p_role, p_parts)` | 発言を 1 件保存する。会話が無ければ `p_title` で作る。会話と発言を 1 トランザクションで書く。同じ発言は二重にしない |
+| `save_message(p_conversation_id, p_user_id, p_title, p_id, p_role, p_parts)` | 発言を 1 件保存する。会話が無ければ `p_user_id` の会話として `p_title` で作る。会話の持ち主が `p_user_id` でなければ例外（`42501`）で何も書かない。会話と発言を 1 トランザクションで書く。同じ発言は二重にしない |
 | `touch_conversation()`（トリガー）                                | `messages` に行が増えたら `conversations.updated_at` を進める                                                       |
 
 ### knowledge_chunks（社内資料のチャンク）
@@ -67,18 +68,20 @@ conversations 1 ──── * messages
 ## 設計の理由
 
 - **UIMessage の形のまま保存する**：ai-sdk の推奨（画面用の形で保存し、AI に渡すときに `convertToModelMessages` で変える）。将来ツール呼び出しや Markdown のパーツが増えても列を変えずに済む。読み込んだ発言は AI に渡す前に 1 件ずつ検証し（`safeValidateUIMessages`）、形のおかしいものは飛ばす（1 件のせいで会話全体を使えなくしない）。
+- **持ち主の確認は読むときと書くときの 2 回**：`loadMessages` は会話の `user_id` を先に読み、別の人（持ち主のいない会話を含む）なら `ConversationNotOwnedError`。`save_message` は DB の中でも持ち主を確かめる（読んだ後に同じ ID の会話が作られても書かせない）。
 - **会話の行は最初の発言を保存するときに作る**（`save_message`）：`/` を開いただけの空の会話や、発言の保存に失敗した会話を一覧に残さない。
 - **`id` は会話の中で一意**（主キーが `(conversation_id, id)`）：ユーザーの発言の id はクライアントが決めるので、別の会話の id とぶつかっても保存が飛ばされないようにする。同じ会話の同じ id は二重に保存しない（送り直し）。ボットの発言と同じ id の送信は route.ts で断る。
-- **受け付けるのは文字だけのユーザーの発言で、`MAX_MESSAGE_LENGTH`（2000 文字）以内**：ログインが無く全員共通の DB に残るので、ファイルや大きすぎる発言を保存しない。
+- **受け付けるのは文字だけのユーザーの発言で、`MAX_MESSAGE_LENGTH`（2000 文字）以内**：DB に残るので、ファイルや大きすぎる発言を保存しない。
 - **AI に渡す分（直近 `MAX_HISTORY_MESSAGES` 件）だけを読む**：長い会話でも 1 回の送信で読む量を増やさない。画面（`/c/[id]`）は全件を読む。
 - **返事は本文が届き終わってから保存する**（`toUIMessageStream` の `onEnd`）。エラーなどで本文が空の返事は保存しない。保存に失敗しても返事は画面に出ているので、ログにだけ残す。
 - **ユーザーの発言は AI を呼ぶ前に保存する**：保存できなければ AI を呼ばずに `storage` エラーを返す。
 
 ## アクセス制御
 
-- いまはログインが無く、**全員が全部の会話を読み書きできる**（ユーザーの指定。ADR-0003）。
+- **本人の会話だけを読み書きできる**（ADR-0008）。ログインは Supabase Auth（Google）。サーバーが `getCurrentUser()` で本人を確かめ、`chat-store.ts` が `user_id` で絞り込む。
+- ログインを入れる前の会話（`user_id` が null）は残してあるが、誰の一覧にも出ず、誰も開けない。消すときは `delete from conversations where user_id is null;`（発言も cascade で消える。元に戻せない）。
 - RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からのテーブルの権限と関数（`save_message`・`match_knowledge_chunks`・`replace_knowledge_chunks`）の実行権限は外している。読み書きできるのは secret key を持つサーバーだけ。
-- ユーザーごとに分けるときは、`conversations` に `user_id uuid references auth.users` を足し、`user_id = auth.uid()` の RLS ポリシーと、サーバー側での絞り込みを足す。
+- RLS ポリシー（`user_id = auth.uid()`）は作っていない。DB に触るのは secret key を持つサーバーだけなので、サーバーでの絞り込みで守る。ブラウザから直接 DB を読むことになったら、ポリシーと `authenticated` の権限を足す（ADR-0008 の案C）。
 
 ## 運用（Supabase CLI）
 

@@ -25,6 +25,7 @@
 | AI の呼び出し・ストリーミング              | `ai`、`@ai-sdk/react`、`@ai-sdk/google`（Gemini。ADR-0002・ADR-0006）                                   | 導入済み |
 | 入力・環境変数のバリデーション             | `zod`                                                                                                   | 導入済み |
 | DB（会話の履歴）                           | `@supabase/supabase-js`（サーバーからだけ。ADR-0003）                                                   | 導入済み |
+| 認証（Cookie のセッション）                | `@supabase/ssr`（Supabase Auth の Google ログイン。サーバーからだけ。ADR-0008）                         | 導入済み |
 | DB のマイグレーション・型生成              | `supabase`（Supabase CLI。`pnpm supabase ...`）                                                         | 導入済み |
 | AI エージェント・ツール・RAG・ワークフロー | `@mastra/core`（ai-sdk だけで足りない機能が必要になったら。ADR-0002）                                   | 必要時   |
 | E2E テスト                                 | `@playwright/test`                                                                                      | 必要時   |

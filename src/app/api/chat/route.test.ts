@@ -3,7 +3,12 @@ import type { UIMessage } from "ai";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadMessages, saveMessage } from "@/features/chat/chat-store";
+import { getCurrentUser } from "@/features/auth/session";
+import {
+  ConversationNotOwnedError,
+  loadMessages,
+  saveMessage,
+} from "@/features/chat/chat-store";
 import {
   MAX_HISTORY_MESSAGES,
   MAX_MESSAGE_LENGTH,
@@ -16,6 +21,11 @@ vi.mock("@/features/chat/chat-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/chat/chat-store")>()),
   loadMessages: vi.fn(),
   saveMessage: vi.fn(),
+}));
+
+// ログイン（Supabase Auth・Cookie）は使わず、ログインした人を差し替える
+vi.mock("@/features/auth/session", () => ({
+  getCurrentUser: vi.fn(),
 }));
 
 // 社内資料の検索（Gemini・Supabase）は呼ばない
@@ -31,6 +41,10 @@ vi.mock("@ai-sdk/google", () => ({
 }));
 
 const CONVERSATION_ID = "0b6f6c87-f9e5-4d3a-ac2f-827ef655166c";
+const USER = {
+  id: "7d1c2b3a-0000-4000-8000-000000000001",
+  email: "a@example.co.jp",
+};
 
 const userMessage = (id: string, text: string): UIMessage => ({
   id,
@@ -75,6 +89,7 @@ describe("POST /api/chat", () => {
   beforeEach(() => {
     vi.stubEnv("GOOGLE_GEMINI_BASE_URL", "https://relay.example/gemini");
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.mocked(getCurrentUser).mockResolvedValue(USER);
     vi.mocked(loadMessages).mockResolvedValue([]);
     vi.mocked(saveMessage).mockResolvedValue();
     vi.mocked(retrieveWithOntology).mockResolvedValue({
@@ -86,9 +101,37 @@ describe("POST /api/chat", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+    vi.mocked(getCurrentUser).mockReset();
     vi.mocked(loadMessages).mockReset();
     vi.mocked(saveMessage).mockReset();
     vi.mocked(retrieveWithOntology).mockReset();
+  });
+
+  it("ログインしていなければ、会話を読まずに unauthenticated だけを返す", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(null);
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "やあ") }),
+    );
+
+    expect(res.status).toBe(401);
+    expect(await res.text()).toBe("unauthenticated");
+    expect(loadMessages).not.toHaveBeenCalled();
+    expect(saveMessage).not.toHaveBeenCalled();
+  });
+
+  it("別の人の会話には保存せず、AI も呼ばない", async () => {
+    vi.mocked(loadMessages).mockRejectedValue(new ConversationNotOwnedError());
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "やあ") }),
+    );
+
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("unknown");
+    expect(saveMessage).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("キーが無いときは Gemini を呼ばず unauthorized だけを返す", async () => {
@@ -244,7 +287,7 @@ describe("POST /api/chat", () => {
     expect(res.status).toBe(200);
     expect(body).toContain("締め日は月末です");
     // AI に渡す分（直近）だけを DB から読む
-    expect(loadMessages).toHaveBeenCalledWith(CONVERSATION_ID, {
+    expect(loadMessages).toHaveBeenCalledWith(CONVERSATION_ID, USER.id, {
       limit: MAX_HISTORY_MESSAGES,
     });
 
@@ -257,12 +300,14 @@ describe("POST /api/chat", () => {
     expect(saveMessage).toHaveBeenNthCalledWith(
       1,
       CONVERSATION_ID,
+      USER.id,
       expect.objectContaining({ id: "u1", role: "user" }),
     );
     await vi.waitFor(() => expect(saveMessage).toHaveBeenCalledTimes(2));
     expect(saveMessage).toHaveBeenNthCalledWith(
       2,
       CONVERSATION_ID,
+      USER.id,
       expect.objectContaining({
         id: expect.stringMatching(/^msg/),
         role: "assistant",

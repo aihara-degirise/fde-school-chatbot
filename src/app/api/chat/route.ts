@@ -9,7 +9,9 @@ import {
   validateUIMessages,
 } from "ai";
 import { z } from "zod";
+import { getCurrentUser } from "@/features/auth/session";
 import {
+  ConversationNotOwnedError,
   getMessageText,
   loadMessages,
   saveMessage,
@@ -76,6 +78,10 @@ const isAcceptableUserMessage = (message: UIMessage) => {
 const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 });
 
 export async function POST(req: Request) {
+  // proxy.ts でも断っているが、会話を読み書きする前にここでも確かめる
+  const user = await getCurrentUser();
+  if (!user) return errorResponse("unauthenticated", 401);
+
   let chat: ReturnType<typeof getChatModel>;
   try {
     chat = getChatModel();
@@ -97,7 +103,7 @@ export async function POST(req: Request) {
   }
 
   // system・ボットの発言・ファイルなどを差し込めないよう、文字だけのユーザーの発言に限る。
-  // 履歴は全員共通の DB に残るので、大きすぎる発言も受け付けない
+  // 履歴は DB に残るので、大きすぎる発言も受け付けない
   if (!isAcceptableUserMessage(message)) {
     logError(new Error(`受け付けない発言（role: ${message.role}）`));
     return errorResponse("unknown", 400);
@@ -107,7 +113,8 @@ export async function POST(req: Request) {
   let history: UIMessage[];
   try {
     // AI に渡す分（直近）だけを読む。保存より先に読み、送り直しで同じ発言を二重にしない
-    const previous = await loadMessages(conversationId, {
+    // 別の人の会話なら ConversationNotOwnedError（読みも書きもしない）
+    const previous = await loadMessages(conversationId, user.id, {
       limit: MAX_HISTORY_MESSAGES,
     });
     const sameId = previous.find((saved) => saved.id === userMessage.id);
@@ -121,9 +128,12 @@ export async function POST(req: Request) {
       )),
       userMessage,
     ];
-    await saveMessage(conversationId, userMessage);
+    await saveMessage(conversationId, user.id, userMessage);
   } catch (error) {
     logError(error);
+    if (error instanceof ConversationNotOwnedError) {
+      return errorResponse("unknown", 404);
+    }
     return errorResponse("storage", 500);
   }
 
@@ -167,7 +177,7 @@ export async function POST(req: Request) {
         // エラーや中断で本文が無い返事は保存しない（次の質問で空の発言を AI に渡さない）
         if (getMessageText(responseMessage).trim() === "") return;
         try {
-          await saveMessage(conversationId, {
+          await saveMessage(conversationId, user.id, {
             ...responseMessage,
             role: "assistant",
           });

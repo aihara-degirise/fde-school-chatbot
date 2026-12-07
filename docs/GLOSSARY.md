@@ -9,7 +9,11 @@
 | エラーコード       | サーバーが画面に返すエラーの種類（中身は出さない）                                                                                    | `ChatErrorCode`                                 |
 | エラーの案内       | エラーコードに対応する日本語の文                                                                                                      | `CHAT_ERROR_MESSAGES`                           |
 | 会話               | 1 つのやりとりのまとまり。URL `/c/[id]` で開く                                                                                        | `conversations`、`conversationId`               |
-| 会話の履歴         | 保存した会話の一覧（全員共通）                                                                                                        | `/conversations`、`listConversations`           |
+| 会話の履歴         | 保存した会話の一覧（自分の会話だけ）                                                                                                  | `/conversations`、`listConversations`           |
+| ログイン           | Google アカウントで本人を確かめること（Supabase Auth）。ログインしていない人はログイン画面に移す                                      | `src/features/auth/`、`/login`、`getCurrentUser` |
+| 許可するドメイン   | ログインできるメールのドメイン。これ以外のアカウントは断る                                                                            | `ALLOWED_EMAIL_DOMAINS`、`isAllowedEmail`       |
+| 会話の持ち主       | 会話を作った人。持ち主だけが読み書きできる。ログインを入れる前の会話は持ち主がいない（誰にも見せない）                                | `conversations.user_id`                         |
+| ログイン切れ       | API を呼んだときにログインしていない（切れた）こと                                                                                    | エラーコード `unauthenticated`                  |
 | 保存のエラー       | 履歴の保存・読み込みの失敗                                                                                                            | エラーコード `storage`                          |
 | よくある質問       | 最初の画面に出す 4 つの質問ボタン                                                                                                     | `FAQ_ITEMS`                                     |
 | 社内資料           | RAG で参照する規程・FAQ（すべて架空）。回答の根拠になる正のデータ                                                                     | `knowledge/`                                    |
@@ -27,4 +31,4 @@
 | グラフ展開         | ベクトル検索の結果と質問から、オントロジーを 1 ホップたどって条と事実を足すこと                                                       | `expandWithOntology`、`retrieveWithOntology`    |
 | 事実               | オントロジーから組み立てた根拠付きの 1 文（所属長・承認者の氏名など）。プロンプトの `<事実>` に入れる                                 | `Fact`                                          |
 | 検索の再現率       | 質問集の根拠のうち、検索の上位 5 件に入った割合                                                                                       | `retrievalRecall`（eval）                       |
-| Lv.1 〜 Lv.4       | 段階。Lv.1 はフロントだけ、Lv.2 で AI、Lv.3 で履歴の保存、Lv.4 で RAG                                                                 | —                                               |
+| Lv.1 〜 Lv.5       | 段階。Lv.1 はフロントだけ、Lv.2 で AI、Lv.3 で履歴の保存、Lv.4 で RAG、Lv.5 で Google ログイン                                        | —                                               |
