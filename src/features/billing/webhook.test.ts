@@ -107,7 +107,7 @@ describe("syncCustomerSubscription", () => {
   };
 
   it("Stripe から顧客の契約を読み直して DB に写す（イベントの中身は使わない）", async () => {
-    vi.mocked(saveSubscriptionState).mockResolvedValue(true);
+    vi.mocked(saveSubscriptionState).mockResolvedValue("saved");
     const { stripe, list } = stripeWith([subscription("sub_1", "active", 1)]);
 
     await syncCustomerSubscription(stripe, "cus_1");
@@ -115,7 +115,7 @@ describe("syncCustomerSubscription", () => {
     expect(list).toHaveBeenCalledWith({
       customer: "cus_1",
       status: "all",
-      limit: 10,
+      limit: 100,
     });
     expect(saveSubscriptionState).toHaveBeenCalledWith(
       "cus_1",
@@ -123,11 +123,23 @@ describe("syncCustomerSubscription", () => {
         stripeSubscriptionId: "sub_1",
         status: "active",
       }),
+      expect.any(Date),
     );
   });
 
+  it("読み始めた時刻を渡す（後から読んだ状態を古い状態で上書きしないため）", async () => {
+    vi.mocked(saveSubscriptionState).mockResolvedValue("stale");
+    const before = Date.now();
+    const { stripe } = stripeWith([]);
+
+    await syncCustomerSubscription(stripe, "cus_1");
+
+    const listedAt = vi.mocked(saveSubscriptionState).mock.calls[0][2];
+    expect(listedAt.getTime()).toBeGreaterThanOrEqual(before);
+  });
+
   it("結び付いていない顧客なら、警告だけ出して失敗にしない", async () => {
-    vi.mocked(saveSubscriptionState).mockResolvedValue(false);
+    vi.mocked(saveSubscriptionState).mockResolvedValue("not_linked");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { stripe } = stripeWith([]);
 

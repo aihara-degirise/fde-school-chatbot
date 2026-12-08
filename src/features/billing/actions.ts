@@ -4,13 +4,18 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LOGIN_PATH } from "@/features/auth/constants";
 import { getCurrentUser } from "@/features/auth/session";
-import { getStripe, StripeNotConfiguredError } from "@/lib/stripe";
 import {
-  getPlan,
+  getStripe,
+  getStripePriceId,
+  StripeNotConfiguredError,
+} from "@/lib/stripe";
+import {
   getStripeCustomerId,
+  getSubscriptionStatus,
   linkStripeCustomer,
 } from "./billing-store";
 import { PLAN_PATH, type PlanErrorCode } from "./constants";
+import { hasLiveSubscription } from "./plan";
 
 const logError = (error: unknown) => {
   console.error("[billing]", error);
@@ -33,7 +38,7 @@ const toErrorCode = (error: unknown): PlanErrorCode =>
 async function createPortalUrl(userId: string, origin: string) {
   const customerId = await getStripeCustomerId(userId);
   if (!customerId) throw new Error("Stripe の顧客がまだ無い");
-  const { stripe } = getStripe();
+  const stripe = getStripe();
   const session = await stripe.billingPortal.sessions.create({
     customer: customerId,
     locale: "ja",
@@ -47,13 +52,14 @@ async function createCheckoutUrl(
   user: { id: string; email: string },
   origin: string,
 ) {
-  const { stripe, priceId } = getStripe();
+  const stripe = getStripe();
+  const priceId = getStripePriceId();
   let customerId = await getStripeCustomerId(user.id);
   if (!customerId) {
     const customer = await stripe.customers.create(
       { email: user.email, metadata: { user_id: user.id } },
-      // 二度押しで顧客が 2 つできないようにする
-      { idempotencyKey: `customer-${user.id}` },
+      // 二度押しで顧客が 2 つできないようにする（送る値が変わったら別のキーにする。Stripe は同じキーで違う値を断る）
+      { idempotencyKey: `customer-${user.id}-${user.email}` },
     );
     customerId = await linkStripeCustomer(user.id, customer.id);
   }
@@ -74,7 +80,7 @@ async function createCheckoutUrl(
 /**
  * 有料プランに申し込む。Stripe の Checkout（Stripe がホストする支払いの画面）に移る。
  * カードの情報はこのアプリを通らない。プランの切り替えは Webhook で行う。
- * すでに有料プランなら、二重に契約させずに契約の管理の画面に移す。
+ * Stripe に続いている契約があれば（支払いの遅れで無料プランに見えている人も）、二重に契約させずに契約の管理の画面に移す。
  */
 export async function startCheckout(): Promise<never> {
   // proxy.ts は Server Action を通すので、ここで必ず本人を確かめる
@@ -84,10 +90,9 @@ export async function startCheckout(): Promise<never> {
   let url: string;
   try {
     const origin = await getOrigin();
-    url =
-      (await getPlan(user.id)) === "pro"
-        ? await createPortalUrl(user.id, origin)
-        : await createCheckoutUrl(user, origin);
+    url = hasLiveSubscription(await getSubscriptionStatus(user.id))
+      ? await createPortalUrl(user.id, origin)
+      : await createCheckoutUrl(user, origin);
   } catch (error) {
     logError(error);
     redirect(`${PLAN_PATH}?error=${toErrorCode(error)}`);

@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   let stripe: Stripe;
   try {
     if (!secret) throw new Error("STRIPE_WEBHOOK_SECRET が設定されていない");
-    ({ stripe } = getStripe());
+    stripe = getStripe();
   } catch (error) {
     logError(error);
     return new Response("not_configured", { status: 500 });

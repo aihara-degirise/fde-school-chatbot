@@ -17,6 +17,9 @@ Lv.6 で、プランを 2 つ（無料・有料）に分け、1 日に質問で�
 - **有料プランは契約の状態が `active` か `trialing` のとき**。支払いの遅れ（`past_due` など）・解約・行が無い人は無料プラン。
 - **回数の区切りは日本時間の 0 時**（DB の `usage_today()`）。**受け付けた時点で 1 回と数える**（AI のエラーでも数える）。上限なら発言を保存せず、AI も呼ばずに `429 quota_exceeded`。
 - **回数は Supabase（Postgres）の `daily_usage` で数え**、確認と加算は DB の関数 `consume_question` の 1 つの文で行う（同時に送られても上限を超えない）。
+- Webhook は読み始めた時刻を `subscriptions.updated_at` と比べ、後から読んだ状態がすでに書かれていれば書かない（同時に届いた Webhook が古い状態で上書きしないため）。
+- **Stripe に続いている契約（`canceled`・`incomplete_expired` 以外）があれば、新しく申し込ませずに Customer Portal に移す**。支払いの遅れ（`past_due` など）で無料プランに見えている人が二重に契約し、二重に請求されないため。プランの画面でも、その人には「契約の管理」とお支払いの確認の案内を出す。
+- 保存済みの発言の送り直し（同じ発言の id）は数え直さない。
 - Stripe の顧客はユーザーごとに 1 つ。最初に申し込むときに作り、`subscriptions` に結び付ける（二度押しは idempotency key と `user_id` の主キーで 1 つにそろえる）。結び付いていない顧客の Webhook は無視する。
 - Webhook は Stripe（ログインしていない）から届くので、proxy.ts はこの URL だけセッションを見ずに通す。守りは署名の確認。
 

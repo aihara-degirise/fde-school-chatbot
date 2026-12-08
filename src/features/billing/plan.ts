@@ -8,6 +8,17 @@ export function planFromStatus(status: string | null | undefined): Plan {
   return status && PAID_STATUSES.includes(status) ? "pro" : "free";
 }
 
+/**
+ * Stripe にまだ続いている契約があるか（支払いの遅れ・一時停止・初回の支払い待ちも含む）。
+ * あれば新しく申し込ませず、契約の管理（Customer Portal）に移す（二重に請求しないため）
+ */
+export function hasLiveSubscription(status: string | null | undefined) {
+  return Boolean(status) && !ENDED_STATUSES.includes(status as string);
+}
+
+/** 終わった契約の状態。これ以外の状態の契約は Stripe がまだ請求しうる */
+const ENDED_STATUSES: readonly string[] = ["canceled", "incomplete_expired"];
+
 export function getDailyQuestionLimit(plan: Plan): number {
   return DAILY_QUESTION_LIMITS[plan];
 }

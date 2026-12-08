@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DAILY_QUESTION_LIMITS } from "./constants";
 import {
   getDailyQuestionLimit,
+  hasLiveSubscription,
   planFromStatus,
   remainingQuestions,
 } from "./plan";
@@ -26,6 +27,22 @@ describe("planFromStatus", () => {
     expect(planFromStatus(null)).toBe("free");
     expect(planFromStatus(undefined)).toBe("free");
   });
+});
+
+describe("hasLiveSubscription", () => {
+  it.each(["active", "trialing", "past_due", "unpaid", "paused", "incomplete"])(
+    "%s は続いている契約（新しく申し込ませない）",
+    (status) => {
+      expect(hasLiveSubscription(status)).toBe(true);
+    },
+  );
+
+  it.each(["canceled", "incomplete_expired", null, undefined])(
+    "%s は終わっている（申し込める）",
+    (status) => {
+      expect(hasLiveSubscription(status)).toBe(false);
+    },
+  );
 });
 
 describe("getDailyQuestionLimit", () => {

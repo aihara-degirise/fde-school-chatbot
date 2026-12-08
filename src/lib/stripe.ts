@@ -17,14 +17,17 @@ export function isStripeConfigured(): boolean {
 /**
  * サーバー専用の Stripe クライアント（ADR-0009）。Server Action と Webhook の Route Handler からだけ呼ぶ。
  * キーはブラウザに渡さない（支払いの画面は Stripe がホストする Checkout を使う）。
+ * Price ID は申し込みのときだけ要るので、ここでは求めない（Webhook と契約の管理は Price ID が無くても動かす）。
  */
-export function getStripe(): { stripe: Stripe; priceId: string } {
-  const env = getServerEnv();
-  if (!env.STRIPE_SECRET_KEY || !env.STRIPE_PRICE_ID) {
-    throw new StripeNotConfiguredError();
-  }
-  return {
-    stripe: new Stripe(env.STRIPE_SECRET_KEY),
-    priceId: env.STRIPE_PRICE_ID,
-  };
+export function getStripe(): Stripe {
+  const key = getServerEnv().STRIPE_SECRET_KEY;
+  if (!key) throw new StripeNotConfiguredError();
+  return new Stripe(key);
+}
+
+/** 有料プラン（月額）の Price ID。申し込み（Checkout）でだけ使う */
+export function getStripePriceId(): string {
+  const priceId = getServerEnv().STRIPE_PRICE_ID;
+  if (!priceId) throw new StripeNotConfiguredError();
+  return priceId;
 }

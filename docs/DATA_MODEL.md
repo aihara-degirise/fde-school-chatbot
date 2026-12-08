@@ -77,7 +77,7 @@ conversations 1 ──── * messages
 | `status`                 | `text`        | null 可                             | Stripe の契約の状態。`active`・`trialing` なら有料プラン（`planFromStatus`） |
 | `price_id`               | `text`        | null 可                             | 契約の Price（`price_...`）                                                  |
 | `current_period_end`     | `timestamptz` | null 可                             | 今の請求期間の終わり                                                         |
-| `updated_at`             | `timestamptz` | not null、`now()`                   | 最後に Webhook で書いた時刻                                                  |
+| `updated_at`             | `timestamptz` | not null、`now()`                   | Webhook で Stripe から契約を読み始めた時刻（まだなら 1970-01-01）。これより前に読んだ状態は書かない（同時に届いた Webhook の追い越し対策） |
 
 ### daily_usage（1 日の質問回数）
 

@@ -14,6 +14,9 @@ import {
 } from "../constants";
 import { type QuestionUsage, remainingQuestions } from "../plan";
 
+const PAYMENT_ISSUE_MESSAGE =
+  "お支払いが確認できないため、無料プランになっています。「契約の管理」からお支払い方法を確認してください。";
+
 const buttonClass =
   "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-60";
 
@@ -21,12 +24,20 @@ type Props = {
   usage: QuestionUsage;
   /** 決済の設定があるか。無ければ申し込みのボタンを出さない */
   canCheckout: boolean;
+  /** Stripe に続いている契約があるか（支払いの遅れで無料プランに見えている人も含む）。あれば申し込みではなく契約の管理を出す */
+  hasSubscription: boolean;
   notice: PlanNoticeCode | null;
   error: PlanErrorCode | null;
 };
 
 /** プランの画面の本文：今のプラン・今日の回数・プランの比較・申し込み／管理のボタン */
-export function PlanPanel({ usage, canCheckout, notice, error }: Props) {
+export function PlanPanel({
+  usage,
+  canCheckout,
+  hasSubscription,
+  notice,
+  error,
+}: Props) {
   return (
     <div className="space-y-6">
       {error && <Message tone="danger">{PLAN_ERROR_MESSAGES[error]}</Message>}
@@ -54,7 +65,10 @@ export function PlanPanel({ usage, canCheckout, notice, error }: Props) {
         ))}
       </ul>
 
-      {usage.plan === "pro" ? (
+      {hasSubscription && usage.plan === "free" && (
+        <Message tone="danger">{PAYMENT_ISSUE_MESSAGE}</Message>
+      )}
+      {hasSubscription ? (
         <form action={openBillingPortal}>
           <PendingSubmitButton
             className={clsx(

@@ -73,16 +73,20 @@ export async function syncCustomerSubscription(
   stripe: Stripe,
   customerId: string,
 ): Promise<void> {
+  // 読み始めた時刻。後から読んだ状態がすでに書かれていれば、こちらは古いので書かない
+  const listedAt = new Date();
   const { data } = await stripe.subscriptions.list({
     customer: customerId,
     status: "all",
-    limit: 10,
+    // 1 回で読める最大の件数（解約・申し込みを繰り返した人でも有効な契約を取りこぼさない）
+    limit: 100,
   });
-  const isLinked = await saveSubscriptionState(
+  const result = await saveSubscriptionState(
     customerId,
     toSubscriptionState(pickSubscription(data)),
+    listedAt,
   );
-  if (!isLinked) {
+  if (result === "not_linked") {
     // このアプリで作っていない顧客。ほかのユーザーのプランを変えないよう、何も書かない
     console.warn("[stripe] 結び付いていない顧客のイベントを無視した");
   }

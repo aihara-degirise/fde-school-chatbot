@@ -3,13 +3,19 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LOGIN_PATH } from "@/features/auth/constants";
 import { getCurrentUser } from "@/features/auth/session";
-import { getQuestionUsage } from "@/features/billing/billing-store";
+import {
+  getQuestionUsage,
+  getSubscriptionStatus,
+} from "@/features/billing/billing-store";
 import { PlanPanel } from "@/features/billing/components/plan-panel";
 import {
   isPlanErrorCode,
   isPlanNoticeCode,
 } from "@/features/billing/constants";
-import type { QuestionUsage } from "@/features/billing/plan";
+import {
+  hasLiveSubscription,
+  type QuestionUsage,
+} from "@/features/billing/plan";
 import { AppShell, LoadingNotice } from "@/features/chat/components/app-shell";
 import { StorageErrorNotice } from "@/features/chat/components/storage-error-notice";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -28,8 +34,12 @@ async function Plan({
   const { checkout, error } = await searchParams;
 
   let usage: QuestionUsage;
+  let status: string | null;
   try {
-    usage = await getQuestionUsage(user.id);
+    [usage, status] = await Promise.all([
+      getQuestionUsage(user.id),
+      getSubscriptionStatus(user.id),
+    ]);
   } catch (loadError) {
     console.error("[plan]", loadError);
     return <StorageErrorNotice />;
@@ -38,6 +48,7 @@ async function Plan({
     <PlanPanel
       usage={usage}
       canCheckout={isStripeConfigured()}
+      hasSubscription={hasLiveSubscription(status)}
       notice={isPlanNoticeCode(checkout) ? checkout : null}
       error={isPlanErrorCode(error) ? error : null}
     />

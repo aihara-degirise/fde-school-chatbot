@@ -441,6 +441,17 @@ describe("POST /api/chat", () => {
       ).toBeLessThan(vi.mocked(saveMessage).mock.invocationCallOrder[0]);
     });
 
+    it("保存済みの発言の送り直しは数え直さない", async () => {
+      vi.mocked(loadMessages).mockResolvedValue([userMessage("u1", "質問")]);
+      model.current = replyModel("はい");
+
+      const res = await send();
+      await res.text();
+
+      expect(res.status).toBe(200);
+      expect(consumeQuestion).not.toHaveBeenCalled();
+    });
+
     it("別の人の会話なら、回数を使わずに 404", async () => {
       vi.mocked(loadMessages).mockRejectedValue(
         new ConversationNotOwnedError(),
