@@ -8,6 +8,7 @@ import {
   updateSession,
   withSessionCookies,
 } from "@/features/auth/proxy-session";
+import { STRIPE_WEBHOOK_PATH } from "@/features/billing/constants";
 
 /**
  * すべての画面と API の前で、ログインを確かめる（ADR-0008）。
@@ -17,6 +18,9 @@ import {
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Stripe の Webhook はログインしていない Stripe から届く。セッションは見ずに通し、
+  // route.ts で署名を確かめる（ADR-0009）
+  if (pathname === STRIPE_WEBHOOK_PATH) return NextResponse.next();
   const { response, isSignedIn } = await updateSession(request);
 
   if (pathname === LOGIN_PATH) {

@@ -4,11 +4,13 @@ import { APICallError, LoadAPIKeyError, RetryError } from "ai";
  * サーバーからクライアントへ返すエラーの種類。
  * エラーの中身（キーや API の応答本文）は画面に出さず、この短いコードだけを返す。
  * unauthenticated はログインしていない（切れた）こと、unauthorized は AI のキーの誤り。
+ * quota_exceeded は今日の質問回数（プランの上限）を使い切ったこと（rate_limit は AI 側の上限）。
  */
 export const CHAT_ERROR_CODES = [
   "unauthenticated",
   "unauthorized",
   "rate_limit",
+  "quota_exceeded",
   "network",
   "storage",
   "unknown",

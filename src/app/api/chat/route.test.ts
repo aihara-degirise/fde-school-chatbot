@@ -4,6 +4,7 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser } from "@/features/auth/session";
+import { consumeQuestion } from "@/features/billing/billing-store";
 import {
   ConversationNotOwnedError,
   loadMessages,
@@ -26,6 +27,11 @@ vi.mock("@/features/chat/chat-store", async (importOriginal) => ({
 // ログイン（Supabase Auth・Cookie）は使わず、ログインした人を差し替える
 vi.mock("@/features/auth/session", () => ({
   getCurrentUser: vi.fn(),
+}));
+
+// 質問の回数（Supabase）は数えず、結果を差し替える
+vi.mock("@/features/billing/billing-store", () => ({
+  consumeQuestion: vi.fn(),
 }));
 
 // 社内資料の検索（Gemini・Supabase）は呼ばない
@@ -92,6 +98,12 @@ describe("POST /api/chat", () => {
     vi.mocked(getCurrentUser).mockResolvedValue(USER);
     vi.mocked(loadMessages).mockResolvedValue([]);
     vi.mocked(saveMessage).mockResolvedValue();
+    vi.mocked(consumeQuestion).mockResolvedValue({
+      plan: "free",
+      used: 1,
+      limit: 10,
+      allowed: true,
+    });
     vi.mocked(retrieveWithOntology).mockResolvedValue({
       chunks: [],
       facts: [],
@@ -104,6 +116,7 @@ describe("POST /api/chat", () => {
     vi.mocked(getCurrentUser).mockReset();
     vi.mocked(loadMessages).mockReset();
     vi.mocked(saveMessage).mockReset();
+    vi.mocked(consumeQuestion).mockReset();
     vi.mocked(retrieveWithOntology).mockReset();
   });
 
@@ -390,5 +403,64 @@ describe("POST /api/chat", () => {
     expect(JSON.stringify(mock.doStreamCalls[0].prompt)).toContain(
       "社内資料を参照できませんでした",
     );
+  });
+
+  describe("今日の質問回数", () => {
+    const send = () =>
+      POST(
+        request({ id: CONVERSATION_ID, message: userMessage("u1", "質問") }),
+      );
+
+    it("上限なら 429 と quota_exceeded だけを返し、発言を保存せず AI も呼ばない", async () => {
+      vi.mocked(consumeQuestion).mockResolvedValue({
+        plan: "free",
+        used: 10,
+        limit: 10,
+        allowed: false,
+      });
+      const doStream = vi.fn();
+      model.current = new MockLanguageModelV4({ doStream });
+
+      const res = await send();
+
+      expect(res.status).toBe(429);
+      expect(await res.text()).toBe("quota_exceeded");
+      expect(saveMessage).not.toHaveBeenCalled();
+      expect(retrieveWithOntology).not.toHaveBeenCalled();
+      expect(doStream).not.toHaveBeenCalled();
+    });
+
+    it("本人の id で 1 回分を数えてから、発言を保存する", async () => {
+      model.current = replyModel("はい");
+      const res = await send();
+      await res.text();
+
+      expect(consumeQuestion).toHaveBeenCalledWith(USER.id);
+      expect(
+        vi.mocked(consumeQuestion).mock.invocationCallOrder[0],
+      ).toBeLessThan(vi.mocked(saveMessage).mock.invocationCallOrder[0]);
+    });
+
+    it("別の人の会話なら、回数を使わずに 404", async () => {
+      vi.mocked(loadMessages).mockRejectedValue(
+        new ConversationNotOwnedError(),
+      );
+      const res = await send();
+      expect(res.status).toBe(404);
+      expect(consumeQuestion).not.toHaveBeenCalled();
+    });
+
+    it("回数を数えられなければ storage を返し、AI は呼ばない", async () => {
+      vi.mocked(consumeQuestion).mockRejectedValue(new Error("db down"));
+      const doStream = vi.fn();
+      model.current = new MockLanguageModelV4({ doStream });
+
+      const res = await send();
+
+      expect(res.status).toBe(500);
+      expect(await res.text()).toBe("storage");
+      expect(saveMessage).not.toHaveBeenCalled();
+      expect(doStream).not.toHaveBeenCalled();
+    });
   });
 });

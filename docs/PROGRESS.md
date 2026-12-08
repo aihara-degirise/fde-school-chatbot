@@ -5,8 +5,8 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（Google ログインを入れ、会話をユーザーごとに分けた）
-- 次にやること：ユーザーの対応待ちの Google ログインの設定（Google Cloud・Supabase のダッシュボード・環境変数・マイグレーションの適用）と、実際のログインでの確認。その後「未着手」の E2E。オントロジーの続き（LLM で抽出したグラフとの比較、問いを足して過学習を確かめる）は TASKS の候補
+- 今やっていること：なし（Lv.6：プランと 1 日の質問回数の制限、Stripe の有料プランを入れた。ブランチ feat/plans-and-quota）
+- 次にやること：ユーザーの対応待ちの Stripe の設定（テストモードのキー・Price・Webhook）とマイグレーション 20261208000000 の適用、実際の決済での確認。Google ログインの設定も引き続き対応待ち。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
@@ -23,12 +23,23 @@
 - RAG の基準は eval/results/2026-12-04-naive-v2.md（59 問、回答・AI 採点とも gemini-4-hydrogen）。比べるときは回答と採点のモデルをそろえる。それより前の結果（naive・naive-gemini）は 33 問のときのもので、Q009 の扱いも違うので直接は比べない。
 - knowledge/archive/ の旧版（OLD-HR-001）は DB に取り込む。チャットは `retrieveWithOntology` で、旧版の条を今の版の同じ条に差し替える（`retrieveKnowledge` の既定でも除く）。評価の素朴な RAG だけが `includeSuperseded: true` で混ぜる（版を見分けられるかを測る罠）。消さない。
 - オントロジーの評価の結果は、問いを作った後で、落ちた問いの傾向を見てから組織・決裁権限の表を書き起こしたもの。表はすべての行を写し、問いに合わせて選んではいないが、新しい問いで確かめるまでは上限の目安として扱う。
+- 質問回数は受け付けた時点で数える（AI のエラー・保存の失敗でも 1 回減る。ADR-0009）。回数を数えられない（DB が止まっている）ときは送信を断る（`storage`）。
+- 入力欄の下の「今日あと○回」は、ページを開いたときの値に送った回数を足した表示。別のタブで送った分は読み込み直すまで反映されない。
+- プランは Webhook でだけ切り替わる。Stripe の Webhook が届かない（`STRIPE_WEBHOOK_SECRET` が無い・送り先の URL の誤り）と、支払っても無料プランのまま。
 - `next dev` は Server Component の `console.error` をブラウザのコンソールにも転送する（開発時だけ）。本番では画面・コンソールに出ない。
 - public/ に create-next-app の未使用 SVG が残っている（Biome の対象外にしている）。不要なら削除してよい。
 
 ---
 
 ## ログ
+
+### 2026-12-08（Lv.6 プランと質問回数）
+
+- PRD に Lv.6 を足した（Stripe はスコープ外だったので、ユーザーと合意してから。ADR-0009）。月額・日本時間 0 時で区切る・受け付けた時点で数える、をユーザーと決めた
+- マイグレーション 20261208000000：`subscriptions`・`daily_usage` と関数 `usage_today`・`consume_question`（確認と加算を 1 つの文で）・`get_question_usage`
+- `src/features/billing/`：プランの判定・回数（billing-store）・Checkout と Customer Portal の Server Action・Webhook の処理、`/plan` の画面と入力欄の下の「今日あと○回」
+- `/api/chat` は回数を数えてから発言を保存する（上限なら 429 `quota_exceeded`）。`/api/stripe/webhook` は署名を確かめ、顧客の契約を Stripe から読み直して写す。proxy.ts は Webhook だけ通す
+- テストを足した（404 件が通る）。実際の Stripe・DB での確認はまだ（キーとマイグレーションの適用が要る）
 
 ### 2026-12-07（Google ログイン）
 

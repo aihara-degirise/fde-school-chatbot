@@ -106,6 +106,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      subscriptions: {
+        Row: {
+          user_id: string;
+          stripe_customer_id: string;
+          stripe_subscription_id: string | null;
+          status: string | null;
+          price_id: string | null;
+          current_period_end: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          stripe_customer_id: string;
+          stripe_subscription_id?: string | null;
+          status?: string | null;
+          price_id?: string | null;
+          current_period_end?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          stripe_customer_id?: string;
+          stripe_subscription_id?: string | null;
+          status?: string | null;
+          price_id?: string | null;
+          current_period_end?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_usage: {
+        Row: {
+          user_id: string;
+          usage_date: string;
+          question_count: number;
+        };
+        Insert: {
+          user_id: string;
+          usage_date: string;
+          question_count?: number;
+        };
+        Update: {
+          user_id?: string;
+          usage_date?: string;
+          question_count?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -141,6 +189,26 @@ export type Database = {
           p_parts: Json;
         };
         Returns: undefined;
+      };
+      usage_today: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      consume_question: {
+        Args: {
+          p_user_id: string;
+          p_limit: number;
+        };
+        Returns: {
+          allowed: boolean;
+          used: number;
+        }[];
+      };
+      get_question_usage: {
+        Args: {
+          p_user_id: string;
+        };
+        Returns: number;
       };
     };
     Enums: { [_ in never]: never };

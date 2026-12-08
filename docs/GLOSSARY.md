@@ -31,4 +31,8 @@
 | グラフ展開         | ベクトル検索の結果と質問から、オントロジーを 1 ホップたどって条と事実を足すこと                                                       | `expandWithOntology`、`retrieveWithOntology`     |
 | 事実               | オントロジーから組み立てた根拠付きの 1 文（所属長・承認者の氏名など）。プロンプトの `<事実>` に入れる                                 | `Fact`                                           |
 | 検索の再現率       | 質問集の根拠のうち、検索の上位 5 件に入った割合                                                                                       | `retrievalRecall`（eval）                        |
-| Lv.1 〜 Lv.5       | 段階。Lv.1 はフロントだけ、Lv.2 で AI、Lv.3 で履歴の保存、Lv.4 で RAG、Lv.5 で Google ログイン                                        | —                                                |
+| プラン             | 無料プランと有料プラン（月額、Stripe で支払う）。Stripe の契約が有効なら有料プラン                                                    | `Plan`、`planFromStatus`、`/plan`                |
+| 質問回数           | 1 日（日本時間の 0 時で区切る）に受け付けた質問の数。無料は 10 回、有料は 200 回まで                                                  | `daily_usage`、`DAILY_QUESTION_LIMITS`           |
+| 回数の上限         | 今日の質問回数を使い切ったこと（AI 側の上限の `rate_limit` とは別）                                                                   | エラーコード `quota_exceeded`                    |
+| 契約               | Stripe のサブスクリプション。状態（`active` など）でプランが決まる。Webhook でだけ DB に写す                                          | `subscriptions`、`syncCustomerSubscription`      |
+| Lv.1 〜 Lv.6       | 段階。Lv.1 はフロントだけ、Lv.2 で AI、Lv.3 で履歴の保存、Lv.4 で RAG、Lv.5 で Google ログイン、Lv.6 でプランと回数の制限             | —                                                |

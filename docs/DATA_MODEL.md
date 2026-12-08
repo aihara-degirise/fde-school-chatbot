@@ -3,7 +3,7 @@
 会話の履歴を Supabase（Postgres）に保存する。なぜ Supabase にしたか・アクセスの仕方は [ADR-0003](decisions/0003-supabase-conversation-history.md)。
 
 - **正はマイグレーション**：`supabase/migrations/*.sql`。テーブルを変えるときは新しいマイグレーションを足し（`pnpm supabase migration new <名前>`）、この表と `src/lib/database.types.ts` を同じ変更で直す。
-- 会話の保存と読み込みは `src/features/chat/chat-store.ts`、社内資料のチャンクは `src/features/knowledge/knowledge-store.ts` にまとめる。ほかのファイルから Supabase を直接呼ばない。
+- 会話の保存と読み込みは `src/features/chat/chat-store.ts`、社内資料のチャンクは `src/features/knowledge/knowledge-store.ts`、プランと質問回数は `src/features/billing/billing-store.ts` にまとめる。ほかのファイルから Supabase を直接呼ばない。
 
 ## テーブル
 
@@ -65,6 +65,36 @@ conversations 1 ──── * messages
 | `match_knowledge_chunks(query_embedding, match_count)` | コサイン類似度の高い順に `match_count` 件（1〜20）返す。`similarity` も返す |
 | `replace_knowledge_chunks(p_chunks)`                   | チャンクを丸ごと入れ替える（1 トランザクション）。入った件数を返す          |
 
+### subscriptions（プランと Stripe の契約）
+
+ユーザーと Stripe の顧客・契約の対応（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。行が無い人は無料プラン。契約の列は Stripe の Webhook でだけ書く。
+
+| 列                       | 型            | 制約・既定値                        | 意味                                                                         |
+| ------------------------ | ------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `user_id`                | `uuid`        | PK、FK → `auth.users.id`（cascade） | 持ち主                                                                       |
+| `stripe_customer_id`     | `text`        | not null、unique                    | Stripe の顧客 ID（`cus_...`）。最初に申し込むときに作る                      |
+| `stripe_subscription_id` | `text`        | unique、null 可                     | プランを決めている契約（`sub_...`）。有効な契約、無ければ一番新しい契約      |
+| `status`                 | `text`        | null 可                             | Stripe の契約の状態。`active`・`trialing` なら有料プラン（`planFromStatus`） |
+| `price_id`               | `text`        | null 可                             | 契約の Price（`price_...`）                                                  |
+| `current_period_end`     | `timestamptz` | null 可                             | 今の請求期間の終わり                                                         |
+| `updated_at`             | `timestamptz` | not null、`now()`                   | 最後に Webhook で書いた時刻                                                  |
+
+### daily_usage（1 日の質問回数）
+
+| 列               | 型        | 制約・既定値                                  | 意味                              |
+| ---------------- | --------- | --------------------------------------------- | --------------------------------- |
+| `user_id`        | `uuid`    | PK の 1 つ目、FK → `auth.users.id`（cascade） | 誰の回数か                        |
+| `usage_date`     | `date`    | PK の 2 つ目                                  | 日本時間の日付（`usage_today()`） |
+| `question_count` | `integer` | not null、既定 0、0 以上                      | その日に受け付けた質問の数        |
+
+| 関数                                   | 意味                                                                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `usage_today()`                        | 今日（日本時間）の日付。回数の区切りを 1 か所で決める                                                                                       |
+| `consume_question(p_user_id, p_limit)` | 1 回分を数える。上限に達していれば増やさずに `allowed = false`。確認と加算を 1 つの文（`insert ... on conflict do update ... where`）で行う |
+| `get_question_usage(p_user_id)`        | 今日使った回数（無ければ 0）                                                                                                                |
+
+古い日付の行は残る（1 人 1 日 1 行）。増えすぎたら古い行を消すジョブを足す。
+
 ## 設計の理由
 
 - **UIMessage の形のまま保存する**：ai-sdk の推奨（画面用の形で保存し、AI に渡すときに `convertToModelMessages` で変える）。将来ツール呼び出しや Markdown のパーツが増えても列を変えずに済む。読み込んだ発言は AI に渡す前に 1 件ずつ検証し（`safeValidateUIMessages`）、形のおかしいものは飛ばす（1 件のせいで会話全体を使えなくしない）。
@@ -80,7 +110,7 @@ conversations 1 ──── * messages
 
 - **本人の会話だけを読み書きできる**（ADR-0008）。ログインは Supabase Auth（Google）。サーバーが `getCurrentUser()` で本人を確かめ、`chat-store.ts` が `user_id` で絞り込む。
 - ログインを入れる前の会話（`user_id` が null）は残してあるが、誰の一覧にも出ず、誰も開けない。消すときは `delete from conversations where user_id is null;`（発言も cascade で消える。元に戻せない）。
-- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からのテーブルの権限と関数（`save_message`・`match_knowledge_chunks`・`replace_knowledge_chunks`）の実行権限は外している。読み書きできるのは secret key を持つサーバーだけ。
+- RLS は有効にし、ポリシーは作らない。`anon` / `authenticated` からのテーブルの権限と関数（`save_message`・`match_knowledge_chunks`・`replace_knowledge_chunks`・`usage_today`・`consume_question`・`get_question_usage`）の実行権限は外している。読み書きできるのは secret key を持つサーバーだけ。
 - RLS ポリシー（`user_id = auth.uid()`）は作っていない。DB に触るのは secret key を持つサーバーだけなので、サーバーでの絞り込みで守る。ブラウザから直接 DB を読むことになったら、ポリシーと `authenticated` の権限を足す（ADR-0008 の案C）。
 
 ## 運用（Supabase CLI）

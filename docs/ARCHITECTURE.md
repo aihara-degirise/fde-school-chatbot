@@ -2,7 +2,7 @@
 
 ## 構成
 
-Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
+Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問は 1 日の回数（無料 10 回・有料 200 回）で制限し、有料プランは Stripe で支払う（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
@@ -26,16 +26,19 @@ src/
 ├── lib/
 │   ├── supabase.ts           # サーバー専用の Supabase クライアント（DB は secret key、ログインは publishable key ＋ Cookie）
 │   ├── gemini.ts             # サーバー専用の Gemini のプロバイダ（社内のキー中継）。回答と埋め込みで共用
+│   ├── stripe.ts             # サーバー専用の Stripe のクライアント（getStripe・isStripeConfigured）
 │   └── database.types.ts     # テーブルの型（supabase gen types と同じ形）
 ├── app/
 │   ├── layout.tsx            # <html lang="ja">、metadata、viewport（モバイル設定）
 │   ├── page.tsx              # /：会話 ID を採番して /c/[id] へ移る
 │   ├── c/[id]/page.tsx       # 会話：DB から発言を読み、<Chat> に渡す
 │   ├── conversations/page.tsx # 自分の会話の一覧（新しい順）
+│   ├── plan/page.tsx         # プラン：今のプランと今日の回数、申し込み（Checkout）・契約の管理（Portal）。?checkout= / ?error= の案内
 │   ├── login/page.tsx        # ログイン画面（?error= の案内。ログイン済みなら proxy が / に移す）
 │   ├── auth/callback/route.ts # Google から戻る所：コードをセッションに替え、ドメインを確かめる
 │   ├── globals.css           # Tailwind v4 とデザイントークン（CSS 変数 → @theme）
-│   └── api/chat/route.ts     # 発言を保存し、社内資料を検索し、Gemini を呼び、UI メッセージストリームで返す
+│   ├── api/chat/route.ts     # 回数を数え、発言を保存し、社内資料を検索し、Gemini を呼び、UI メッセージストリームで返す
+│   └── api/stripe/webhook/route.ts # Stripe の Webhook：署名を確かめ、顧客の契約を読み直して subscriptions に写す
 └── features/
     └── auth/                 # Google ログイン（Supabase Auth）。Supabase Auth を呼ぶのはここだけ。components 以外はサーバー専用
         ├── actions.ts        # Server Action：signInWithGoogle（Google の URL に移る）・signOut
@@ -45,6 +48,13 @@ src/
         ├── email.ts          # isAllowedEmail（許可するドメインか）
         ├── constants.ts      # ログイン画面の URL・エラーコードと案内文
         └── components/       # login-panel.tsx（Server）、pending-submit-button.tsx（Client：送信中は押せない）
+    └── billing/              # プランと質問回数（ADR-0009）。components と constants.ts・plan.ts 以外はサーバー専用
+        ├── constants.ts      # プラン・1 日の上限（DAILY_QUESTION_LIMITS）・画面の URL・案内文（Client からも読む）
+        ├── plan.ts           # planFromStatus（Stripe の状態 → プラン）・残りの回数（純粋関数）
+        ├── billing-store.ts  # subscriptions・daily_usage の読み書き（consumeQuestion・getQuestionUsage など。Supabase を呼ぶ）
+        ├── actions.ts        # Server Action：startCheckout（Checkout へ）・openBillingPortal（Portal へ）
+        ├── webhook.ts        # Webhook のイベント → 顧客の契約を Stripe から読み直して写す
+        └── components/       # plan-panel.tsx（Server）、quota-status.tsx（入力欄の下の「今日あと○回」）
     └── chat/                 # チャット機能。機能ごとにフォルダを分ける
         ├── chat-store.ts     # 会話の保存・読み込み（userId で絞る。Supabase を呼ぶのはここだけ。サーバー専用）
         ├── constants.ts      # エラーの案内文・会話の上限・よくある質問
@@ -90,6 +100,7 @@ route.ts ── getCurrentUser()（無ければ 401 unauthenticated）
          ── 検証（UUID・ユーザーの発言だけ）
          ── 文字だけ・2000 文字以内のユーザーの発言か（MAX_MESSAGE_LENGTH）
          ── loadMessages(id, user.id, 直近 20 件。別の人の会話なら 404) を 1 件ずつ検証（形のおかしいものは飛ばす）+ 新しい発言
+         ── consumeQuestion(user.id)（プランの上限で rpc consume_question。上限なら 429 quota_exceeded で保存も AI もしない。失敗は storage）
          ── saveMessage(id, user.id, ユーザーの発言)（rpc save_message。会話が無ければ持ち主付きで作る。持ち主が違えば DB が断る）。失敗したら storage を返して AI は呼ばない
          ── retrieveWithOntology(最新の発言) → formatKnowledgeContext（Gemini で埋め込み → rpc match_knowledge_chunks の上位 5 件 →
             expandWithOntology で旧版を今の版に差し替え、条を最大 5 件と事実を最大 15 行足す → 足した条を getChunksByIds で読む）。
@@ -101,15 +112,22 @@ useChat ── 届いた分から messages を更新 ──▶ <Chat> が吹き�
 error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内（知らない文字列は通信エラー）
 
 /conversations（Server）── getCurrentUser() ── listConversations(user.id) ──▶ <ConversationList>（/c/[id] へのリンク）
+
+/plan（Server）── getCurrentUser() ── getQuestionUsage(user.id) ──▶ <PlanPanel>
+  「有料プランに申し込む」── startCheckout（Server Action。顧客を作って結び付け、Checkout Session）──▶ Stripe Checkout ──▶ /plan?checkout=success
+  「契約の管理」── openBillingPortal ──▶ Stripe Customer Portal ──▶ /plan
+Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の確認 ── syncCustomerSubscription（subscriptions.list で読み直し → subscriptions に写す）
 ```
 
 ## 設計上の制約
 
 - `"use client"` は `features/chat/components/chat.tsx` 以下（と `use-chat.ts`）と `features/auth/components/pending-submit-button.tsx` だけ。ヘッダー（app-shell.tsx）・一覧・ページ・ログイン画面は Server Component のまま。
 - 画面側のコンポーネントは `use-chat.ts` の戻り値（`messages` / `isReplying` / `isWaiting` / `errorMessage` / `send`）だけに依存させる。ai-sdk の型（`UIMessage`）は、ページから `<Chat>` に保存済みの発言を渡すところだけで使う。
-- `src/env.ts`・`src/lib/supabase.ts`・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase の DB を呼ぶのは `chat-store.ts` と `knowledge-store.ts` だけ。Supabase Auth を呼ぶのは `features/auth/`（components 以外はサーバー専用）だけ。
+- `src/env.ts`・`src/lib/supabase.ts`・`src/lib/stripe.ts`・`features/billing/`（components・constants.ts・plan.ts 以外）・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase の DB を呼ぶのは `chat-store.ts`・`knowledge-store.ts`・`billing-store.ts` だけ。Stripe を呼ぶのは `features/billing/` と `api/stripe/webhook/route.ts` だけ。Supabase Auth を呼ぶのは `features/auth/`（components 以外はサーバー専用）だけ。
 - ログインの確認は 2 段：proxy.ts は入口の振り分け（Cookie の更新も）。守りはページ・API の `getCurrentUser()` と、`chat-store.ts` の `user_id` での絞り込み。会話を読み書きする関数は必ず userId を受け取る。
 - ヘッダー（app-shell.tsx）はセッションを読まない（静的に配信する）。セッションを読む `getCurrentUser()` は `cookies()` を使うので `<Suspense>` の中で呼ぶ。`catch` では `unstable_rethrow` で Next.js 自身のエラーを投げ直す。
+- proxy.ts は `/api/stripe/webhook` をセッションを見ずに通す（Stripe から届く）。守りは route.ts の署名の確認。
+- プランを切り替えるのは Webhook だけ。Checkout から戻った URL（`?checkout=success`）は案内を出すだけ。
 - proxy.ts は Server Action（`next-action` ヘッダー）を振り分けずに通す。Server Action を足すときは、中で `getCurrentUser()` を確かめる（ログインとログアウトは不要）。
 - ログイン後の戻り先は `/` に固定する（`?next=` を受けない。外のサイトに飛ばされないように）。
 - knowledge/ を直しても、`pnpm rag:ingest` を実行するまで検索には反映されない（DB の写しを丸ごと入れ替える）。オントロジーは `pnpm rag:ontology` で作り直す（古いままだと graph.test.ts が落ちる）。
@@ -131,3 +149,6 @@ error.message（コード） ──▶ CHAT_ERROR_MESSAGES の日本語の案内
 | `GOOGLE_GEMINI_BASE_URL`   | はい   | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。回答と埋め込みに使う。無いと画面に「キーが正しくありません」の案内が出る                                     |
 | `GEMINI_API_KEY`           | はい   | 社内のキー中継のキー。サーバー専用                                                                                                                                |
 | `GEMINI_CHAT_MODEL`        | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                                                            |
+| `STRIPE_SECRET_KEY`        | いいえ | Stripe の secret key（開発中は `sk_test_...`）。サーバー専用。無ければプランの画面に申し込みのボタンを出さない（回数の制限は動く）                                |
+| `STRIPE_PRICE_ID`          | いいえ | 有料プラン（月額）の Price ID（`price_...`）。`STRIPE_SECRET_KEY` とそろって初めて申し込める                                                                      |
+| `STRIPE_WEBHOOK_SECRET`    | いいえ | Webhook の署名の秘密（`whsec_...`）。無ければ Webhook は 500 を返し、プランが切り替わらない                                                                       |

@@ -28,6 +28,8 @@ export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
     "AI に接続できませんでした（API キーが正しくありません）。管理者に設定の確認を依頼してください。",
   rate_limit:
     "いまは利用が集中しているか、利用の上限に達しています。少し時間をおいてから、もう一度送ってください。",
+  quota_exceeded:
+    "今日質問できる回数の上限に達しました。日本時間の 0 時に回数が戻ります。",
   network:
     "通信エラーが発生しました。ネットワークの接続を確認して、もう一度送ってください。",
   storage:

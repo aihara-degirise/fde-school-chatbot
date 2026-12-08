@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { LOGIN_PATH } from "@/features/auth/constants";
 import { getCurrentUser } from "@/features/auth/session";
+import { getQuestionUsage } from "@/features/billing/billing-store";
+import type { QuestionUsage } from "@/features/billing/plan";
 import {
   ConversationNotOwnedError,
   loadMessages,
@@ -22,6 +24,14 @@ async function ConversationChat({ id }: { id: string }) {
   const user = await getCurrentUser();
   if (!user) redirect(LOGIN_PATH);
 
+  // 回数は読めなくても会話は出す（表示しないだけ。送信のときにサーバーが数える）
+  const usagePromise = getQuestionUsage(user.id).catch(
+    (error: unknown): QuestionUsage | null => {
+      console.error("[c/[id]]", error);
+      return null;
+    },
+  );
+
   let initialMessages: UIMessage[] | "not-owned";
   try {
     initialMessages = await loadMessages(id, user.id);
@@ -34,10 +44,16 @@ async function ConversationChat({ id }: { id: string }) {
   }
   // notFound() は例外で止めるので、try の外で呼ぶ
   if (initialMessages === "not-owned") notFound();
+  const initialUsage = await usagePromise;
 
   // 会話ごとに状態を分ける（別の会話に移ったら useChat を作り直す）
   return (
-    <Chat key={id} conversationId={id} initialMessages={initialMessages} />
+    <Chat
+      key={id}
+      conversationId={id}
+      initialMessages={initialMessages}
+      initialUsage={initialUsage}
+    />
   );
 }
 

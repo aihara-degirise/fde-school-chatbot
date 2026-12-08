@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { UIMessage } from "ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { QuestionUsage } from "@/features/billing/plan";
 import { CHAT_ERROR_MESSAGES, FAQ_ITEMS } from "../constants";
 import { Chat } from "./chat";
 
@@ -44,10 +45,17 @@ const fetchMock = vi.fn<typeof fetch>();
 
 const CONVERSATION_ID = "0b6f6c87-f9e5-4d3a-ac2f-827ef655166c";
 
-const setup = (initialMessages: UIMessage[] = []) => {
+const setup = (
+  initialMessages: UIMessage[] = [],
+  initialUsage: QuestionUsage | null = null,
+) => {
   const user = userEvent.setup({ delay: null });
   render(
-    <Chat conversationId={CONVERSATION_ID} initialMessages={initialMessages} />,
+    <Chat
+      conversationId={CONVERSATION_ID}
+      initialMessages={initialMessages}
+      initialUsage={initialUsage}
+    />,
   );
   const input = screen.getByRole("textbox", { name: "メッセージ" });
   const sendButton = screen.getByRole("button", { name: "送信" });
@@ -282,6 +290,45 @@ describe("Chat", () => {
         await within(getLog()).findByText("届きました"),
       ).toBeInTheDocument();
       expect(within(getLog()).queryByRole("alert")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("今日の質問回数", () => {
+    const FREE_USAGE: QuestionUsage = { plan: "free", used: 3, limit: 10 };
+
+    it("残りの回数とプランを出し、無料プランなら有料プランへのリンクを出す", () => {
+      setup([], FREE_USAGE);
+      expect(screen.getByText(/今日あと/)).toHaveTextContent(
+        "今日あと7回（無料プラン） / 1 日 10 回",
+      );
+      expect(
+        screen.getByRole("link", { name: "有料プランへ" }),
+      ).toHaveAttribute("href", "/plan");
+    });
+
+    it("送ると残りが 1 つ減る", async () => {
+      fetchMock.mockResolvedValue(createChatStream().response);
+      const { user, input } = setup([], FREE_USAGE);
+      await user.type(input, "質問{Enter}");
+      expect(screen.getByText(/今日あと/)).toHaveTextContent("今日あと6回");
+    });
+
+    it("上限で断られたら、案内を出して残りを 0 にする", async () => {
+      fetchMock.mockResolvedValue(
+        new Response("quota_exceeded", { status: 429 }),
+      );
+      const { user, input } = setup([], FREE_USAGE);
+      await user.type(input, "質問{Enter}");
+
+      expect(await within(getLog()).findByRole("alert")).toHaveTextContent(
+        CHAT_ERROR_MESSAGES.quota_exceeded,
+      );
+      expect(screen.getByText(/今日あと/)).toHaveTextContent("今日あと0回");
+    });
+
+    it("回数を読めなかったときは出さない", () => {
+      setup([], null);
+      expect(screen.queryByText(/今日あと/)).not.toBeInTheDocument();
     });
   });
 });

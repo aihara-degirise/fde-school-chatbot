@@ -10,6 +10,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { getCurrentUser } from "@/features/auth/session";
+import { consumeQuestion } from "@/features/billing/billing-store";
 import {
   ConversationNotOwnedError,
   getMessageText,
@@ -128,6 +129,10 @@ export async function POST(req: Request) {
       )),
       userMessage,
     ];
+    // 受け付けた時点で 1 回と数える（AI がエラーでも数える。ADR-0009）。
+    // 上限なら発言を保存せず、AI も呼ばない
+    const quota = await consumeQuestion(user.id);
+    if (!quota.allowed) return errorResponse("quota_exceeded", 429);
     await saveMessage(conversationId, user.id, userMessage);
   } catch (error) {
     logError(error);
