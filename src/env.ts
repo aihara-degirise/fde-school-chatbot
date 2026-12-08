@@ -32,6 +32,9 @@ const serverEnvSchema = z.object({
   GEMINI_CHAT_MODEL: optionalString.transform(
     (value) => value ?? DEFAULT_GEMINI_CHAT_MODEL,
   ),
+  STRIPE_SECRET_KEY: optionalString,
+  STRIPE_WEBHOOK_SECRET: optionalString,
+  STRIPE_PRICE_ID: optionalString,
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -56,5 +59,11 @@ export function getServerEnv(): ServerEnv {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    STRIPE_PRICE_ID: process.env.STRIPE_PRICE_ID,
   });
 }

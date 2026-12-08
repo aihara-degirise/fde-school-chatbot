@@ -2,7 +2,9 @@
 
 import type { UIMessage } from "ai";
 import { MessageCircleQuestion } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { QuotaStatus } from "@/features/billing/components/quota-status";
+import type { QuestionUsage } from "@/features/billing/plan";
 import { useChat } from "../use-chat";
 import { ChatInput } from "./chat-input";
 import { FaqButtons } from "./faq-buttons";
@@ -12,13 +14,38 @@ type ChatProps = {
   conversationId: string;
   /** サーバー（DB）から読んだ、これまでの発言。そのまま useChat に渡す */
   initialMessages: UIMessage[];
+  /** ページを開いたときのプランと今日の質問回数。読めなかったら null（表示しない） */
+  initialUsage: QuestionUsage | null;
 };
 
-export function Chat({ conversationId, initialMessages }: ChatProps) {
-  const { messages, isReplying, isWaiting, errorMessage, send } = useChat({
+export function Chat({
+  conversationId,
+  initialMessages,
+  initialUsage,
+}: ChatProps) {
+  const {
+    messages,
+    isReplying,
+    isWaiting,
+    errorMessage,
+    isQuotaExceeded,
+    send,
+  } = useChat({
     conversationId,
     initialMessages,
   });
+  // ページを開いた後に送った回数。残りの表示に足す（正しい数はサーバーが数える）
+  const [sentCount, setSentCount] = useState(0);
+  const usage = initialUsage && {
+    ...initialUsage,
+    used: isQuotaExceeded ? initialUsage.limit : initialUsage.used + sentCount,
+  };
+
+  const handleSend = (text: string) => {
+    const isSent = send(text);
+    if (isSent) setSentCount((count) => count + 1);
+    return isSent;
+  };
   const scrollRef = useRef<HTMLDivElement>(null);
   const isEmpty = messages.length === 0;
 
@@ -51,7 +78,7 @@ export function Chat({ conversationId, initialMessages }: ChatProps) {
                   経費・休暇・IT のことなど、気軽に質問してください。
                 </p>
               </div>
-              <FaqButtons onSelect={send} />
+              <FaqButtons onSelect={handleSend} />
             </div>
           ) : (
             <ul
@@ -74,7 +101,8 @@ export function Chat({ conversationId, initialMessages }: ChatProps) {
 
       <footer className="shrink-0 border-t border-line bg-background/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
         <div className="mx-auto w-full max-w-3xl px-4">
-          <ChatInput onSend={send} disabled={isReplying} />
+          <ChatInput onSend={handleSend} disabled={isReplying} />
+          {usage && <QuotaStatus usage={usage} />}
         </div>
       </footer>
     </>

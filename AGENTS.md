@@ -56,6 +56,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 | フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                                                                                                                  |
 | UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                                                                                                                      |
 | 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書きし、user_id で絞る）。認証は Supabase Auth の Google ログイン（`@supabase/ssr`、サーバーだけで扱う。docs/decisions/0008-google-login-supabase-auth.md）                                                           |
+| 決済           | Stripe（`stripe`、サーバーだけ。Checkout・Customer Portal・Webhook。docs/decisions/0009-stripe-plans-daily-quota.md）。プランは無料（1 日 10 回）と有料（1 日 200 回、月額）                                                                                               |
 | AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@ai-sdk/google`（Gemini `gemini-4-hydrogen`、社内のキー中継経由。docs/decisions/0006-gemini-chat-model.md）。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md）                                                         |
 | RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md）。オントロジーは JSON＋機械抽出でメモリに持つ（docs/decisions/0007-ontology-graph-expansion.md） |
 | テスト         | Vitest + Testing Library（jsdom）                                                                                                                                                                                                                                          |
@@ -95,7 +96,7 @@ docs 全体の索引は docs/README.md。
 ## ルール
 
 - Server Component を既定にする。`"use client"` は操作・ブラウザ API が必要な末端のコンポーネントだけに付ける。
-- 外部サービスは Supabase と Gemini（回答と埋め込み。社内のキー中継経由）だけ（どちらもサーバーから呼ぶ。Supabase の DB は `src/features/chat/chat-store.ts` と `src/features/knowledge/knowledge-store.ts` から、Supabase Auth は `src/features/auth/` からだけ）。会話を読み書きする所では必ず `getCurrentUser()` で本人を確かめ、その id を渡す（proxy.ts だけに頼らない）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
+- 外部サービスは Supabase・Gemini（回答と埋め込み。社内のキー中継経由）・Stripe（決済）だけ（どれもサーバーから呼ぶ。Supabase の DB は `src/features/chat/chat-store.ts`・`src/features/knowledge/knowledge-store.ts`・`src/features/billing/billing-store.ts` から、Supabase Auth は `src/features/auth/` から、Stripe は `src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ）。プランを切り替えるのは署名を確かめた Webhook だけ。会話を読み書きする所では必ず `getCurrentUser()` で本人を確かめ、その id を渡す（proxy.ts だけに頼らない）。キーは `src/env.ts` でだけ読み、`NEXT_PUBLIC_` を付けない。新しい外部 API は ADR を書いてから。
 - テーブルを変えるときは `supabase/migrations/` にマイグレーションを足し、docs/DATA_MODEL.md と `src/lib/database.types.ts` も直す。
 - エラーの中身（キー・API の応答）を画面に出さない。サーバーはエラーコードだけを返し、画面は日本語の案内に置き換える。
 - ユーザー入力はテキストとして表示する。`dangerouslySetInnerHTML` を使わない。

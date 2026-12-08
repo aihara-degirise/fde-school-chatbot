@@ -87,4 +87,16 @@ describe("proxy", () => {
     const res = await get("/");
     expect(res.headers.get("location")).toBe("http://localhost:3000/login");
   });
+
+  it("Stripe の Webhook はログインしていなくても通す（署名は route.ts で確かめる）", async () => {
+    signedOut();
+    const res = await proxy(
+      new NextRequest(new URL("/api/stripe/webhook", "http://localhost:3000"), {
+        method: "POST",
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+    expect(auth.getClaims).not.toHaveBeenCalled();
+  });
 });

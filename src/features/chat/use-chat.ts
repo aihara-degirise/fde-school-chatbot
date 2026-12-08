@@ -73,6 +73,8 @@ export function useChat({ conversationId, initialMessages }: UseChatOptions) {
     isReplying,
     isWaiting,
     errorMessage: error ? toErrorMessage(error) : undefined,
+    /** 今日の質問回数を使い切って断られた */
+    isQuotaExceeded: error?.message === "quota_exceeded",
     send,
   };
 }
