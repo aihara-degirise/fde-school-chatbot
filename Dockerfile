@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # 本番用のコンテナ（ADR-0011）。Next.js の standalone 出力だけを載せ、node で server.js を動かす
-#   docker build -t fde-school-chatbot --build-arg NEXT_PUBLIC_SENTRY_DSN=... .
+#   docker buildx build -t fde-school-chatbot --build-arg NEXT_PUBLIC_SENTRY_DSN=... .
 #   docker run --rm -p 8080:8080 --env-file .env.local fde-school-chatbot
 # 秘密情報（キー）はイメージに入れない。実行時に環境変数で渡す
 
