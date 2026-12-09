@@ -18,7 +18,15 @@ describe("scrubText", () => {
   });
 
   it("原因の文が無くても値を消す", () => {
-    expect(scrubText('Value: {"text":"秘密の相談"}')).toBe("Value: [省略]");
+    expect(
+      scrubText('Type validation failed: Value: {"text":"秘密の相談"}'),
+    ).toBe("Type validation failed: Value: [省略]");
+  });
+
+  it("検証エラー以外の Value: は消さない", () => {
+    expect(scrubText("Invalid Value: 設定 X が無い")).toBe(
+      "Invalid Value: 設定 X が無い",
+    );
   });
 });
 
@@ -80,6 +88,18 @@ describe("scrubEvent", () => {
 describe("scrubBreadcrumb", () => {
   it("console のパンくずは捨てる", () => {
     expect(scrubBreadcrumb({ category: "console", message: "x" })).toBeNull();
+  });
+
+  it("data の URL のメールアドレスも消す", () => {
+    expect(
+      scrubBreadcrumb({
+        category: "fetch",
+        data: { url: "/api/x?email=taro@example.com", status_code: 200 },
+      }),
+    ).toEqual({
+      category: "fetch",
+      data: { url: "/api/x?email=[email]", status_code: 200 },
+    });
   });
 
   it("画面の移動のパンくずは残す", () => {

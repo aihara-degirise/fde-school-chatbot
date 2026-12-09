@@ -11,7 +11,7 @@
 
 ## 既知の問題・注意点
 
-- Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook も Sentry に送る（誰でも送れるので、多ければ送らないようにする）。
+- Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook は誰でも送れるので、ログにだけ残し Sentry には送らない。
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
 - 回答のモデルは Gemini の `gemini-4-hydrogen`（thinkingLevel low。`GEMINI_CHAT_MODEL` で差し替え）。回答と埋め込みが同じ社内のキー中継に依存するので、中継が止まるとチャットは答えられない（`unauthorized`・通信エラーの案内になる）。

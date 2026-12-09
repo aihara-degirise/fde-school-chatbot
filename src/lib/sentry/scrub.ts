@@ -5,12 +5,13 @@ const ALLOWED_HEADERS = new Set(["user-agent", "content-type"]);
 
 const EMAIL_PATTERN = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 /** AI SDK の検証エラーは文中に発言の値を入れる（`Value: {...}.\nError message: ...`） */
-const VALIDATION_VALUE_PATTERN = /Value: [\s\S]*?(?=\.\nError message:|$)/g;
+const VALIDATION_VALUE_PATTERN =
+  /(Type validation failed: )Value: [\s\S]*?(?=\.\nError message:|$)/g;
 
 /** 文中のメールアドレスと、検証エラーが入れる発言の値を消す */
 export function scrubText(text: string): string {
   return text
-    .replace(VALIDATION_VALUE_PATTERN, "Value: [省略]")
+    .replace(VALIDATION_VALUE_PATTERN, "$1Value: [省略]")
     .replace(EMAIL_PATTERN, "[email]");
 }
 
@@ -50,11 +51,19 @@ export function scrubEvent<T extends Event>(event: T): T {
 
 /**
  * パンくずから console のものを捨てる（エラーは reportError で別に送る。ログの引数に発言が入りうる）。
- * 残すものも文中のメールアドレスを消す。
+ * 残すものも文中（data の URL など）のメールアドレスを消す。
  */
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null {
   if (breadcrumb.category === "console") return null;
   if (breadcrumb.message) breadcrumb.message = scrubText(breadcrumb.message);
+  if (breadcrumb.data) {
+    breadcrumb.data = Object.fromEntries(
+      Object.entries(breadcrumb.data).map(([key, value]) => [
+        key,
+        scrubAttributeValue(value),
+      ]),
+    );
+  }
   return breadcrumb;
 }
 

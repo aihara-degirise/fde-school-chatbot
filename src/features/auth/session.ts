@@ -34,6 +34,12 @@ export async function createAuthClientFromCookies() {
   });
 }
 
+/** ログインしていない。Sentry に前の人の id が残らないよう消す */
+function signedOut(): null {
+  Sentry.setUser(null);
+  return null;
+}
+
 /**
  * ログインしていて、許可したドメインのアカウントなら、その人を返す。それ以外は null。
  * JWT の署名を確かめてから使う（getClaims。Cookie の中身をそのまま信じない）。
@@ -43,13 +49,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   try {
     const supabase = await createAuthClientFromCookies();
     const { data, error } = await supabase.auth.getClaims();
-    if (error || !data) return null;
+    if (error || !data) return signedOut();
     const { sub, email } = data.claims;
     if (
       !email ||
       !isAllowedEmail(email, getServerEnv().ALLOWED_EMAIL_DOMAINS)
     ) {
-      return null;
+      return signedOut();
     }
     // Sentry には id だけを付ける（メールアドレスは送らない。ADR-0010）
     Sentry.setUser({ id: sub });
@@ -59,6 +65,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     unstable_rethrow(error);
     // Supabase の設定が無い・つながらないときは、ログインしていないものとして扱う
     reportError("auth", error);
-    return null;
+    return signedOut();
   }
 });

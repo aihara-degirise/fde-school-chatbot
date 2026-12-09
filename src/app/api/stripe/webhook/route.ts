@@ -40,7 +40,8 @@ export async function POST(req: Request) {
       secret,
     );
   } catch (error) {
-    logError(error);
+    // 誰でも送れるので Sentry には送らない（イベントの枠を使い切られないように。ADR-0010）
+    console.error("[api/stripe/webhook]", error);
     return new Response("bad_signature", { status: 400 });
   }
 
