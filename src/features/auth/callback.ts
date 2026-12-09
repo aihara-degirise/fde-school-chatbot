@@ -1,10 +1,11 @@
 import { getServerEnv } from "@/env";
+import { reportError } from "@/lib/report-error";
 import type { LoginErrorCode } from "./constants";
 import { isAllowedEmail } from "./email";
 import { createAuthClientFromCookies } from "./session";
 
 const logError = (error: unknown) => {
-  console.error("[auth/callback]", error);
+  reportError("auth/callback", error);
 };
 
 /**

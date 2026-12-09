@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LOGIN_PATH } from "@/features/auth/constants";
 import { getCurrentUser } from "@/features/auth/session";
+import { reportError } from "@/lib/report-error";
 import {
   getStripe,
   getStripePriceId,
@@ -18,7 +19,7 @@ import { PLAN_PATH, type PlanErrorCode } from "./constants";
 import { hasLiveSubscription } from "./plan";
 
 const logError = (error: unknown) => {
-  console.error("[billing]", error);
+  reportError("billing", error);
 };
 
 /** Server Action の Origin（Next.js が Host と一致するか確かめている）。Stripe から戻る先に使う */

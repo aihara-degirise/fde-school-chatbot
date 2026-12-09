@@ -2,7 +2,7 @@
 
 ## 構成
 
-Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問は 1 日の回数（無料 10 回・有料 200 回）で制限し、有料プランは Stripe で支払う（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
+Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問は 1 日の回数（無料 10 回・有料 200 回）で制限し、有料プランは Stripe で支払う（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。サーバーとブラウザのエラーは Sentry に送る（ブラウザからは自分のサーバー経由。[ADR-0010](decisions/0010-sentry-error-monitoring.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
@@ -22,13 +22,22 @@ supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
 └── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
 src/
-├── env.ts                    # サーバー専用の環境変数（zod）。process.env はここでだけ読む
+├── env.ts                    # サーバー専用の環境変数（zod）。process.env はここと env.public.ts でだけ読む
+├── env.public.ts             # ブラウザにも出してよい値（NEXT_PUBLIC_SENTRY_DSN だけ。ADR-0010）
+├── instrumentation.ts        # サーバー（Node・Edge）の Sentry の開始と、catch されなかったエラーの送信（onRequestError）
+├── instrumentation-client.ts # ブラウザの Sentry の開始（tunnel 経由で送る）
 ├── proxy.ts                  # 全リクエストの前でセッションを確かめ・更新し、未ログインを /login（API は 401）に振り分ける
 ├── lib/
 │   ├── supabase.ts           # サーバー専用の Supabase クライアント（DB は secret key、ログインは publishable key ＋ Cookie）
 │   ├── gemini.ts             # サーバー専用の Gemini のプロバイダ（社内のキー中継）。回答と埋め込みで共用
 │   ├── stripe.ts             # サーバー専用の Stripe のクライアント（getStripe・isStripeConfigured）
-│   └── database.types.ts     # テーブルの型（supabase gen types と同じ形）
+│   ├── database.types.ts     # テーブルの型（supabase gen types と同じ形）
+│   ├── report-error.ts       # reportError：catch したエラーをログに残し Sentry にも送る（中断は送らない）
+│   └── sentry/               # Sentry の設定（ADR-0010）
+│       ├── options.ts        # サーバー・Edge・ブラウザ共通の設定（DSN・トレースの割合・dataCollection）
+│       ├── scrub.ts          # 送る前に個人情報を消す（ユーザーは id だけ、Cookie・本文・クエリ・メールアドレス・発言の値）
+│       ├── server.ts         # Node.js の Sentry（serveTunnelIntegration でブラウザからのイベントを受けて転送）
+│       └── edge.ts           # Edge Runtime の Sentry
 ├── app/
 │   ├── layout.tsx            # <html lang="ja">、metadata、viewport（モバイル設定）
 │   ├── page.tsx              # /：会話 ID を採番して /c/[id] へ移る
@@ -38,6 +47,7 @@ src/
 │   ├── login/page.tsx        # ログイン画面（?error= の案内。ログイン済みなら proxy が / に移す）
 │   ├── auth/callback/route.ts # Google から戻る所：コードをセッションに替え、ドメインを確かめる
 │   ├── globals.css           # Tailwind v4 とデザイントークン（CSS 変数 → @theme）
+│   ├── global-error.tsx      # どこでも拾えなかったエラーの画面（Client。ブラウザのエラーを Sentry に送る）
 │   ├── api/chat/route.ts     # 回数を数え、発言を保存し、社内資料を検索し、Gemini を呼び、UI メッセージストリームで返す
 │   └── api/stripe/webhook/route.ts # Stripe の Webhook：署名を確かめ、顧客の契約を読み直して subscriptions に写す
 └── features/
@@ -123,7 +133,7 @@ Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の�
 
 ## 設計上の制約
 
-- `"use client"` は `features/chat/components/chat.tsx` 以下（と `use-chat.ts`）と `features/auth/components/pending-submit-button.tsx` だけ。ヘッダー（app-shell.tsx）・一覧・ページ・ログイン画面は Server Component のまま。
+- `"use client"` は `features/chat/components/chat.tsx` 以下（と `use-chat.ts`）と `features/auth/components/pending-submit-button.tsx`、`app/global-error.tsx` だけ。ヘッダー（app-shell.tsx）・一覧・ページ・ログイン画面は Server Component のまま。
 - 画面側のコンポーネントは `use-chat.ts` の戻り値（`messages` / `isReplying` / `isWaiting` / `errorMessage` / `send`）だけに依存させる。ai-sdk の型（`UIMessage`）は、ページから `<Chat>` に保存済みの発言を渡すところだけで使う。
 - `src/env.ts`・`src/lib/supabase.ts`・`src/lib/stripe.ts`・`features/billing/`（components・constants.ts・plan.ts 以外）・`features/chat/chat-store.ts`・`features/chat/prompt.ts`・`features/knowledge/*`・`features/ontology/*`・`api/chat/route.ts` はサーバー専用。クライアントから import しない。Supabase の DB を呼ぶのは `chat-store.ts`・`knowledge-store.ts`・`billing-store.ts` だけ。Stripe を呼ぶのは `features/billing/` と `api/stripe/webhook/route.ts` だけ。Supabase Auth を呼ぶのは `features/auth/`（components 以外はサーバー専用）だけ。
 - ログインの確認は 2 段：proxy.ts は入口の振り分け（Cookie の更新も）。守りはページ・API の `getCurrentUser()` と、`chat-store.ts` の `user_id` での絞り込み。会話を読み書きする関数は必ず userId を受け取る。
@@ -134,13 +144,15 @@ Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の�
 - ログイン後の戻り先は `/` に固定する（`?next=` を受けない。外のサイトに飛ばされないように）。
 - knowledge/ を直しても、`pnpm rag:ingest` を実行するまで検索には反映されない（DB の写しを丸ごと入れ替える）。オントロジーは `pnpm rag:ontology` で作り直す（古いままだと graph.test.ts が落ちる）。
 - `cacheComponents` が有効なので、DB を読む部分・`params` を使う部分は `<Suspense>` の中に置く（外側のヘッダーは静的に配信される）。
-- エラーの中身はサーバーのログ（`console.error`）にだけ出す。レスポンス・画面にはエラーコード・日本語の案内だけを出す。
+- エラーの中身はサーバーのログと Sentry にだけ出す。catch したエラーは `reportError(<場所>, error)` で残す（`console.error` を直接書かない）。レスポンス・画面にはエラーコード・日本語の案内だけを出す。
+- Sentry には個人情報を送らない（ADR-0010）：`dataCollection` で集めず、`scrub.ts` で送る前にも消す。ユーザーは `getCurrentUser()` が id だけを付ける。リプレイは使わない。
+- ブラウザの Sentry は同じオリジンの tunnel（DSN から決まるパス）に送り、`serveTunnelIntegration` がアプリ（proxy.ts）より前で受けて Sentry に転送する。
 - 「新しい会話」のリンクは `prefetch={false}`（開くたびに新しい ID を採番するため、先読みの結果を使い回さない）。一覧の会話へのリンクも `prefetch={false}`（全件の先読みで DB を読みに行かない。開くときに最新を読む）。
 - モバイル：高さは `h-dvh`、viewport は `interactiveWidget: "resizes-content"`（キーボードで入力欄が隠れない）と `viewportFit: "cover"` + `env(safe-area-inset-*)`。入力欄の文字は 16px 以上（iOS の自動ズーム防止）。
 
 ## 環境変数
 
-`.env.local` に置く（`.env.example` を写す）。`NEXT_PUBLIC_` は付けない。
+`.env.local` に置く（`.env.example` を写す）。`NEXT_PUBLIC_` は付けない（例外は Sentry の DSN だけ。ADR-0010）。
 
 | 変数                       | 必須   | 意味                                                                                                                                                              |
 | -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -154,3 +166,9 @@ Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の�
 | `STRIPE_SECRET_KEY`        | いいえ | Stripe の secret key（開発中は `sk_test_...`）。サーバー専用。無ければプランの画面に申し込みのボタンを出さない（回数の制限は動く）                                |
 | `STRIPE_PRICE_ID`          | いいえ | 有料プラン（月額）の Price ID（`price_...`）。`STRIPE_SECRET_KEY` とそろって初めて申し込める                                                                      |
 | `STRIPE_WEBHOOK_SECRET`    | いいえ | Webhook の署名の秘密（`whsec_...`）。無ければ Webhook は 500 を返し、プランが切り替わらない                                                                       |
+| `NEXT_PUBLIC_SENTRY_DSN`   | いいえ | Sentry の DSN。ブラウザにも埋め込まれる（秘密ではない。`src/env.public.ts` で読む）。無ければ Sentry に何も送らない                                               |
+
+本番ビルドでソースマップを Sentry に送るときだけ、ビルドの環境に次を置く（Sentry のビルドプラグインが読む。アプリのコードでは読まない。無ければ送らない）：
+
+- `SENTRY_AUTH_TOKEN`：Sentry の Organization Token。秘密。`.env*` にもコミットしない
+- `SENTRY_ORG`・`SENTRY_PROJECT`：Sentry の組織とプロジェクトの slug

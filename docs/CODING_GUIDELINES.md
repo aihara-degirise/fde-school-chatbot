@@ -21,7 +21,7 @@ Biome で機械的に直るもの（整形、import の順番など）はここ�
 ## 禁止事項
 
 - 新しいライブラリを無断で追加しない（conventions/libraries.md に無いものは確認し、採用したら ADR に書く）
-- Supabase・Gemini（社内のキー中継）・Stripe 以外の外部 API を足さない（足すなら ADR を書いてから）。Supabase の DB は `src/features/chat/chat-store.ts`・`src/features/knowledge/knowledge-store.ts`・`src/features/billing/billing-store.ts` から、Supabase Auth は `src/features/auth/` から、Stripe は `src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ呼ぶ。`process.env` は `src/env.ts` でだけ読む
+- Supabase・Gemini（社内のキー中継）・Stripe・Sentry 以外の外部 API を足さない（足すなら ADR を書いてから）。Supabase の DB は `src/features/chat/chat-store.ts`・`src/features/knowledge/knowledge-store.ts`・`src/features/billing/billing-store.ts` から、Supabase Auth は `src/features/auth/` から、Stripe は `src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ呼ぶ。`process.env` は `src/env.ts` でだけ読む（ブラウザに出してよい Sentry の DSN だけは `src/env.public.ts`。Next.js が実行環境を知らせる `NEXT_RUNTIME` は `src/instrumentation.ts` で読む。ADR-0010）。catch したエラーは `console.error` ではなく `reportError(<場所>, error)` で残す
 - コメントアウトしたコードを残さない
 - テストを削除・skip して通さない
 

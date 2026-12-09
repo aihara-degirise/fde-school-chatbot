@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getServerEnv } from "@/env";
+import { reportError } from "@/lib/report-error";
 import { createSupabaseAuthClient } from "@/lib/supabase";
 import { isAllowedEmail } from "./email";
 
@@ -42,7 +43,7 @@ export async function updateSession(request: NextRequest): Promise<{
     return { response, isSignedIn };
   } catch (error) {
     // Supabase の設定が無い・つながらないときは、ログインしていないものとして扱う
-    console.error("[proxy]", error);
+    reportError("proxy", error);
     return { response, isSignedIn: false };
   }
 }

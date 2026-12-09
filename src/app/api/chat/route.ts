@@ -32,14 +32,15 @@ import {
   RETRIEVAL_TIMEOUT_MS,
   retrieveWithOntology,
 } from "@/features/knowledge/retrieve";
+import { reportError } from "@/lib/report-error";
 
 /** 本文はエラーコードだけにする（useChat は本文を error.message にする） */
 const errorResponse = (code: ChatErrorCode, status: number) =>
   new Response(code, { status });
 
-/** 中身はサーバーのログにだけ残す。画面には出さない */
+/** 中身はサーバーのログと Sentry にだけ残す。画面には出さない */
 const logError = (error: unknown) => {
-  console.error("[api/chat]", error);
+  reportError("api/chat", error);
 };
 
 /** クライアントは会話の ID と新しい発言 1 件だけを送る（過去の発言は DB から読む） */

@@ -3,12 +3,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getServerEnv } from "@/env";
+import { reportError } from "@/lib/report-error";
 import { AUTH_CALLBACK_PATH, LOGIN_PATH } from "./constants";
 import { toHostedDomainHint } from "./email";
 import { createAuthClientFromCookies } from "./session";
 
 const logError = (error: unknown) => {
-  console.error("[auth]", error);
+  reportError("auth", error);
 };
 
 /**

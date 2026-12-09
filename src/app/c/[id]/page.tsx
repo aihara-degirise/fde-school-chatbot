@@ -13,6 +13,7 @@ import {
 import { AppShell, LoadingNotice } from "@/features/chat/components/app-shell";
 import { Chat } from "@/features/chat/components/chat";
 import { StorageErrorNotice } from "@/features/chat/components/storage-error-notice";
+import { reportError } from "@/lib/report-error";
 
 /**
  * 自分の会話を DB から読んで、続きから話せる画面にする。まだ発言が無い ID は新しい会話。
@@ -27,7 +28,7 @@ async function ConversationChat({ id }: { id: string }) {
   // 回数は読めなくても会話は出す（表示しないだけ。送信のときにサーバーが数える）
   const usagePromise = getQuestionUsage(user.id).catch(
     (error: unknown): QuestionUsage | null => {
-      console.error("[c/[id]]", error);
+      reportError("c/[id]", error);
       return null;
     },
   );
@@ -37,7 +38,7 @@ async function ConversationChat({ id }: { id: string }) {
     initialMessages = await loadMessages(id, user.id);
   } catch (error) {
     if (!(error instanceof ConversationNotOwnedError)) {
-      console.error("[c/[id]]", error);
+      reportError("c/[id]", error);
       return <StorageErrorNotice />;
     }
     initialMessages = "not-owned";

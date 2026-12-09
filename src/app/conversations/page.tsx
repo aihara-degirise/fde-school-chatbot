@@ -10,6 +10,7 @@ import {
 import { AppShell, LoadingNotice } from "@/features/chat/components/app-shell";
 import { ConversationList } from "@/features/chat/components/conversation-list";
 import { StorageErrorNotice } from "@/features/chat/components/storage-error-notice";
+import { reportError } from "@/lib/report-error";
 
 export const metadata: Metadata = {
   title: "会話の履歴 | 社内ヘルプチャット | サンプル商事",
@@ -24,7 +25,7 @@ async function Conversations() {
   try {
     conversations = await listConversations(user.id);
   } catch (error) {
-    console.error("[conversations]", error);
+    reportError("conversations", error);
     return <StorageErrorNotice />;
   }
   return <ConversationList conversations={conversations} />;
