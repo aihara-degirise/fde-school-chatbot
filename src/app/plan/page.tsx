@@ -18,6 +18,7 @@ import {
 } from "@/features/billing/plan";
 import { AppShell, LoadingNotice } from "@/features/chat/components/app-shell";
 import { StorageErrorNotice } from "@/features/chat/components/storage-error-notice";
+import { reportError } from "@/lib/report-error";
 import { isStripeConfigured } from "@/lib/stripe";
 
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ async function Plan({
       getSubscriptionStatus(user.id),
     ]);
   } catch (loadError) {
-    console.error("[plan]", loadError);
+    reportError("plan", loadError);
     return <StorageErrorNotice />;
   }
   return (

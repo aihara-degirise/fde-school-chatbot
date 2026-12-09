@@ -5,7 +5,8 @@ lint・型・テストの失敗はツールが見るので、ここでは**ツ�
 
 ## セキュリティ
 
-- Supabase・Gemini（社内のキー中継）・Stripe 以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（docs/decisions/0003-supabase-conversation-history.md、docs/decisions/0006-gemini-chat-model.md、docs/decisions/0009-stripe-plans-daily-quota.md）。
+- Supabase・Gemini（社内のキー中継）・Stripe・Sentry 以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（例外は `src/env.public.ts` の Sentry の DSN だけ）（docs/decisions/0003-supabase-conversation-history.md、docs/decisions/0006-gemini-chat-model.md、docs/decisions/0009-stripe-plans-daily-quota.md、docs/decisions/0010-sentry-error-monitoring.md）。
+- Sentry に個人情報（質問・回答・メールアドレス・Cookie）が送られないか。catch したエラーを `reportError` で残しているか（docs/decisions/0010-sentry-error-monitoring.md）。
 - プランを Webhook 以外（戻ってきた URL・クライアントの値）で切り替えていないか。Webhook の署名を確かめているか。
 - Supabase をクライアントのコードから import していないか。テーブルを変えたなら、マイグレーション・docs/DATA_MODEL.md・`src/lib/database.types.ts` がそろっているか。
 - エラーの中身（キー・API の応答本文）がレスポンスや画面に出ていないか。

@@ -5,12 +5,13 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（Lv.6：プランと 1 日の質問回数の制限、Stripe の有料プランを入れた。ブランチ feat/plans-and-quota）
-- 次にやること：ユーザーの対応待ちの Stripe の設定（テストモードのキー・Price・Webhook）とマイグレーション 20261208000000 の適用、実際の決済での確認。Google ログインの設定も引き続き対応待ち。その後「未着手」の E2E
+- 今やっていること：なし（Sentry でエラーの監視を入れた。ブランチ feat/sentry。ADR-0010）
+- 次にやること：ユーザーの対応待ちの Sentry のプロジェクト作成と DSN の設定、Stripe の設定（テストモードのキー・Price・Webhook）とマイグレーション 20261208000000 の適用、実際の決済での確認。Google ログインの設定も引き続き対応待ち。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
 
+- Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook も Sentry に送る（誰でも送れるので、多ければ送らないようにする）。
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
 - 回答のモデルは Gemini の `gemini-4-hydrogen`（thinkingLevel low。`GEMINI_CHAT_MODEL` で差し替え）。回答と埋め込みが同じ社内のキー中継に依存するので、中継が止まるとチャットは答えられない（`unauthorized`・通信エラーの案内になる）。
@@ -32,6 +33,14 @@
 ---
 
 ## ログ
+
+### 2026-12-09（Sentry でエラーの監視）
+
+- PRD のスコープ外（外部サービス）に Sentry を加えた（ユーザーと合意。サーバー＋ブラウザ、エラー＋トレース 10%、リプレイなし。ADR-0010）
+- `@sentry/nextjs` 11.24：`src/instrumentation.ts`（Node・Edge と onRequestError）、`src/instrumentation-client.ts`（ブラウザ。`tunnel: true`）、`src/lib/sentry/`（共通の設定・個人情報の消去・`serveTunnelIntegration`）、`app/global-error.tsx`
+- v11 の変更点：`withSentryConfig` は `@sentry/nextjs/config` から import する。`sendDefaultPii` は無く `dataCollection` で項目ごとに決める。トレースは span ごとに送られ、`beforeSendTransaction` は呼ばれない（`beforeSendSpan` を使う）。tunnel は `tunnelRoute` ではなく、ブラウザの `tunnel: true` とサーバーの `serveTunnelIntegration()`
+- DSN だけは `NEXT_PUBLIC_SENTRY_DSN`（`src/env.public.ts` で読む。唯一の例外）。`console.error` していた所は `reportError(<場所>, error)` に置き換えた
+- 手元の偽の受け口に DSN を向けて確認：ログインしていなくても tunnel が届く（proxy.ts より前で受ける）、Cookie は転送されない、ブラウザ・サーバー・描画のエラーが届き、メールアドレス・本文・Cookie は消えている。**本物の Sentry での確認はまだ**（DSN が要る）
 
 ### 2026-12-09（Stripe の設定スクリプト）
 

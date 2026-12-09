@@ -13,6 +13,8 @@
 
 ## ユーザーの対応待ち
 
+- [ ] Sentry の設定（ADR-0010）：① Sentry で Next.js のプロジェクトを作る ② Project Settings → Client Keys の DSN を `.env.local`（と本番の環境変数）の `NEXT_PUBLIC_SENTRY_DSN` に入れる ③ ソースマップを送るなら、本番のビルドの環境に `SENTRY_AUTH_TOKEN`（Organization Token）・`SENTRY_ORG`・`SENTRY_PROJECT` を置く（コミットしない） ④ `pnpm dev` で、ブラウザのエラーとサーバーのエラーが Sentry に届き、メールアドレス・質問の文面が入っていないことを確かめる
+
 - [ ] Stripe の設定（ADR-0009）：① `stripe login`（ブラウザで承認。または .env.local に `STRIPE_SECRET_KEY`＝テストモードの `sk_test_...` を入れる） ② `pnpm stripe:setup -- --amount <月額の円>` を実行する（テストモードに Price と Customer Portal を作り、`STRIPE_PRICE_ID`・`STRIPE_WEBHOOK_SECRET` を .env.local に書く） ③ `STRIPE_SECRET_KEY` がまだなら、ダッシュボード（テストモード）の Developers → API keys の Secret key を入れる ④ `pnpm supabase db push --remote` でマイグレーション（20261208000000_add_plans_and_usage.sql）を適用する ⑤ `pnpm dev` と `pnpm stripe:listen` を動かし、無料プランで 11 回目が断られる → テストカード（4242 4242 4242 4242）で申し込み → 有料プランに変わる → 契約の管理から解約 → 無料プランに戻る、を確認する。本番は ADR-0009 の「影響」のとおりダッシュボードで Webhook を登録する
 
 - [ ] Google ログインの設定（ADR-0008）：① Google Cloud で OAuth クライアント（ウェブ アプリケーション）を作り、承認済みのリダイレクト URI に `https://<project>.supabase.co/auth/v1/callback` を入れる ② Supabase のダッシュボードの Authentication → Sign In / Providers で Google を有効にし、Client ID と Secret を入れる ③ Authentication → URL Configuration の Redirect URLs に `http://localhost:3000/auth/callback`（本番の URL も）を足す ④ `.env.local` に `SUPABASE_PUBLISHABLE_KEY` と `ALLOWED_EMAIL_DOMAINS` を入れる ⑤ `pnpm supabase db push --remote` でマイグレーション（20261207000000_add_user_to_conversations.sql）を適用する。その後、ログイン → 送信 → 一覧 → ログアウト、許可していないドメインのアカウントで断られることを確認する
@@ -21,6 +23,7 @@
 
 ## 完了
 
+- [x] Sentry でサーバーとブラウザのエラー（とトレースの 10%）を監視する。ブラウザからは tunnel 経由、個人情報は送らない（2026-12-09）
 - [x] Lv.6：プラン（無料 1 日 10 回・有料 1 日 200 回）と質問回数の制限、Stripe の有料プラン（Checkout・Customer Portal・Webhook）（2026-12-08）
 - [x] Lv.5：Google ログイン（Supabase Auth）と、ユーザーごとの会話の履歴（許可するドメインだけ。既存の会話は残して非表示）（2026-12-07）
 - [x] 開発環境の整備（pnpm・Biome・Vitest・lefthook・AGENTS.md / docs）（2026-12-03）

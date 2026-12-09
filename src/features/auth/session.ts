@@ -1,7 +1,9 @@
+import * as Sentry from "@sentry/nextjs";
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { getServerEnv } from "@/env";
+import { reportError } from "@/lib/report-error";
 import { createSupabaseAuthClient } from "@/lib/supabase";
 import { isAllowedEmail } from "./email";
 
@@ -49,12 +51,14 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     ) {
       return null;
     }
+    // Sentry には id だけを付ける（メールアドレスは送らない。ADR-0010）
+    Sentry.setUser({ id: sub });
     return { id: sub, email };
   } catch (error) {
     // 事前描画で cookies() が止められたときなど、Next.js 自身のエラーは握りつぶさない
     unstable_rethrow(error);
     // Supabase の設定が無い・つながらないときは、ログインしていないものとして扱う
-    console.error("[auth]", error);
+    reportError("auth", error);
     return null;
   }
 });

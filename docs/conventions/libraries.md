@@ -29,6 +29,7 @@
 | DB のマイグレーション・型生成              | `supabase`（Supabase CLI。`pnpm supabase ...`）                                                         | 導入済み |
 | AI エージェント・ツール・RAG・ワークフロー | `@mastra/core`（ai-sdk だけで足りない機能が必要になったら。ADR-0002）                                   | 必要時   |
 | 決済（有料プランの申し込み・契約の管理）   | `stripe`（Stripe Checkout・Customer Portal・Webhook。サーバーからだけ。ADR-0009）                       | 導入済み |
+| エラーの監視・トレース                     | `@sentry/nextjs`（サーバーとブラウザ。ブラウザからは tunnel 経由。ADR-0010）                            | 導入済み |
 | E2E テスト                                 | `@playwright/test`                                                                                      | 必要時   |
 | 埋め込み（RAG）                            | `@ai-sdk/google`（Gemini Embedding 2。ADR-0005）                                                        | 導入済み |
 | TypeScript のスクリプトの実行              | `tsx`（`pnpm rag:ingest`・`pnpm eval:rag`。ADR-0005）                                                   | 導入済み |

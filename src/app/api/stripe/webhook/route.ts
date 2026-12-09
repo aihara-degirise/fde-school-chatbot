@@ -4,11 +4,12 @@ import {
   getEventCustomerId,
   syncCustomerSubscription,
 } from "@/features/billing/webhook";
+import { reportError } from "@/lib/report-error";
 import { getStripe } from "@/lib/stripe";
 
-/** 中身はサーバーのログにだけ残す。応答は短いコードだけにする */
+/** 中身はサーバーのログと Sentry にだけ残す。応答は短いコードだけにする */
 const logError = (error: unknown) => {
-  console.error("[api/stripe/webhook]", error);
+  reportError("api/stripe/webhook", error);
 };
 
 /**

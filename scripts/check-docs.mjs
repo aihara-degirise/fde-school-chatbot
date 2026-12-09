@@ -123,8 +123,9 @@ for (const [file, text] of allDocs) {
   }
 }
 
-// 4c. src/env.ts の環境変数と docs/ARCHITECTURE.md の表が一致しているか
-const envTs = read("src/env.ts");
+// 4c. src/env.ts・src/env.public.ts の環境変数と docs/ARCHITECTURE.md の表が一致しているか
+// ブラウザにも出す値は src/env.public.ts（ADR-0010）
+const envTs = read("src/env.ts") + (read("src/env.public.ts") ?? "");
 const arch = read("docs/ARCHITECTURE.md");
 if (envTs && arch) {
   const inEnv = new Set(
