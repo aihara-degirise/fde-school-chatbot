@@ -101,7 +101,7 @@ docs 全体の索引は docs/README.md。
 - 外部サービスは Supabase・Gemini（回答と埋め込み。社内のキー中継経由）・Stripe（決済）・Sentry（エラーの監視）だけ（どれもサーバーから呼ぶ。ブラウザの Sentry も自分のサーバーの tunnel 経由で送る。Supabase の DB は `src/features/chat/chat-store.ts`・`src/features/knowledge/knowledge-store.ts`・`src/features/billing/billing-store.ts` から、Supabase Auth は `src/features/auth/` から、Stripe は `src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ）。プランを切り替えるのは署名を確かめた Webhook だけ。会話を読み書きする所では必ず `getCurrentUser()` で本人を確かめ、その id を渡す（proxy.ts だけに頼らない）。キーは `src/env.ts` でだけ読み（本番は Secret Manager から Cloud Run の環境変数で渡る。平文の `--set-env-vars` で渡さない。ADR-0012）、`NEXT_PUBLIC_` を付けない（例外は Sentry の DSN だけで、`src/env.public.ts` で読む。docs/decisions/0010-sentry-error-monitoring.md）。新しい外部 API は ADR を書いてから。
 - catch したエラーは `reportError(<場所>, error)`（`src/lib/report-error.ts`）で残す（ログと Sentry）。Sentry に個人情報（質問・回答・メールアドレス・Cookie）を送らない。送る中身を変えるときは `src/lib/sentry/scrub.ts` とそのテストを直す。
 - テーブルを変えるときは `supabase/migrations/` にマイグレーションを足し、docs/DATA_MODEL.md と `src/lib/database.types.ts` も直す。
-- 自分の URL を組み立てるのに `request.url` を使わない（standalone では 0.0.0.0:8080 になる。リダイレクトは相対パスにする。ADR-0012）。
+- 戻り先や絶対 URL を組み立てるのに `request.url` のホスト・オリジン（`url.origin` など）を使わない（standalone では 0.0.0.0:8080 になる。リダイレクトは相対パスにする。ADR-0012）。パスとクエリを読むのはよい。
 - エラーの中身（キー・API の応答）を画面に出さない。サーバーはエラーコードだけを返し、画面は日本語の案内に置き換える。
 - ユーザー入力はテキストとして表示する。`dangerouslySetInnerHTML` を使わない。
 - 日本語入力の変換確定の Enter で送信しない（`isComposing` を見る）。

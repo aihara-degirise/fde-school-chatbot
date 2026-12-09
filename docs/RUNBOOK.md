@@ -141,8 +141,11 @@ S1・S2 は対応を始めてから 30 分以内に、下の「[案内文のひ�
 
 ```bash
 pbpaste | gcloud secrets versions add <名前> --data-file=-   # 例：GEMINI_API_KEY
-gcloud run services update helpchat --region asia-northeast1 --update-secrets <名前>=<名前>:latest   # 新しいリビジョンを出して反映する
+gcloud run services update helpchat --region asia-northeast1 --update-labels rotated=$(date +%Y%m%d%H%M)   # 設定を変えて新しいリビジョンを出し、latest を読み直させる
+gcloud run revisions list --service helpchat --region asia-northeast1 --limit 2   # 新しいリビジョンが出て、通信が向いていることを確かめる
 ```
+
+`--update-secrets <名前>=<名前>:latest` だけでは設定が変わらず、新しいリビジョンが出ないことがある（もう `latest` を指しているため）。ラベルを変えて必ず出す。
 
 確かめたら、古い版を無効にする（`gcloud secrets versions disable <版> --secret <名前>`）。元のサービス（Supabase・Stripe など）でも古いキーを取り消す。
 
