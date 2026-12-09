@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { STRIPE_WEBHOOK_EVENTS } from "./constants";
 import { isTestModeKey, parseAmountYen, setEnvValue } from "./stripe-setup";
 
 describe("isTestModeKey", () => {
@@ -55,5 +58,15 @@ describe("setEnvValue", () => {
     expect(
       setEnvValue("MY_STRIPE_PRICE_ID=x\n", "STRIPE_PRICE_ID", "price_1"),
     ).toBe("MY_STRIPE_PRICE_ID=x\nSTRIPE_PRICE_ID=price_1\n");
+  });
+});
+
+describe("pnpm stripe:listen", () => {
+  it("Webhook で受け取るイベントだけを転送する（新しい Stripe CLI は --events が要る）", () => {
+    const pkg = JSON.parse(
+      readFileSync(join(import.meta.dirname, "../../../package.json"), "utf8"),
+    ) as { scripts: Record<string, string> };
+    const events = pkg.scripts["stripe:listen"].match(/--events (\S+)/)?.[1];
+    expect(events?.split(",")).toEqual([...STRIPE_WEBHOOK_EVENTS]);
   });
 });

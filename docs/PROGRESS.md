@@ -36,6 +36,7 @@
 ### 2026-12-09（Stripe の設定スクリプト）
 
 - `pnpm stripe:setup`（Stripe CLI でテストモードに Price・Customer Portal を作り、.env.local に `STRIPE_PRICE_ID`・`STRIPE_WEBHOOK_SECRET` を書く。何度実行しても増やさない。live のキーなら止まる）と `pnpm stripe:listen` を足した
+- 新しい Stripe CLI（1.56）は `stripe listen` に `--events` が必須だった。`stripe:listen` と `stripe:setup`（`--print-secret`）に、Webhook で扱うイベント（`STRIPE_WEBHOOK_EVENTS`）を渡すようにした
 - 単体テストは純粋関数（キーの判定・金額・.env の書き換え）だけ。**スクリプトを実際の Stripe で実行するのはまだ**（Stripe CLI にログインしていない。ユーザーが実行する）
 
 ### 2026-12-08（Lv.6 プランと質問回数）
