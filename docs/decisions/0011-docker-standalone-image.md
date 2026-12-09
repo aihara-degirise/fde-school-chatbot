@@ -36,6 +36,7 @@
 
 - イメージは `docker buildx build -t fde-school-chatbot .`、手元で動かすのは `docker run --rm -p 8080:8080 --env-file .env.local fde-school-chatbot`。
 - 手元で `http://localhost:8080` から Google ログインを試すときは、Supabase の Redirect URLs に `http://localhost:8080/auth/callback` を足す（ADR-0008）。
+- Cloud Run は linux/amd64 しか動かせない。Apple シリコンの Mac で Cloud Run 用に作るときは `--platform linux/amd64` を付ける（ADR-0012）。
 - pnpm の版を上げたら Dockerfile の `pnpm@<版>` も上げる。Node のメジャーを上げたら `NODE_VERSION` も上げる。
 - 実行時に `fs` で読むファイルを足したら、イメージの中で読めるかを確かめる（漏れていたら `outputFileTracingIncludes`）。
 - `.dockerignore` で docs/・eval/・supabase/ を除いている。ビルドにそれらが要るようになったら外す。

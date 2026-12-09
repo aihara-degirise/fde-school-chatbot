@@ -9,7 +9,6 @@
 
 ## 未着手（優先度順）
 
-- [ ] Google Cloud への移行 ②：Cloud Run に置き、キーは Secret Manager から渡す（置き場所の ADR を書き、RUNBOOK を直す） — 完了条件：Cloud Run の URL でログイン → 質問 → 履歴が動き、キーが環境変数の平文に無い。Supabase の Redirect URLs・Stripe の Webhook の送り先を Cloud Run の URL にする
 - [ ] Google Cloud への移行 ③：回答と埋め込みを Vertex AI に移す（`@ai-sdk/google-vertex`、ADR） — 完了条件：Cloud Run のサービスアカウントで動き `GEMINI_API_KEY` が要らない。埋め込みの次元を確かめ、`pnpm eval:rag` で移す前と比べる。社内のキー中継に Cloud Run から届かないなら ② と同時に出す
 - [ ] Google Cloud への移行 ④：GitHub Actions で main へのマージからビルド・公開する（Workload Identity Federation、Artifact Registry） — 完了条件：main にマージすると Cloud Run に新しい版が出る。JSON のキーを GitHub に置かない
 - [ ] E2E テスト（Playwright）を入れる — 完了条件：送信→AI の返事（/api/chat をモック）、FAQ ボタン、エラーの案内、会話の一覧・続きの表示、モバイル幅の表示を E2E で確認できる
@@ -28,6 +27,7 @@
 
 ## 完了
 
+- [x] Google Cloud への移行 ②：Cloud Run（東京）に公開し、キーは Secret Manager から渡す。Stripe（サンドボックス）の Webhook も Cloud Run に向けた（ADR-0012）（2026-12-09）
 - [x] Google Cloud への移行 ①：本番用の Docker イメージ（standalone 出力。ADR-0011）（2026-12-09）
 - [x] 運用手順書（docs/RUNBOOK.md）を作った（2026-12-09）
 - [x] Sentry でサーバーとブラウザのエラー（とトレースの 10%）を監視する。ブラウザからは tunnel 経由、個人情報は送らない（2026-12-09）
