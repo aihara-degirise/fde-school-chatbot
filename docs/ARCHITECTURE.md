@@ -16,7 +16,8 @@ eval/                         # 評価用データ（アプリからは読まな
 scripts/
 ├── rag-ingest.mts            # pnpm rag:ingest：knowledge/ を分けて埋め込み、knowledge_chunks を入れ替える
 ├── rag-ontology.mts          # pnpm rag:ontology：knowledge/ と knowledge/ontology/ から graph.generated.json を作る
-└── rag-eval.mts              # pnpm eval:rag：質問集で検索と回答を測る
+├── rag-eval.mts              # pnpm eval:rag：質問集で検索と回答を測る
+└── stripe-setup.mts          # pnpm stripe:setup：Stripe CLI でテストモードに Price・Customer Portal を作り、.env.local に書く
 supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
 └── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
@@ -54,6 +55,7 @@ src/
         ├── billing-store.ts  # subscriptions・daily_usage の読み書き（consumeQuestion・getQuestionUsage など。Supabase を呼ぶ）
         ├── actions.ts        # Server Action：startCheckout（Checkout へ）・openBillingPortal（Portal へ）
         ├── webhook.ts        # Webhook のイベント → 顧客の契約を Stripe から読み直して写す
+        ├── stripe-setup.ts   # pnpm stripe:setup 用の純粋関数（テストモードのキーか・.env の書き換え）。アプリからは使わない
         └── components/       # plan-panel.tsx（Server）、quota-status.tsx（入力欄の下の「今日あと○回」）
     └── chat/                 # チャット機能。機能ごとにフォルダを分ける
         ├── chat-store.ts     # 会話の保存・読み込み（userId で絞る。Supabase を呼ぶのはここだけ。サーバー専用）

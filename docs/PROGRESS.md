@@ -33,6 +33,11 @@
 
 ## ログ
 
+### 2026-12-09（Stripe の設定スクリプト）
+
+- `pnpm stripe:setup`（Stripe CLI でテストモードに Price・Customer Portal を作り、.env.local に `STRIPE_PRICE_ID`・`STRIPE_WEBHOOK_SECRET` を書く。何度実行しても増やさない。live のキーなら止まる）と `pnpm stripe:listen` を足した
+- 単体テストは純粋関数（キーの判定・金額・.env の書き換え）だけ。**スクリプトを実際の Stripe で実行するのはまだ**（Stripe CLI にログインしていない。ユーザーが実行する）
+
 ### 2026-12-08（Lv.6 プランと質問回数）
 
 - PRD に Lv.6 を足した（Stripe はスコープ外だったので、ユーザーと合意してから。ADR-0009）。月額・日本時間 0 時で区切る・受け付けた時点で数える、をユーザーと決めた
