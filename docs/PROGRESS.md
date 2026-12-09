@@ -5,12 +5,13 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（本番用の Docker イメージを作った。ADR-0011）
-- 次にやること：Google Cloud への移行の続き（② Cloud Run ＋ Secret Manager → ③ Vertex AI → ④ GitHub Actions。docs/TASKS.md）。並行して ユーザーの対応待ちの Sentry のプロジェクト作成と DSN の設定、Stripe の設定（テストモードのキー・Price・Webhook）とマイグレーション 20261208000000 の適用、実際の決済での確認。Google ログインの設定も引き続き対応待ち。その後「未着手」の E2E
+- 今やっていること：なし（Cloud Run に公開し、キーを Secret Manager から渡すようにした。ADR-0012。本番の URL は docs/RUNBOOK.md）
+- 次にやること：Google Cloud への移行の続き（③ Vertex AI → ④ GitHub Actions。docs/TASKS.md）。並行して ユーザーの対応待ちの Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
 
+- 本番は Cloud Run（ADR-0012）。キーを Secret Manager で替えても、新しいリビジョンを出すまで反映されない。イメージは linux/amd64 で作る（OrbStack の `docker` で `--platform` が通らないときは `docker-buildx build` を直接使う）。standalone では `request.url` のホストが 0.0.0.0:8080 になるので、自分の URL を組み立てない（リダイレクトは相対パス）。
 - Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook は誰でも送れるので、ログにだけ残し Sentry には送らない。
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
@@ -33,6 +34,15 @@
 ---
 
 ## ログ
+
+### 2026-12-09（Cloud Run ＋ Secret Manager）
+
+- プロジェクト fde-school-517206 に請求先を紐付けた（請求先アカウントは 5 件が上限で、使っていない gen-lang-client-0772960571（直近 30 日の利用 0 件）の紐付けを外した）。Cloud Run・Secret Manager・Artifact Registry・IAM を有効にした
+- Artifact Registry（asia-northeast1/app）、専用のサービスアカウント helpchat-run（シークレットを読む権限だけ）、シークレット 5 つを作り、Cloud Run `helpchat` に公開した（ADR-0012、手順と作ったものは docs/RUNBOOK.md）
+- 直したもの：standalone では `request.url` が `https://0.0.0.0:8080/...` になり、Google ログインの後に 0.0.0.0 へ戻されていた。/auth/callback の戻り先を相対パスにし、テストを足した（proxy.ts のリダイレクトは Next.js が相対パスに直すので問題なし）
+- Stripe（サンドボックス）に本番の URL への Webhook を作り、署名の秘密を Secret Manager に入れた。署名つきのダミーのイベントで 200、署名違いで 400 を確かめた
+- 本番の URL でユーザーがログイン → 質問 → 履歴を確かめた（/api/chat は 200。社内のキー中継に Cloud Run から届く）
+- つまずき：OrbStack の `docker` が buildx プラグインを見つけられず `--platform` が通らない（`docker-buildx` を直接呼んだ）
 
 ### 2026-12-09（Docker のイメージ）
 
