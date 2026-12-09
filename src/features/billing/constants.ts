@@ -25,6 +25,19 @@ export const PLAN_PATH = "/plan";
 export const STRIPE_WEBHOOK_PATH = "/api/stripe/webhook";
 
 /**
+ * Webhook で受け取る Stripe のイベント（契約の状態が変わりうるもの）。
+ * package.json の `stripe:listen` の --events と同じにする（stripe-setup.test.ts が確かめる）
+ */
+export const STRIPE_WEBHOOK_EVENTS = [
+  "checkout.session.completed",
+  "customer.subscription.created",
+  "customer.subscription.updated",
+  "customer.subscription.deleted",
+  "customer.subscription.paused",
+  "customer.subscription.resumed",
+] as const;
+
+/**
  * プランの画面の `?checkout=` と `?error=` に付けるコード。中身（Stripe の応答）は画面に出さない。
  */
 export const PLAN_NOTICE_CODES = ["success", "canceled"] as const;

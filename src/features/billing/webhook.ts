@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { type SubscriptionState, saveSubscriptionState } from "./billing-store";
+import { STRIPE_WEBHOOK_EVENTS } from "./constants";
 import { planFromStatus } from "./plan";
 
 /**
@@ -8,14 +9,7 @@ import { planFromStatus } from "./plan";
  */
 
 /** 契約の状態が変わりうるイベント。これ以外は受け取っても何もしない */
-const HANDLED_EVENTS: ReadonlySet<string> = new Set([
-  "checkout.session.completed",
-  "customer.subscription.created",
-  "customer.subscription.updated",
-  "customer.subscription.deleted",
-  "customer.subscription.paused",
-  "customer.subscription.resumed",
-]);
+const HANDLED_EVENTS: ReadonlySet<string> = new Set(STRIPE_WEBHOOK_EVENTS);
 
 const toId = (value: string | { id: string } | null | undefined) =>
   typeof value === "string" ? value : (value?.id ?? null);

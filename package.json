@@ -14,7 +14,7 @@
     "rag:ontology": "tsx scripts/rag-ontology.mts",
     "eval:rag": "tsx --env-file=.env.local scripts/rag-eval.mts",
     "stripe:setup": "tsx --env-file=.env.local scripts/stripe-setup.mts",
-    "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook"
+    "stripe:listen": "stripe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed --forward-to localhost:3000/api/stripe/webhook"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.130",

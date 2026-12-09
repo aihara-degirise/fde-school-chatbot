@@ -8,6 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { getServerEnv } from "@/env";
+import { STRIPE_WEBHOOK_EVENTS } from "@/features/billing/constants";
 import {
   isTestModeKey,
   PRO_PRICE_LOOKUP_KEY,
@@ -144,7 +145,13 @@ if (portals.data[0]) {
 }
 
 // 3. ローカルの Webhook の署名の秘密（`stripe listen` が使うものと同じ）
-const webhookSecret = await stripe(["listen", "--print-secret"]);
+// 新しい Stripe CLI は listen にイベントの指定を求めるので、pnpm stripe:listen と同じものを渡す
+const webhookSecret = await stripe([
+  "listen",
+  "--events",
+  STRIPE_WEBHOOK_EVENTS.join(","),
+  "--print-secret",
+]);
 if (!webhookSecret.startsWith("whsec_")) {
   fail("Webhook の署名の秘密を取得できませんでした");
 }
