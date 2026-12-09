@@ -31,13 +31,17 @@ if (secretKey && !isTestModeKey(secretKey)) {
   );
 }
 
+// シェルに STRIPE_API_KEY があると CLI はそれを使うので、テストモードのキーでなければ渡さない
+const { STRIPE_API_KEY: inheritedKey, ...baseEnv } = process.env;
+const apiKey =
+  secretKey ??
+  (inheritedKey && isTestModeKey(inheritedKey) ? inheritedKey : undefined);
+
 /** Stripe CLI を実行する。キーはコマンドの引数ではなく環境変数で渡す（プロセスの一覧に出さない） */
 async function stripe(args: string[]): Promise<string> {
   try {
     const { stdout } = await run("stripe", args, {
-      env: secretKey
-        ? { ...process.env, STRIPE_API_KEY: secretKey }
-        : process.env,
+      env: apiKey ? { ...baseEnv, STRIPE_API_KEY: apiKey } : baseEnv,
     });
     return stdout.trim();
   } catch (error) {
