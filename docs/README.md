@@ -13,6 +13,7 @@ AI エージェントと人間の両方が読むプロジェクト文書。毎�
 | [CODING_GUIDELINES.md](CODING_GUIDELINES.md) | 命名・書き方・禁止事項・コミット                                     | コードを書くとき                               | 低         |
 | [WORKFLOW.md](WORKFLOW.md)                   | ブランチの切り方・名前・マージ方法・エージェントの権限               | ブランチを切る・マージする・push するとき      | 低         |
 | [TESTING.md](TESTING.md)                     | テスト方針・配置・実行方法                                           | テストを書くとき                               | 低         |
+| [RUNBOOK.md](RUNBOOK.md)                     | 本番の運用：目標（SLO）・監視・障害対応・リリース・定期の作業・費用  | 障害が起きたとき、リリースするとき、毎週・毎月 | 中         |
 | [conventions/](conventions/)                 | 領域ごとの判断基準（UI、表示速度、ライブラリ、レビュー）             | その領域を触るとき（AGENTS.md の目次から）     | 中         |
 | [decisions/](decisions/)                     | 設計判断の記録（ADR）。書式は [_template.md](decisions/_template.md) | 技術や方針の経緯を知りたいとき、判断したとき   | 判断のたび |
 
