@@ -118,6 +118,8 @@ pnpm build       # 本番ビルド
 pnpm rag:ingest  # knowledge/ の社内資料を取り込み直す（資料を直したら実行）
 pnpm rag:ontology # オントロジーのグラフを作り直す（資料か knowledge/ontology/ を直したら実行してコミット）
 pnpm eval:rag    # 評価用の質問集で RAG を測る（eval/README.md）
+pnpm stripe:setup -- --amount 980  # Stripe（テストモード）に有料プランの Price と Customer Portal を作り、.env.local に書く（Stripe CLI を使う）
+pnpm stripe:listen # Stripe の Webhook をローカル（/api/stripe/webhook）に転送する。pnpm dev と一緒に動かす
 ```
 
 ## 完了の定義

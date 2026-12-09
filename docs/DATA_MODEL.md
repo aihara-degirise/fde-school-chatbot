@@ -69,14 +69,14 @@ conversations 1 ──── * messages
 
 ユーザーと Stripe の顧客・契約の対応（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。行が無い人は無料プラン。契約の列は Stripe の Webhook でだけ書く。
 
-| 列                       | 型            | 制約・既定値                        | 意味                                                                         |
-| ------------------------ | ------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `user_id`                | `uuid`        | PK、FK → `auth.users.id`（cascade） | 持ち主                                                                       |
-| `stripe_customer_id`     | `text`        | not null、unique                    | Stripe の顧客 ID（`cus_...`）。最初に申し込むときに作る                      |
-| `stripe_subscription_id` | `text`        | unique、null 可                     | プランを決めている契約（`sub_...`）。有効な契約、無ければ一番新しい契約      |
-| `status`                 | `text`        | null 可                             | Stripe の契約の状態。`active`・`trialing` なら有料プラン（`planFromStatus`） |
-| `price_id`               | `text`        | null 可                             | 契約の Price（`price_...`）                                                  |
-| `current_period_end`     | `timestamptz` | null 可                             | 今の請求期間の終わり                                                         |
+| 列                       | 型            | 制約・既定値                        | 意味                                                                                                                                       |
+| ------------------------ | ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `user_id`                | `uuid`        | PK、FK → `auth.users.id`（cascade） | 持ち主                                                                                                                                     |
+| `stripe_customer_id`     | `text`        | not null、unique                    | Stripe の顧客 ID（`cus_...`）。最初に申し込むときに作る                                                                                    |
+| `stripe_subscription_id` | `text`        | unique、null 可                     | プランを決めている契約（`sub_...`）。有効な契約、無ければ一番新しい契約                                                                    |
+| `status`                 | `text`        | null 可                             | Stripe の契約の状態。`active`・`trialing` なら有料プラン（`planFromStatus`）                                                               |
+| `price_id`               | `text`        | null 可                             | 契約の Price（`price_...`）                                                                                                                |
+| `current_period_end`     | `timestamptz` | null 可                             | 今の請求期間の終わり                                                                                                                       |
 | `updated_at`             | `timestamptz` | not null、`now()`                   | Webhook で Stripe から契約を読み始めた時刻（まだなら 1970-01-01）。これより前に読んだ状態は書かない（同時に届いた Webhook の追い越し対策） |
 
 ### daily_usage（1 日の質問回数）

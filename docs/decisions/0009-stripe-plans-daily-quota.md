@@ -44,5 +44,6 @@ Lv.6 で、プランを 2 つ（無料・有料）に分け、1 日に質問で�
 - 外部サービスは Supabase・Gemini（社内のキー中継）・Stripe の 3 つ。Stripe は `src/lib/stripe.ts`（キーは `src/env.ts`）から作り、`src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ呼ぶ。キーに `NEXT_PUBLIC_` を付けない。
 - Supabase の DB を呼ぶ所に `src/features/billing/billing-store.ts` が加わる（`subscriptions`・`daily_usage`）。
 - 環境変数：`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`・`STRIPE_PRICE_ID`。無ければプランの画面は申し込みのボタンを出さず、Webhook は 500 を返す（回数の制限は Stripe が無くても動く）。
-- Stripe のダッシュボードで、Webhook の送り先（`https://<本番の URL>/api/stripe/webhook`）と受け取るイベント（`checkout.session.completed`・`customer.subscription.*`）、Customer Portal の設定を行う。ローカルでは Stripe CLI の `stripe listen --forward-to localhost:3000/api/stripe/webhook` を使う。
+- 開発（テストモード）の設定は `pnpm stripe:setup -- --amount <円>` で行う（Stripe CLI。Price は lookup key `sample_shoji_pro_monthly` で見分け、何度実行しても増やさない。本番のキーでは動かない）。Webhook は `pnpm stripe:listen` でローカルに転送する。
+- 本番では Stripe のダッシュボードで、Webhook の送り先（`https://<本番の URL>/api/stripe/webhook`）と受け取るイベント（`checkout.session.completed`・`customer.subscription.*`）、Customer Portal の設定を行う。ローカルでは Stripe CLI の `stripe listen --forward-to localhost:3000/api/stripe/webhook` を使う。
 - 上限の回数を変えるときは `src/features/billing/constants.ts` の `DAILY_QUESTION_LIMITS` だけを直す。
