@@ -1,0 +1,18 @@
+# イメージに入れないもの（秘密情報・手元の生成物・開発用のファイル）
+.env*
+!.env.example
+.git
+.github
+.claude
+.next
+node_modules
+coverage
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+.pnpm-debug.log*
+Dockerfile
+.dockerignore
+docs
+eval
+supabase

@@ -122,6 +122,8 @@ pnpm rag:ontology # オントロジーのグラフを作り直す（資料か kn
 pnpm eval:rag    # 評価用の質問集で RAG を測る（eval/README.md）
 pnpm stripe:setup -- --amount 980  # Stripe（テストモード）に有料プランの Price と Customer Portal を作り、.env.local に書く（Stripe CLI を使う）
 pnpm stripe:listen # Stripe の Webhook をローカル（/api/stripe/webhook）に転送する。pnpm dev と一緒に動かす
+docker buildx build -t fde-school-chatbot .                         # 本番用のイメージを作る（standalone 出力。ADR-0011）
+docker run --rm -p 8080:8080 --env-file .env.local fde-school-chatbot # イメージを手元で動かす（http://localhost:8080）
 ```
 
 ## 完了の定義
