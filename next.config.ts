@@ -2,6 +2,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // コンテナで動かすため、必要なファイルだけを .next/standalone に集める（Dockerfile・ADR-0011）
+  output: "standalone",
   reactCompiler: true,
   images: {
     formats: ["image/avif", "image/webp"],

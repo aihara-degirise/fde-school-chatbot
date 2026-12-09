@@ -5,8 +5,8 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（運用手順書 docs/RUNBOOK.md を作った）
-- 次にやること：ユーザーの対応待ちの Sentry のプロジェクト作成と DSN の設定、Stripe の設定（テストモードのキー・Price・Webhook）とマイグレーション 20261208000000 の適用、実際の決済での確認。Google ログインの設定も引き続き対応待ち。その後「未着手」の E2E
+- 今やっていること：なし（本番用の Docker イメージを作った。ADR-0011）
+- 次にやること：Google Cloud への移行の続き（② Cloud Run ＋ Secret Manager → ③ Vertex AI → ④ GitHub Actions。docs/TASKS.md）。並行して ユーザーの対応待ちの Sentry のプロジェクト作成と DSN の設定、Stripe の設定（テストモードのキー・Price・Webhook）とマイグレーション 20261208000000 の適用、実際の決済での確認。Google ログインの設定も引き続き対応待ち。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
@@ -33,6 +33,13 @@
 ---
 
 ## ログ
+
+### 2026-12-09（Docker のイメージ）
+
+- Google Cloud への移行の 1 歩目。`next.config.ts` に `output: "standalone"` を足し、`Dockerfile`（deps → builder → runner の 3 段、node:26-slim、`node` ユーザー、ポート 8080）と `.dockerignore` を作った（ADR-0011）
+- 手元（OrbStack）で `docker buildx build` → `docker run --env-file .env.local` し、/login が 200・/ が /login へ 307・未ログインの /api/chat が 401・CSS が 200 を確かめた。イメージは約 440MB
+- つまずき：Node 26 のイメージには corepack が無い（`npm install -g pnpm@<版>` にした）。`--mount` を使うので旧ビルダー（`docker build` で buildx が無い環境）では通らない
+- 未確認：コンテナでの Google ログインとチャット（Supabase の Redirect URLs に `http://localhost:8080/auth/callback` が要る）
 
 ### 2026-12-09（運用手順書）
 

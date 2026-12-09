@@ -18,6 +18,8 @@ scripts/
 ├── rag-ontology.mts          # pnpm rag:ontology：knowledge/ と knowledge/ontology/ から graph.generated.json を作る
 ├── rag-eval.mts              # pnpm eval:rag：質問集で検索と回答を測る
 └── stripe-setup.mts          # pnpm stripe:setup：Stripe CLI でテストモードに Price・Customer Portal を作り、.env.local に書く
+Dockerfile                    # 本番用のイメージ（standalone 出力を node:26-slim で動かす。キーは入れず実行時に渡す。ADR-0011）
+.dockerignore                 # イメージに入れないもの（.env*・.git・docs/ など）
 supabase/
 ├── config.jsonc              # Supabase CLI の設定（supabase init が作成）
 └── migrations/               # テーブルの定義（正）。pnpm supabase db push --remote で適用
