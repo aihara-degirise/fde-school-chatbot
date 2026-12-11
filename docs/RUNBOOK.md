@@ -119,7 +119,7 @@ S1・S2 は対応を始めてから 30 分以内に、下の「[案内文のひ�
 1. 作業ブランチで `pnpm check`・`pnpm typecheck`・`pnpm test`・`pnpm build` を通す（docs/WORKFLOW.md）。
 2. マイグレーションがあれば、`pnpm supabase db push --remote` で**マージの前に**適用する（main に入るとすぐ本番に出るため。関数の引数を変えるものは同時に出す。docs/DATA_MODEL.md）。
 3. 新しい環境変数があれば、**マージの前に** Cloud Run に入れる（`.env.example` と見比べる）。秘密なら Secret Manager に作ってサービスアカウントに読む権限を付け `--update-secrets`、秘密でなければ `--update-env-vars`（ADR-0012）。
-4. main にマージして push する。GitHub Actions の `deploy`（`.github/workflows/deploy.yml`、ADR-0014）が、チェック → イメージを作って Artifact Registry に push → Cloud Run に出す → `/login` を確かめる、まで行う（5〜10 分）。結果は GitHub の Actions のタブか `gh run list --workflow deploy` で見る。失敗したら本番は前のリビジョンのまま。
+4. main にマージして push する。GitHub Actions の `deploy`（`.github/workflows/deploy.yml`、ADR-0014）が、チェック → イメージを作って Artifact Registry に push → Cloud Run に出す → `/login` を確かめる、まで行う（5〜10 分）。結果は GitHub の Actions のタブか `gh run list --workflow deploy` で見る。チェック・ビルド・デプロイで失敗したら本番は前のリビジョンのまま（新しいリビジョンが起動できなければ Cloud Run は通信を移さない）。**最後の `/login` の確認だけが失敗したときは、新しいリビジョンにもう通信が向いている**ので、下の「[暫定の対処で止血する](#3-暫定の対処で止血する)」で一つ前に戻す。
    - イメージだけを替えるので、環境変数・シークレット・サービスアカウントなどの設定は前のリビジョンから引き継ぐ。
    - 同じ commit をもう一度出したいときは `gh workflow run deploy`（main のみ）。
 

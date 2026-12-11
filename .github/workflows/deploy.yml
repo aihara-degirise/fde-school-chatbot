@@ -45,6 +45,8 @@ jobs:
 
   deploy:
     needs: check
+    # Workload Identity の条件で main 以外からは入れないので、手動実行でも main 以外では出さない
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
