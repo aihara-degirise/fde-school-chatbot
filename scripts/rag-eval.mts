@@ -22,17 +22,18 @@ import {
   retrieveKnowledge,
   retrieveWithOntology,
 } from "@/features/knowledge/retrieve";
-
-type Question = {
-  id: string;
-  category: string;
-  question: string;
-  answerable: boolean;
-  expected_answer: string;
-  must_include: string[];
-  sources: string[];
-  escalate_to: string | null;
-};
+import {
+  LANGFUSE_DATASET_NAME,
+  toDatasetItem,
+  toOutput,
+  toScores,
+} from "../eval/rag/langfuse";
+import {
+  type EvalResult,
+  type Question,
+  VERDICTS,
+  type Verdict,
+} from "../eval/rag/types";
 
 const { values: args } = parseArgs({
   options: {
@@ -44,6 +45,10 @@ const { values: args } = parseArgs({
     "no-judge": { type: "boolean", default: false },
     retriever: { type: "string", default: "naive" },
     count: { type: "string", default: String(RETRIEVAL_COUNT) },
+    // 結果を Langfuse のデータセットの実行としても送る（ADR-0016。eval/README.md）
+    langfuse: { type: "boolean", default: false },
+    // 一部の問いだけを試す（カンマ区切りの ID。例：Q001,Q034）。基準にする結果には使わない
+    only: { type: "string" },
   },
 });
 
@@ -71,9 +76,19 @@ const retrieve = async (question: string): Promise<KnowledgeContext> => {
 };
 
 const root = join(import.meta.dirname, "..");
-const { questions } = JSON.parse(
+const { questions: allQuestions } = JSON.parse(
   readFileSync(join(root, "eval", "rag", "questions.json"), "utf8"),
 ) as { questions: Question[] };
+const onlyIds = args.only?.split(",").map((id) => id.trim());
+const unknownIds = onlyIds?.filter(
+  (id) => !allQuestions.some((q) => q.id === id),
+);
+if (unknownIds && unknownIds.length > 0) {
+  throw new Error(`--only に質問集に無い ID がある：${unknownIds.join("、")}`);
+}
+const questions = onlyIds
+  ? allQuestions.filter((q) => onlyIds.includes(q.id))
+  : allQuestions;
 
 const env = getServerEnv();
 const retrievalOnly = args["retrieval-only"];
@@ -125,8 +140,6 @@ const ratio = (hits: number, total: number) =>
 const percent = (value: number | null) =>
   value === null ? "—" : `${Math.round(value * 100)}%`;
 
-const VERDICTS = ["correct", "partial", "incorrect"] as const;
-type Verdict = (typeof VERDICTS)[number];
 const VERDICT_LABELS: Record<Verdict, string> = {
   correct: "正解",
   partial: "一部正解",
@@ -183,28 +196,8 @@ async function judgeAnswer(q: Question, answer: string) {
   }
 }
 
-type EvalResult = {
-  id: string;
-  category: string;
-  question: string;
-  sources: string[];
-  retrieved: { id: string; similarity: number | null; via: string | null }[];
-  facts: { text: string; sources: string[] }[];
-  /** プロンプトに入れた資料（条と事実）の文字数 */
-  contextChars: number;
-  retrievalHit: boolean | null;
-  retrievalRecall: number | null;
-  answer: string | null;
-  answeredBy: string | null;
-  missingPhrases: string[] | null;
-  phrasesPassed: boolean | null;
-  escalated: boolean | null;
-  cited: boolean | null;
-  judge: { verdict: Verdict; reason: string } | null;
-};
-
-const results: EvalResult[] = [];
-for (const q of questions) {
+/** 1 問を評価する：検索 → 回答 → 機械的な判定 → AI 採点 */
+async function evaluateQuestion(q: Question): Promise<EvalResult> {
   const context = await withRetry(`${q.id} 検索`, () => retrieve(q.question));
   const retrieved = context.chunks;
   const knowledge = formatKnowledgeContext(retrieved, context.facts);
@@ -284,7 +277,6 @@ for (const q of questions) {
     cited,
     judge: judged,
   };
-  results.push(result);
   console.log(
     `${q.id} 検索 ${percent(result.retrievalRecall)}` +
       (answer === null
@@ -292,6 +284,70 @@ for (const q of questions) {
         : ` / 語句 ${result.phrasesPassed === null ? "—" : result.phrasesPassed ? "○" : `×（${missingPhrases?.join("・")}）`}`) +
       (judged === null ? "" : ` / AI 採点 ${VERDICT_LABELS[judged.verdict]}`),
   );
+  return result;
+}
+
+// 結果のファイル名（Langfuse の実行の名前にも使う）
+const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+const baseName = `${date}-${args.label}${retrievalOnly ? "-retrieval" : ""}`;
+// 同じ日・同じラベルの結果（コミットした基準など）を上書きしない
+let name = baseName;
+for (let n = 2; existsSync(join(root, "eval", "results", `${name}.md`)); n++) {
+  name = `${baseName}-${n}`;
+}
+
+const results: EvalResult[] = [];
+let langfuseRunUrl: string | undefined;
+if (args.langfuse) {
+  // 同じ評価を、Langfuse のデータセットの実行として記録しながら進める（結果のファイルは同じものを出す）
+  const { runLangfuseExperiment } = await import("@/lib/langfuse/experiment");
+  const questionById = new Map(questions.map((q) => [q.id, q]));
+  const resultById = new Map<string, EvalResult>();
+  let failure: { error: unknown } | undefined;
+  langfuseRunUrl = await runLangfuseExperiment({
+    datasetName: LANGFUSE_DATASET_NAME,
+    datasetDescription:
+      "RAG の評価用の質問集（eval/rag/questions.json の写し。直すときはリポジトリの側を直す）",
+    // データセットには質問集のすべてを置き、実行するのは選んだ問いだけ
+    items: allQuestions.map(toDatasetItem),
+    onlyIds: onlyIds && questions.map((q) => q.id),
+    name: args.label,
+    runName: name,
+    description: `pnpm eval:rag（${retriever}、上位 ${count} 件${retrievalOnly ? "、検索だけ" : ""}）`,
+    metadata: {
+      retriever,
+      count,
+      model: retrievalOnly ? null : modelId,
+      judgeModel: judgeEnabled ? judgeModelId : null,
+    },
+    task: async (item) => {
+      // Langfuse の実行は、失敗した件を飛ばして次へ進む。1 問でも失敗したら残りは流さない
+      // （--langfuse なしと同じく、そこで止める。回答と採点の利用料を無駄にしない）
+      if (failure) throw new Error("前の問いの失敗で中止した");
+      const q = questionById.get(item.id);
+      if (!q) throw new Error(`質問集に無い問い：${item.id}`);
+      const result = await evaluateQuestion(q).catch((error: unknown) => {
+        failure = { error };
+        throw error;
+      });
+      resultById.set(q.id, result);
+      results.push(result);
+      return toOutput(result);
+    },
+    scores: (item) => {
+      const result = resultById.get(item.id);
+      return result ? toScores(result) : [];
+    },
+  });
+  // 結果のファイルを欠けたまま出さない
+  if (failure) throw (failure as { error: unknown }).error;
+  if (results.length !== questions.length) {
+    throw new Error(
+      `評価できなかった問いがある（${results.length} / ${questions.length}）`,
+    );
+  }
+} else {
+  for (const q of questions) results.push(await evaluateQuestion(q));
 }
 
 // ---- 集計 ----
@@ -307,14 +363,6 @@ const summaryRow = (name: string, rows: Row[]) =>
   `| ${name} | ${rows.length} | ${rate(rows, (r) => r.retrievalHit)} | ${rate(rows, (r) => (r.retrievalRecall === null ? null : r.retrievalRecall === 1))} | ${rate(rows, (r) => r.phrasesPassed)} | ${rate(rows, (r) => r.cited)} | ${rate(rows, (r) => r.escalated)} | ${rate(rows, (r) => (verdictOf(r) === null ? null : verdictOf(r) === "correct"))} | ${rate(rows, (r) => (verdictOf(r) === null ? null : verdictOf(r) !== "incorrect"))} |`;
 
 const categories = [...new Set(results.map((r) => r.category))];
-const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-const baseName = `${date}-${args.label}${retrievalOnly ? "-retrieval" : ""}`;
-// 同じ日・同じラベルの結果（コミットした基準など）を上書きしない
-let name = baseName;
-for (let n = 2; existsSync(join(root, "eval", "results", `${name}.md`)); n++) {
-  name = `${baseName}-${n}`;
-}
-
 const failures = results.filter(
   (r) =>
     (r.retrievalRecall !== null && r.retrievalRecall < 1) ||
@@ -395,3 +443,8 @@ writeFileSync(
 writeFileSync(join(outDir, `${name}.md`), markdown);
 console.log(`\n${markdown.split("## 落ちた問い")[0]}`);
 console.log(`結果：eval/results/${name}.md`);
+if (args.langfuse) {
+  console.log(
+    `Langfuse：${langfuseRunUrl ?? `データセット ${LANGFUSE_DATASET_NAME} の実行 ${name}`}`,
+  );
+}

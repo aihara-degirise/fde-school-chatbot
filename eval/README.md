@@ -54,6 +54,8 @@ pnpm eval:rag --judge-model gemini-4-carbon   # AI 採点のモデル（既定�
 pnpm eval:rag --no-judge                      # AI 採点をしない
 pnpm eval:rag --retriever ontology --label ontology  # オントロジーで広げた検索で測る（ADR-0007。既定は naive）
 pnpm eval:rag --count 10 --label naive-k10   # 素朴な RAG の件数を変える（既定は 5。文脈を増やしただけの効果と比べる対照）
+pnpm eval:rag --retriever ontology --label ontology --langfuse  # 結果を Langfuse にも送る（下の「Langfuse で見比べる」）
+pnpm eval:rag --only Q001,Q034 --label try    # 一部の問いだけ試す（基準にする結果には使わない）
 ```
 
 結果は `eval/results/<日付>-<ラベル>.md`（分類ごとの表と落ちた問い）と `.json`（問いごとに取り出した条・回答）。比べる基準にする結果はコミットする。
@@ -61,6 +63,29 @@ pnpm eval:rag --count 10 --label naive-k10   # 素朴な RAG の件数を変え�
 - 回答は本番のチャットと同じモデル・設定（`getChatModel`：既定は `gemini-4-hydrogen`、thinkingLevel low）で作る。比べるときは同じモデルで測る。混雑などで待ってやり直しても答えが得られない問いは集計から外す（件数を結果に書く）
 - `--retriever naive`（既定）は旧版も混ぜて検索する。`--retriever ontology` は多めに取った結果を今の版にそろえ、重複を除いた同じ上位件数を種にして、条を最大 5 件と事実を最大 15 行足す。結果には、プロンプトに入れた資料の平均の文字数と件数を書く（文脈の量の違いも見る）。ontology の「検索：根拠をすべて」は事実の根拠の条も数えるので、承認者を解くたびに付く条（組織規程 第4条など）が入りやすい。素朴な RAG の数字と同じものとして比べず、比べるときは AI 採点を主に見る
 - 回答には揺れがあるので、少しの差で良し悪しを決めない。落ちた問いの回答を JSON で読んで確かめる
+
+## Langfuse で見比べる
+
+`--langfuse` を付けると、同じ評価を Langfuse（ADR-0016）にも送る。付けないときの動きと、`eval/results/` に出るファイルは変わらない。`.env.local` に `LANGFUSE_PUBLIC_KEY` と `LANGFUSE_SECRET_KEY` が要る（無ければ評価を始めずにエラーで止まる）。
+
+- **データセット**：質問集を `rag-questions` に写す（問いの ID・質問・模範解答・分類・根拠）。正は questions.json で、Langfuse の側は直さない。実行のたびに、変わった問いだけ書き直し、質問集から消えた問いはしまう（ARCHIVED）。
+- **実行**：1 回の評価が 1 つの実行（Experiments）になる。名前は結果のファイル名と同じ（`<日付>-<ラベル>`）。問いごとに、検索 → 回答 → AI 採点が 1 本のトレースで残る。
+- **スコア**：下の表の名前で、問いごとに付く。対象外・測れなかった指標は付けない。
+
+| スコア             | 中身                      | 値                             |
+| ------------------ | ------------------------- | ------------------------------ |
+| `retrieval_hit`    | 検索：根拠を 1 つ以上     | 1 / 0                          |
+| `retrieval_recall` | 検索：取れた根拠の割合    | 0〜1                           |
+| `answer_phrases`   | 回答：語句                | 1 / 0                          |
+| `answer_cited`     | 回答：根拠の引用          | 1 / 0                          |
+| `answer_escalated` | 回答：担当の案内          | 1 / 0                          |
+| `judge`            | AI 採点（コメントに理由） | 正解 1・一部正解 0.5・不正解 0 |
+
+実行の名前は結果のファイル名から決まる。結果のファイルを消してから同じ日・同じラベルで流し直すと、Langfuse では同じ実行に 2 回目として積まれ、平均が二重に数えられる（流し直すときはラベルを変える）。1 問でも失敗したら、残りを流さずに止まる（結果のファイルは出ない）。
+
+見比べるときは、実行の終わりに出る URL を開き、Experiments で 2 つの実行を並べる（例：`naive` と `ontology`）。無料プランで見られるのは直近 30 日なので、基準にする結果は今までどおり `eval/results/` にコミットする。
+
+実行の始めに SDK が「OpenTelemetry has not been set up」と警告するが、記録は届く（このプロジェクトは Sentry と分けるために、グローバルに登録していない。ADR-0016）。
 
 ## 測っているもの
 

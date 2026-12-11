@@ -5,13 +5,13 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：Langfuse の導入（ADR-0016）。① チャットの記録は実装済み（キーが無ければ何も送らない）。② 評価の結果を Langfuse に送る（`pnpm eval:rag --langfuse`）が残り
-- 次にやること：本番で質問を 1 つ送って Langfuse に届くことの確認、Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後 Langfuse ②、「未着手」の E2E
+- 今やっていること：なし（Langfuse の導入は ①チャットの記録・②評価の結果の送信とも実装済み。ADR-0016）
+- 次にやること：Langfuse の Experiments で naive と ontology の実行を画面で見比べる（送信は済み）、Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
 
-- Langfuse（ADR-0016）は `LANGFUSE_PUBLIC_KEY` と `LANGFUSE_SECRET_KEY` がそろったときだけ送る。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も送られる（v7 の telemetry は登録すると既定で有効）。Langfuse の `mask` は ai-sdk の入出力（`gen_ai.*`）に効かないので、自前の `mask.ts` で消している。本番は、シークレットに値を入れてから `langfuse_public_key` を設定する（逆だと新しいリビジョンが起動できない）。本番（リビジョン helpchat-00007-p6m）で有効にしてある。実際の質問がトレースとして届くことと、Cloud Run の上での取りこぼしはまだ確かめていない（本番でログインして質問を 1 つ送り、Langfuse の Tracing を見る）。
+- Langfuse（ADR-0016）は `LANGFUSE_PUBLIC_KEY` と `LANGFUSE_SECRET_KEY` がそろったときだけ送る。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も送られる（v7 の telemetry は登録すると既定で有効）。Langfuse の `mask` は ai-sdk の入出力（`gen_ai.*`）に効かないので、自前の `mask.ts` で消している。本番は、シークレットに値を入れてから `langfuse_public_key` を設定する（逆だと新しいリビジョンが起動できない）。本番（リビジョン helpchat-00007-p6m）で有効にしてあり、質問 1 回が 1 本のトレース（6 件、id あり・メールアドレスなし）として届くことを確かめた。
 - Google Cloud の権限・Cloud Run の設定・シークレットの入れ物は Terraform（`infra/`、ADR-0015）。`gcloud` で直接変えると次の plan で戻る差分になる。シークレットの値とイメージは Terraform の外。`infra/terraform.tfvars` はコミットしない（公開リポジトリ）。
 - main に入るとすぐ本番に出る（ADR-0014）。マイグレーションと新しい環境変数は**マージの前に**手で入れる。ワークフローの Action は commit の SHA で固定する。
 - 本番は Cloud Run（ADR-0012）。キーを Secret Manager で替えても、新しいリビジョンを出すまで反映されない。イメージは linux/amd64 で作る（OrbStack の `docker` で `--platform` が通らないときは `docker-buildx build` を直接使う）。standalone では `request.url` のホストが 0.0.0.0:8080 になるので、自分の URL を組み立てない（リダイレクトは相対パス）。
@@ -38,8 +38,15 @@
 
 ## ログ
 
+### 2026-12-11（Langfuse ②）
+
+- `pnpm eval:rag --langfuse` を足した。質問集を Langfuse のデータセット `rag-questions` に写し、評価の 1 回を実行として、指標をスコアとして送る（`src/lib/langfuse/experiment.ts`・`eval/rag/langfuse.ts`）。付けないときの動きと `eval/results/` の出力は変わらない。一部の問いだけ試す `--only` も足した
+- 2 問で試したあと、naive と ontology を 59 問ずつ流した（`eval/results/2026-12-11-naive`・`-ontology`）。AI 採点の正解は naive 73%（43/59）、ontology 93%（55/59）。Langfuse の側は、データセット 59 件・実行ごとにトレース 59 本・スコア 293 件で、指標ごとの件数と AI 採点の合計が結果のファイルと一致した（API で確認。画面での見比べはまだ。TASKS の「ユーザーの対応待ち」）。実行の件数は、送ってから数十秒遅れて反映される
+- 分かったこと：SDK の実験の機能はグローバルの TracerProvider だけを見て「設定されていない」と警告し、実行の URL を返さない（記録は届く。URL は自分で作る）。Langfuse Cloud は 2026-11-16 に古い読み出しの API を止めている（ADR-0016 に新しい API を書いた）
+
 ### 2026-12-11（Langfuse ①）
 
+- 本番で質問を送り、Langfuse に届くことを確かめた（トレース 1 本・6 件、環境は `production`、取り出した条 8 件、回答のトークン数と費用あり。埋め込みの費用は単価が登録されていないので空）
 - main に入れて本番に出した。Terraform で `LANGFUSE_SECRET_KEY` の入れ物を作り、値を入れてから `langfuse_public_key` を設定して apply した（入れたキーで Langfuse の API に認証できることは確認済み。公開キーは `pk-lf-` ではなくプロジェクトの id の形）
 - チャットの検索と回答を Langfuse（クラウド版・日本リージョン）に記録するようにした（ADR-0016）。`src/lib/langfuse/`（Sentry とは別の TracerProvider、`withChatTrace` で質問 1 回を 1 本のトレースに、メールアドレスのマスク）。`infra/` に `LANGFUSE_SECRET_KEY` の入れ物と `langfuse_public_key` を足した（apply はまだ）
 - 分かったこと：Langfuse の `mask` は ai-sdk v7 の入出力（`gen_ai.input.messages` など）に効かない。`propagateAttributes` を観測の外で呼ぶと、動いている Sentry の span に id が付く。どちらもテストで押さえた

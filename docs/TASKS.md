@@ -5,18 +5,9 @@
 
 ## 進行中
 
-- [ ] Langfuse を入れる（ADR-0016）
-  - [ ] ② `pnpm eval:rag --langfuse` で評価の結果を Langfuse のデータセットの実行として送る — 完了条件：naive と ontology の実行を Langfuse の画面で問いごとに見比べられる。付けないときの動きと `eval/results/` の出力は変わらない
-
-## 未着手（優先度順）
-
-- [ ] E2E テスト（Playwright）を入れる — 完了条件：送信→AI の返事（/api/chat をモック）、FAQ ボタン、エラーの案内、会話の一覧・続きの表示、モバイル幅の表示を E2E で確認できる
-
-## ユーザーの対応待ち
-
 - [ ] 運用手順書（docs/RUNBOOK.md）の未決定を埋める：本番の置き場所（決めたら ADR）、担当・代理・通知先、費用の前提（社員数・有料プランの人数・月額）。その後 Sentry のアラートのルールと Uptime Monitor（`/login`、5 分おき）を作る
 
-- [ ] Langfuse の確認（ADR-0016）：キーは `.env.local` と本番（Secret Manager・Terraform）に設定済み。本番（または `pnpm dev`）でログインして質問を 1 つ送り、Langfuse（https://jp.cloud.langfuse.com ）の Tracing に `chat` のトレース（埋め込み → 回答、ユーザーと会話の id 付き、メールアドレスなし）が届くことを確かめる
+- [ ] Langfuse で評価を見比べる（ADR-0016）：naive と ontology の実行（`2026-12-11-naive`・`2026-12-11-ontology`、各 59 問）は送ってあり、件数とスコアが `eval/results/` と一致することは API で確認済み。Langfuse（https://jp.cloud.langfuse.com ）の Experiments で 2 つを並べ、問いごとの回答とスコアが見比べられることを画面で確かめる
 
 - [ ] Sentry の設定（ADR-0010）：① Sentry で Next.js のプロジェクトを作る ② Project Settings → Client Keys の DSN を `.env.local`（と本番の環境変数）の `NEXT_PUBLIC_SENTRY_DSN` に入れる ③ ソースマップを送るなら、本番のビルドの環境に `SENTRY_AUTH_TOKEN`（Organization Token）・`SENTRY_ORG`・`SENTRY_PROJECT` を置く（コミットしない） ④ `pnpm dev` で、ブラウザのエラーとサーバーのエラーが Sentry に届き、メールアドレス・質問の文面が入っていないことを確かめる
 
@@ -28,6 +19,7 @@
 
 ## 完了
 
+- [x] Langfuse ②：`pnpm eval:rag --langfuse` で、評価の結果を Langfuse のデータセットの実行として送る（付けないときの動きと `eval/results/` の出力は変わらない。ADR-0016）（2026-12-11）
 - [x] Langfuse ①：チャットの検索と回答を Langfuse に記録する（Sentry とは出口を分ける。キーが無ければ送らない。ADR-0016）（2026-12-11）
 - [x] Google Cloud の土台を Terraform（`infra/`）で持つ。既存のものは import で取り込み、plan の差分 0 から始めた（ADR-0015）（2026-12-11）
 - [x] Google Cloud への移行 ④：main への push で GitHub Actions がチェック → イメージの push → Cloud Run へのデプロイを行う（Workload Identity Federation、JSON のキーなし。ADR-0014）（2026-12-11）
