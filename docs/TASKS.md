@@ -7,7 +7,7 @@
 
 - [ ] 運用手順書（docs/RUNBOOK.md）の未決定を埋める：本番の置き場所（決めたら ADR）、担当・代理・通知先、費用の前提（社員数・有料プランの人数・月額）。その後 Sentry のアラートのルールと Uptime Monitor（`/login`、5 分おき）を作る
 
-- [ ] Langfuse で評価を見比べる（ADR-0016）：`pnpm eval:rag --label naive --langfuse` と `pnpm eval:rag --retriever ontology --label ontology --langfuse` を 1 回ずつ流し（Gemini の利用料が 1 回 60〜70 円ほど）、Langfuse の Experiments で 2 つの実行を並べて、問いごとの回答とスコアが見比べられることを画面で確かめる（2 問での試し送りは API で確認済み）
+- [ ] Langfuse で評価を見比べる（ADR-0016）：naive と ontology の実行（`2026-12-11-naive`・`2026-12-11-ontology`、各 59 問）は送ってあり、件数とスコアが `eval/results/` と一致することは API で確認済み。Langfuse（https://jp.cloud.langfuse.com ）の Experiments で 2 つを並べ、問いごとの回答とスコアが見比べられることを画面で確かめる
 
 - [ ] Sentry の設定（ADR-0010）：① Sentry で Next.js のプロジェクトを作る ② Project Settings → Client Keys の DSN を `.env.local`（と本番の環境変数）の `NEXT_PUBLIC_SENTRY_DSN` に入れる ③ ソースマップを送るなら、本番のビルドの環境に `SENTRY_AUTH_TOKEN`（Organization Token）・`SENTRY_ORG`・`SENTRY_PROJECT` を置く（コミットしない） ④ `pnpm dev` で、ブラウザのエラーとサーバーのエラーが Sentry に届き、メールアドレス・質問の文面が入っていないことを確かめる
 

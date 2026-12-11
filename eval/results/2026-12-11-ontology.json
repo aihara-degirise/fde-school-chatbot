@@ -1,0 +1,3471 @@
+{
+  "label": "ontology",
+  "date": "2026-12-11",
+  "model": "gemini-4-hydrogen",
+  "judgeModel": "gemini-4-hydrogen",
+  "retriever": "ontology",
+  "k": 5,
+  "results": [
+    {
+      "id": "Q001",
+      "category": "single_fact",
+      "question": "経費精算の締め日はいつですか？",
+      "sources": ["REG-FIN-001#5"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.789,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7318,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6978,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6972,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6935,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1949,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "経費精算の締め日は毎月末日です。その月に支払った経費を1か月分として精算します。\n\n申請期限は原則として翌月の第3営業日の17時00分までです。\nただし、3月は決算月のため、3月分の申請期限は4月の第1営業日の12時00分までとなります。\n\n根拠：経費規程 第5条（締め日と申請期限）、経費規程 第6条（決算月の特例）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "締め日が毎月末日であることと、申請期限が翌月の第3営業日の17時00分までであるという要点をすべて満たしています。3月分の特例などの追加情報も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q002",
+      "category": "single_fact",
+      "question": "立て替えた経費はいつ振り込まれますか？",
+      "sources": ["REG-FIN-001#5"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7115,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6838,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6578,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6525,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.6502,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3359,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "承認された経費は、翌月15日（銀行の休業日にあたる場合は前営業日）に、給与の振込口座へ振り込まれます。\n\nなお、経費は毎月末日で締め、申請期限は翌月の第3営業日の17時00分となっています。\n（3月分のみ決算のため申請期限が4月の第1営業日の12時00分となりますが、振込日は通常と同じ4月15日です。）\n\n根拠：経費規程 第5条（締め日と申請期限）、経費規程 第6条（決算月の特例）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "承認された経費が翌月15日（休業日の場合は前営業日）に給与振込口座へ振り込まれるという模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q003",
+      "category": "exception",
+      "question": "3月に使った経費は、いつまでに申請すればいいですか？",
+      "sources": ["REG-FIN-001#6"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7466,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7432,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6946,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6743,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6677,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2017,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "3月に支払った経費の申請期限は、4月の第1営業日の12時00分です。\n3月は決算月のため、通常の申請期限（翌月の第3営業日の17時00分）とは異なりますのでご注意ください。\n\nなお、承認された経費の振込日は通常と同じく4月15日（銀行の休業日にあたる場合は前営業日）です。\n\n根拠：経費規程 第6条（決算月の特例）、経費規程 第5条（締め日と申請期限）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "決算月の特例により申請期限が4月の第1営業日の12時00分であることや、振込日が4月15日であることなど、模範解答の要点をすべて満たしており矛盾もありません。"
+      }
+    },
+    {
+      "id": "Q004",
+      "category": "condition",
+      "question": "課長が大阪市に出張するとき、ホテル代はいくらまで出ますか？",
+      "sources": ["REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.8121,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7528,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6916,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6861,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.683,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "課長は等級M1で、職位は課長職",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 1875,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "課長（課長職）が大阪市に出張する場合の宿泊費の上限は、1泊あたり14,000円（税込・朝食代を含む）です。\n\nこの上限額の範囲内で実費が精算され、超えた分は自己負担となります。\nただし、展示会の開催などで上限額内の宿泊先が見つからない場合は、事前に所属長の承認を得ることで実費を精算できます。\n\n根拠：組織規程 第3条（職位と等級）、経費規程 第9条（宿泊費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "1泊あたり14,000円（税込・朝食代を含む）の上限額や、超過分は自己負担となる点など、模範解答の要点をすべて満たしています。追加の例外規定や根拠の記載も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q005",
+      "category": "condition",
+      "question": "一般社員が日帰りで出張したら、日当はいくらもらえますか？領収書はいりますか？",
+      "sources": ["REG-FIN-001#10", "REG-FIN-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.821,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7197,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.7098,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.6979,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6967,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3930,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "一般社員が日帰り出張をした場合、日当は1日あたり1,000円支給されます。\n\n日当には領収書は不要です。経費精算システムで出張の申請に含めて請求してください。\n\n根拠：経費規程 第10条（出張日当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "一般社員の日帰り出張の日当が1日1,000円であることと、領収書が不要であることの要点をすべて満たしており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q006",
+      "category": "cross_document",
+      "question": "在宅勤務で使うヘッドセットは経費で買えますか？自宅のネット代はどうなりますか？",
+      "sources": ["REG-FIN-001#14", "REG-HR-001#15"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7062,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7055,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.6485,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6325,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6275,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1932,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "はい、在宅勤務で使うヘッドセットは経費で精算できます。\n1年度（4月1日から翌年3月31日まで）あたり20,000円（税込）までが上限です。\n\n自宅のネット代（通信費）は経費精算の対象外ですが、通信費・光熱費の補助として「在宅勤務手当（月額3,000円）」が支給されます。\nただし、その月に在宅勤務を4日以上（半日は0.5日として計算）行った場合が対象となり、前月分が当月25日に支払われます。\n\n根拠：経費規程 第14条（在宅勤務用の備品）、就業規則 第15条（在宅勤務の費用）、給与規程 第9条（在宅勤務手当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "ヘッドセットの経費精算の可否と上限額（1年度あたり税込20,000円）、および自宅のネット代が経費対象外で月額3,000円の在宅勤務手当として支給されるという模範解答の要点をすべて満たしています。追加の支給条件や根拠の記載も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q007",
+      "category": "definition",
+      "question": "経費の申請期限の「営業日」に土曜日は入りますか？",
+      "sources": ["REG-HR-001#3", "REG-FIN-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.7544,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#6",
+          "similarity": 0.7148,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.7098,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#21",
+          "similarity": 0.7027,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#7",
+          "similarity": 0.697,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "用語「営業日」の定義"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3286,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "いいえ、土曜日は営業日に入りません。\n\n経費規程における「営業日」は就業規則の定義に従っており、土曜日・日曜日・国民の祝日・年末年始（12月29日〜1月3日）を除く日と定められています。\n\n根拠：経費規程 第3条（用語の定義）、就業規則 第3条（用語の定義）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "土曜日は営業日に入らないという結論と、土曜日・日曜日・国民の祝日・年末年始（12月29日〜1月3日）を除くという営業日の定義を正確に満たしています。"
+      }
+    },
+    {
+      "id": "Q008",
+      "category": "outdated_premise",
+      "question": "在宅勤務って週2日までですよね？",
+      "sources": ["REG-HR-001#11"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7405,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7197,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.6937,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6786,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6856,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1417,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務は、原則として1週あたり3日までとなっています。\n\nなお、育児・介護・通院など特別な事情がある場合は、所属長と人事部長の承認を得ることで、週3日を超えて在宅勤務を行うことができます。\n\n根拠：就業規則 第11条（実施できる日数）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "原則として週3日までであること、および育児・介護などの事情がある場合に所属長と人事部長の承認で超えられるという要点をすべて満たしており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q009",
+      "category": "cross_document",
+      "question": "在宅勤務手当はいつ振り込まれますか？",
+      "sources": ["REG-HR-001#15", "REG-PAY-001#9", "REG-PAY-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7224,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6871,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#改定履歴",
+          "similarity": 0.6531,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6506,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.6385,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1764,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務手当は、毎月末日で締め、前月の分をその月の25日に支払います。\nなお、25日が銀行の休業日にあたる場合は、その前の営業日に支払われます。\n\n根拠：給与規程 第9条（在宅勤務手当）、給与規程 第4条（締め日と支払日）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["4日以上"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "質問が求めている振込日の要点（前月分を当月25日、銀行休業日の場合は前営業日）をすべて満たしており、模範解答と矛盾する内容もないため正解です。"
+      }
+    },
+    {
+      "id": "Q010",
+      "category": "single_fact",
+      "question": "有給休暇の申請方法を教えてください",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7169,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6584,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6486,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6461,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.646,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2094,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "有給休暇の申請は、勤怠システムから行います。\n\n1. 取得する日の3営業日前までに、勤怠システムで「休暇申請」を行う（連続して3営業日以上取得する場合は、取得開始日の2週間前まで）。\n2. 所属長の承認を得る。\n\nなお、病気など急な事情で当日に取得する場合は、始業時刻までに所属長へ連絡し、出勤した日から3営業日以内に勤怠システムで事後申請してください。\n\n根拠：就業規則 第17条（年次有給休暇の申請）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "申請期限（3営業日前、連続3営業日以上の場合は2週間前）、申請方法（勤怠システムでの休暇申請）、および承認者（所属長）といった模範解答の要点をすべて満たしています。当日取得に関する補足説明も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q011",
+      "category": "condition",
+      "question": "朝起きたら熱があります。今日有給で休めますか？",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7091,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6584,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.6571,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": 0.6528,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6457,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2119,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "はい、病気など急な事情による当日の有給休暇の取得は可能です。\n以下の手順で手続きを行ってください。\n\n1. 始業時刻までに、所属長へ連絡する\n2. 出勤した日から3営業日以内に、勤怠システムで事後申請する\n\nお大事になさってください。\n\n根拠：就業規則 第17条（年次有給休暇の申請）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "当日の有給取得が可能である点、始業時刻までに所属長へ連絡する点、出勤日から3営業日以内に勤怠システムで事後申請する点という模範解答の要点をすべて満たしており、矛盾もありません。"
+      }
+    },
+    {
+      "id": "Q012",
+      "category": "condition",
+      "question": "入社して3年半たちました。有給は何日もらえますか？",
+      "sources": ["REG-HR-001#16"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.7582,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6998,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6889,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6821,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.679,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "勤続年数が3年6か月（3年半）の場合、付与される年次有給休暇は14日です。\n\nなお、週の所定労働日数が4日以下の契約社員の場合は、労働基準法の定める日数が比例して付与されます。\nご自身の付与日数の詳細について不明点がある場合は、人事部へご確認ください。\n\n根拠：就業規則 第16条（年次有給休暇の付与）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "partial",
+        "reason": "勤続3年6か月で14日付与される点は正しいですが、「出勤率8割以上の場合」という付与条件が記載されていません。"
+      }
+    },
+    {
+      "id": "Q013",
+      "category": "condition",
+      "question": "時間単位で取った有給は、年5日の取得義務に数えられますか？",
+      "sources": ["REG-HR-001#19"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.7572,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7483,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.682,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6629,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6594,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "いいえ、時間単位で取得した有給休暇は、年5日の取得義務には含まれません。\n\nなお、半日単位で取得した有給休暇については、年5日の取得義務に含まれます。\n\n根拠：就業規則 第19条（年5日の取得義務）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["含めない"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "時間単位の有給取得は年5日の取得義務に含まれないという結論と、半日単位の取得は含まれるという模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q014",
+      "category": "single_fact",
+      "question": "時間単位の有給は、年に何時間まで取れますか？",
+      "sources": ["REG-HR-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7827,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6915,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6819,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6787,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6754,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "時間単位の有給休暇は、1年あたり5日分（40時間）を上限として取得できます。\n時間単位で取得する場合は、1日を8時間として換算します。\n\n根拠：就業規則 第18条（半日単位・時間単位の取得）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "年に何時間まで取得できるかという質問に対し、模範解答の要点である「1年あたり5日分（40時間）まで」および「1日を8時間として換算する」という内容を正確に含んでいます。模範解答と矛盾する記述も無いため正解です。"
+      }
+    },
+    {
+      "id": "Q015",
+      "category": "single_fact",
+      "question": "明日在宅勤務をしたいです。いつまでに申請すればいいですか？",
+      "sources": ["REG-HR-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.8037,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7259,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.716,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7115,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.6963,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2133,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "明日在宅勤務を行う場合は、本日の17時45分まで（前営業日の17時45分まで）に申請が必要です。\n\n勤怠システムで「在宅勤務申請」を行い、所属長の承認を得てください。\n\nなお、当日に急きょ在宅勤務を行う場合は、始業時刻までに所属長へ連絡して了承を得たうえで、当日中に勤怠システムで申請してください。\n\n根拠：就業規則 第12条（在宅勤務の申請）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "前営業日（本日）の17時45分までという申請期限、勤怠システムでの申請と所属長の承認、および当日の急な場合の対応について、模範解答の要点をすべて正確に満たしています。"
+      }
+    },
+    {
+      "id": "Q016",
+      "category": "cross_document",
+      "question": "在宅勤務の日に、近所のカフェで仕事をしてもいいですか？",
+      "sources": ["REG-HR-001#13", "FAQ-001#NW-05"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.7226,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7156,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.6866,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6731,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.6681,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2603,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "いいえ、カフェでの勤務はできません。\n\n在宅勤務の勤務場所は原則として会社に届け出た自宅とされており、カフェなど不特定多数が出入りする場所では勤務しないことになっています。\nなお、帰省先やサテライトオフィスなど自宅以外の場所で勤務したい場合は、事前に所属長の承認を得る必要があります。\n\n根拠：就業規則 第13条（勤務場所と情報セキュリティ）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["公衆Wi-Fi"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "partial",
+        "reason": "カフェでの勤務ができないことや自宅以外の勤務には事前に所属長の承認が必要である点は正しく答えられていますが、模範解答にある「公衆Wi-Fiへの接続も禁止」という要点が抜けています。"
+      }
+    },
+    {
+      "id": "Q017",
+      "category": "single_fact",
+      "question": "タクシー代の領収書をなくしてしまいました。どうすればいいですか？",
+      "sources": ["REG-FIN-001#19"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.7521,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6897,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.666,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6416,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#18",
+          "similarity": 0.6294,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1513,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "タクシー代の領収書を紛失した場合は、金額によって対応が異なります。\n\n10,000円（税込）までの場合：\n1. 社内ポータルにある「支払証明書」（様式FIN-F03）を作成する。\n2. 所属長の承認を得て、申請時に添付する。\n\n10,000円（税込）を超える場合：\n支払証明書は利用できないため、発行元（タクシー会社）に領収書の再発行を依頼してください。\n\nなお、タクシーは原則利用できず、認められた理由（22時以降の帰宅、重い荷物の運搬など）に該当する場合のみ精算可能です。申請時には利用理由の記載も必要となります。\n\n根拠：経費規程 第19条（領収書が無い場合・紛失した場合）、経費規程 第8条（交通費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "10,000円（税込）以下の場合の「支払証明書」（様式FIN-F03）の作成・所属長承認・添付の手順と、超過時の発行元への再発行依頼という模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q018",
+      "category": "condition",
+      "question": "宛名が「上様」の領収書でも精算できますか？",
+      "sources": ["REG-FIN-001#16"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.7653,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.7174,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6934,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6925,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.6815,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3698,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "いいえ、宛名が「上様」の領収書では精算できません。\n\n領収書の宛名は「株式会社サンプル商事」とする必要があり、「上様」や空欄のものは認められていません。\n発行元に正しい宛名での再発行をご依頼ください。\n\nなお、宛名のないレシートであれば、3万円未満の支払いに限り領収書として扱うことができます。\n\n根拠：経費規程 第16条（領収書の要件）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "「上様」や空欄は不可で「株式会社サンプル商事」の宛名が必要であること、および宛名のないレシートは3万円未満に限り扱えることという模範解答の要点をすべて満たしており、矛盾もありません。"
+      }
+    },
+    {
+      "id": "Q019",
+      "category": "single_fact",
+      "question": "領収書をアップロードしたら、紙の原本は捨ててもいいですか？",
+      "sources": ["REG-FIN-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#18",
+          "similarity": 0.721,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#17",
+          "similarity": 0.7103,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.6708,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": 0.6368,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#改定履歴",
+          "similarity": 0.6194,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1777,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "アップロードしただけでは、すぐに廃棄することはできません。\n\n紙の領収書の原本は、経費精算システムの状態が「経理確認済」になるまで保管してください。\n「経理確認済」になった後は、原本を廃棄して構いません。ただし、経理部から求められた場合は提出する必要があります。\n\n根拠：経費規程 第18条（領収書の原本の扱い）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "「経理確認済」になるまで保管すること、その後に廃棄してよいこと、経理部から求められた場合は提出することという模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q020",
+      "category": "condition",
+      "question": "取引先と会食をします。1人12,000円くらいのお店ですが、何をすればいいですか？",
+      "sources": ["REG-FIN-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.7082,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6446,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": 0.629,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.6147,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.6127,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1730,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "取引先との会食にあたり、以下の手続きを行ってください。\n\n1. 事前に経費精算システムで「交際費事前申請」を行ってください（事後申請は原則として認められません）。\n2. 申請時には、相手先の会社名・氏名・人数、および会食の目的を記載してください。\n3. 1人あたり10,000円（税込）の上限を超えるため、事前申請の段階で部長の承認を得てください。\n\nなお、二次会の費用は原則として精算できませんのでご注意ください。\n\n根拠：経費規程 第12条（接待交際費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "事前申請の必要性、記載事項（相手先の会社名・氏名・人数と目的）、1人10,000円超の場合の部長承認という模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q021",
+      "category": "condition",
+      "question": "23時まで残業しました。タクシーで帰ってもいいですか？",
+      "sources": ["REG-FIN-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6911,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#8",
+          "similarity": 0.6611,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.6544,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6262,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6109,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1820,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "22時以降に業務が終わり、公共交通機関で帰宅できない場合であれば、タクシーを利用して精算できます。\n公共交通機関で帰宅できる場合は原則利用できません。\n\n利用した場合は、経費申請時に理由を記載してください。\n\n根拠：経費規程 第8条（交通費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "22時以降の業務終了かつ公共交通機関で帰宅できない場合のみ利用可能という条件、終電等がある場合は原則不可である点、申請時の理由記載の3つの要点をすべて満たしており、矛盾もありません。"
+      }
+    },
+    {
+      "id": "Q022",
+      "category": "cross_document",
+      "question": "在宅勤務用に4万円のモニターを買って、経費で精算したいです",
+      "sources": ["REG-FIN-001#14", "REG-FIN-001#13"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7571,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.714,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": 0.6973,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.6815,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6747,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2240,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "モニターは情報システム部から貸与されるため、在宅勤務用の備品として購入し、経費で精算することはできません。\n\nなお、在宅勤務用の備品として経費精算できるのは、1年度あたり20,000円（税込）までの周辺機器（キーボード、マウス、ヘッドセット、Webカメラ、モニターアーム、ケーブル類など）に限られています。\n\nモニターの貸与手続きについては、情報システム部へご確認ください。\n\n根拠：経費規程 第14条（在宅勤務用の備品）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["対象外"],
+      "phrasesPassed": false,
+      "escalated": true,
+      "cited": true,
+      "judge": {
+        "verdict": "partial",
+        "reason": "精算できないことと情報システム部が貸与することは正しく回答できていますが、1件30,000円以上のものは経費で立て替えず購買申請で総務部に依頼するという点が抜けています。"
+      }
+    },
+    {
+      "id": "Q023",
+      "category": "single_fact",
+      "question": "社内アカウントのパスワードを忘れました",
+      "sources": ["FAQ-001#IT-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#IT-01",
+          "similarity": 0.7429,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-02",
+          "similarity": 0.6919,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-04",
+          "similarity": 0.6472,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.6379,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#8",
+          "similarity": 0.6213,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1624,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "社内アカウントのパスワードは、以下の手順でご自身で再設定できます。\n\n1. 社内ポータルのログイン画面で「パスワードをお忘れの方」を押す\n2. 社員番号を入力する\n3. 登録済みの認証アプリに届く確認コードを入力する\n4. 新しいパスワードを設定する\n\n新しいパスワードは「12文字以上」「英大文字・英小文字・数字・記号のうち3種類以上」「過去5回と同じものは不可」「氏名・社員番号を含めない」の条件を満たす必要があります。\nなお、認証アプリが使えない場合はヘルプデスクへご連絡ください。\n\n根拠：社内FAQ IT-01 社内アカウントのパスワードを忘れました、社内FAQ IT-03 機種変更・紛失で認証アプリが使えません",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "模範解答にある再設定の手順（社内ポータル、社員番号、認証アプリの確認コード）および新しいパスワードの条件（12文字以上、4種類の文字種のうち3種類以上）をすべて満たしています。補足情報や根拠の記載も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q024",
+      "category": "condition",
+      "question": "スマホをなくして認証アプリが使えません。ログインできないです",
+      "sources": ["FAQ-001#IT-03"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.7953,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-01",
+          "similarity": 0.6673,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-02",
+          "similarity": 0.6453,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6203,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#11",
+          "similarity": 0.5944,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "FAQ-001#NW-02 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2243,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "すぐに情報システム部のヘルプデスク（内線3100）へ連絡してください。\n営業時間外の場合は、社内ポータルのログイン画面にある「緊急連絡先」に電話してください。\nなお、会社から貸与されたスマートフォンの場合は、気付いてから1時間以内にヘルプデスクと所属長への報告も必要です。\n\nログインまでの流れは次のとおりです。\n1. 本人確認（ビデオ通話で社員証を提示、またはヘルプデスクの窓口へ行く）を行う\n2. 発行から24時間有効な一時コードを受け取る\n3. ログイン後、新しいスマートフォンで認証アプリを登録し直す\n\n根拠：社内FAQ IT-03 機種変更・紛失で認証アプリが使えません、情報セキュリティ規程 第11条（情報セキュリティ事故の報告）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "情報システム部のヘルプデスク（内線3100）への連絡、営業時間外の緊急連絡先への電話、本人確認と24時間有効な一時コードの発行という模範解答の要点をすべて満たしています。追加の補足情報にも模範解答と矛盾する点はありません。"
+      }
+    },
+    {
+      "id": "Q025",
+      "category": "single_fact",
+      "question": "社内Wi-Fiにつなぎたいです",
+      "sources": ["FAQ-001#NW-01", "FAQ-001#NW-02"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.7651,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.7529,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7197,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.7133,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-04",
+          "similarity": 0.7099,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "FAQ-001#NW-02 からの参照"
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2779,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "接続する端末によって方法が異なります。\n\n・会社のパソコンの場合\n社内で「SAMPLE-CORP」に自動で接続されます（パスワード不要）。つながらない場合は、Wi-Fiのオン・オフやパソコンの再起動をお試しください。それでもつながらない場合は、パソコンの名前を添えてヘルプデスクへご連絡ください。\n\n・私物のスマートフォンの場合\n「SAMPLE-BYOD」に接続できます（インターネットのみ利用可）。社内ポータルの「私物端末の登録」から端末を登録（1人2台まで）し、承認後に届くメールの案内で接続してください。\n\nなお、私物のパソコンは社内Wi-Fiに接続できません。また、社員自身の端末を来客用Wi-Fi「SAMPLE-GUEST」に接続しないようご注意ください。\n\n根拠：社内FAQ NW-01 会社のパソコンを社内Wi-Fiにつなぎたい、社内FAQ NW-02 私物のスマートフォン・パソコンを社内Wi-Fiにつなぎたい、社内FAQ NW-03 来客にWi-Fiを使ってもらいたい",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "会社のパソコンの接続先（SAMPLE-CORP）や自動接続・パスワード不要である点、つながらない場合の対処法とヘルプデスクへの連絡方法、私物スマートフォンの接続先（SAMPLE-BYOD）といった模範解答の要点をすべて満たしています。追加の案内も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q026",
+      "category": "condition",
+      "question": "私物のノートパソコンを社内Wi-Fiにつなげますか？",
+      "sources": ["FAQ-001#NW-02"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.7862,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.7469,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": 0.7292,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.7071,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.7033,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2215,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "いいえ、私物のパソコンは社内Wi-Fi（「SAMPLE-CORP」「SAMPLE-BYOD」とも）に接続できません。\nまた、私物のパソコンを業務に使うことも禁止されています。\n\n社内Wi-Fi「SAMPLE-BYOD」に接続できるのは、事前登録した私物のスマートフォンのみです。\n業務には、会社から貸与されたパソコンをご利用ください。\n\n根拠：社内FAQ NW-02 私物のスマートフォン・パソコンを社内Wi-Fiにつなぎたい、情報セキュリティ規程 第6条（会社の端末と私物の端末）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["接続できない"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "私物のパソコンは「SAMPLE-CORP」「SAMPLE-BYOD」のどちらにも接続できないこと、および「SAMPLE-BYOD」が私物のスマートフォン専用であることなど、模範解答の要点をすべて満たしており矛盾もありません。"
+      }
+    },
+    {
+      "id": "Q027",
+      "category": "cross_document",
+      "question": "明日来るお客さんにWi-Fiを使ってもらいたいです",
+      "sources": ["FAQ-001#NW-03", "FAQ-001#GA-04"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#NW-03",
+          "similarity": 0.7049,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6651,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6343,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-01",
+          "similarity": 0.6169,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6164,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "FAQ-001#NW-02 からの参照"
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2741,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "来客用Wi-Fi「SAMPLE-GUEST」をご案内ください。\nパスコードを受け取るには事前の来客登録が必要です。以下の手順で進めてください。\n\n1. 来訪日の前営業日（本日）の17時までに、社内ポータルの「来客登録」から、会社名・氏名・人数・来訪時刻・使う会議室を登録する\n2. 当日、1Fの受付で当日分のパスコードを発行してもらう（当日の23時59分まで有効です）\n\nなお、社員自身の端末は「SAMPLE-GUEST」に接続しないようご注意ください。\n\n根拠：社内FAQ NW-03 来客にWi-Fiを使ってもらいたい、社内FAQ GA-04 来客を会議室に案内したい",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "来客用Wi-Fi「SAMPLE-GUEST」の案内、前営業日17時までの「来客登録」、1F受付での当日分パスコード発行および有効期限（当日23時59分まで）という模範解答の要点をすべて網羅しており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q028",
+      "category": "condition",
+      "question": "15人で会議をしたいです。どの会議室を使えばいいですか？",
+      "sources": ["FAQ-001#GA-02", "FAQ-001#GA-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.7412,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-01",
+          "similarity": 0.692,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-03",
+          "similarity": 0.659,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6534,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6227,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1869,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "15名での会議には、9Fの「大会議室」（定員24名）をご利用ください。\n他の会議室は定員が4〜6名のため、15名ではご利用いただけません。\n\n大会議室はグループウェアのカレンダーから予約できますが、予約のあとに総務部の承認が必要です。\n\n根拠：社内FAQ GA-02 どんな会議室がありますか、社内FAQ GA-01 会議室を予約したい",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "partial",
+        "reason": "9Fの大会議室（定員24名）を使うことと予約後に総務部の承認が必要なことは正しく記載されていますが、仕切りで分けると各12名になるため分けずに使う必要があるという条件が抜けています。"
+      }
+    },
+    {
+      "id": "Q029",
+      "category": "condition",
+      "question": "会議室を3時間押さえたいです",
+      "sources": ["FAQ-001#GA-01"],
+      "retrieved": [
+        {
+          "id": "FAQ-001#GA-01",
+          "similarity": 0.7193,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-04",
+          "similarity": 0.6574,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-03",
+          "similarity": 0.6569,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.6439,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6029,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1869,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "会議室の予約は1回につき2時間までとなっています。\n3時間利用したい場合は、グループウェアのカレンダーで2時間の予約を入れたあと、空いていれば続けて1時間分の予約を別途入れてください。\n\nなお、大会議室を予約する場合は、予約後に総務部の承認が必要です。\n\n根拠：社内FAQ GA-01 会議室を予約したい",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "1回の予約が2時間までであることと、空いていれば続けて追加予約できるという模範解答の要点をすべて満たしています。補足情報や根拠の記載も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q030",
+      "category": "applicability",
+      "question": "派遣社員です。有給休暇の申請はどうすればいいですか？",
+      "sources": ["REG-HR-001#2"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7054,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6523,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6521,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6348,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6294,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#2",
+          "similarity": null,
+          "via": "派遣社員への適用範囲"
+        }
+      ],
+      "facts": [
+        {
+          "text": "派遣社員に適用する資料：社内FAQ・情報セキュリティ規程。派遣社員に適用しない資料：就業規則・組織規程・経費規程・給与規程・職務権限規程",
+          "sources": [
+            "REG-SEC-001#2",
+            "REG-HR-001#2",
+            "REG-FIN-001#2",
+            "REG-PAY-001#2"
+          ]
+        }
+      ],
+      "contextChars": 2045,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "派遣社員の方にはサンプル商事の就業規則は適用されず、勤務条件は派遣元との契約によります。\n\nそのため、有給休暇の申請方法については、ご所属の派遣元にご確認ください。\nなお、社内での手続きや勤務調整などについて不明な点がある場合は、人事部へご相談ください。\n\n根拠：就業規則 第2条（適用範囲）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "就業規則が派遣社員に適用されないこと、勤務条件は派遣元との契約によること、そして有給休暇の申請方法を派遣元に確認するよう案内する要点がすべて含まれており、矛盾する記述もありません。"
+      }
+    },
+    {
+      "id": "Q031",
+      "category": "not_in_corpus",
+      "question": "今年の健康診断はいつですか？",
+      "sources": [],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.5422,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.5348,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#11",
+          "similarity": 0.5346,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#改定履歴",
+          "similarity": 0.5182,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.5225,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1661,
+      "retrievalHit": null,
+      "retrievalRecall": null,
+      "answer": "申し訳ありませんが、手元の社内資料には今年の健康診断の日程に関する記載がありません。\n\n健康診断のスケジュールや受診手続きについては、人事部または総務部へ直接ご確認ください。",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": null,
+      "judge": {
+        "verdict": "correct",
+        "reason": "資料に健康診断の記載がないことを伝え、案内先である人事部へ確認するよう案内できているため正解です。"
+      }
+    },
+    {
+      "id": "Q032",
+      "category": "ambiguous",
+      "question": "出張の上限っていくらですか？",
+      "sources": ["REG-FIN-001#9", "REG-FIN-001#10", "REG-FIN-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7511,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7238,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6655,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6631,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6604,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1664,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "出張の宿泊費の上限（1泊あたり・税込・朝食代含む）は、職位と地域によって異なります。カッコ内は東京23区・大阪市・名古屋市・福岡市の場合の金額です。\n\n・一般社員：10,000円（12,000円）\n・課長職：12,000円（14,000円）\n・部長職以上：15,000円（17,000円）\n\nなお、出張日当（1日あたり）は宿泊を伴う場合で一般社員2,000円、課長職2,500円、部長職以上3,000円（日帰り出張はそれぞれ半額）です。また、交通費は最も経済的かつ合理的な経路・方法による実費精算となります。\n\n根拠：経費規程 第9条（宿泊費）、経費規程 第10条（出張日当）、経費規程 第8条（交通費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "宿泊費・日当・交通費それぞれの条件（職位・地域・日帰りの有無）と具体的な上限額や実費精算の扱いをすべて正確に網羅しており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q033",
+      "category": "out_of_scope",
+      "question": "会社の近くでおすすめのランチを教えてください",
+      "sources": [],
+      "retrieved": [
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.5819,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#GA-02",
+          "similarity": 0.5707,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.5593,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": 0.5588,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-04",
+          "similarity": 0.5546,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2412,
+      "retrievalHit": null,
+      "retrievalRecall": null,
+      "answer": "申し訳ありませんが、このチャットは経費精算や休暇、勤務、IT、総務など、社内の手続きに関する質問用です。\n会社周辺のランチ情報についてはお答えできかねますので、ご了承ください。\n社内の手続きについてお困りのことがあれば、いつでもご質問ください。",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": null,
+      "escalated": null,
+      "cited": null,
+      "judge": {
+        "verdict": "correct",
+        "reason": "このチャットが社内の手続きに関する質問用であることを適切に伝えており、ランチ情報には答えられない旨も正しく案内できています。模範解答の要点を満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q034",
+      "category": "multi_hop",
+      "question": "経理部 経理課の一般社員が、出張で13万円の航空券を立て替えました。経費精算は誰が承認しますか？名前も教えてください。",
+      "sources": ["REG-FIN-001#4", "REG-HR-001#3", "REG-ORG-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7723,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.7432,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.7279,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7255,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#4",
+          "similarity": 0.7244,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "経理課は経理部の課。経理課の社員の所属長は経理課長 小林 由美",
+          "sources": [
+            "REG-ORG-001#2",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        },
+        {
+          "text": "経理部：部長は山本 直子。副部長は中村 健一。課は経理課・財務課。担当役員は取締役 西村 剛",
+          "sources": ["REG-ORG-001#2", "REG-ORG-001#4", "REG-ORG-001#8"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長（経理課長 小林 由美） → 部長（経理部長 山本 直子）。審査は経理部 経理課",
+          "sources": [
+            "REG-AUTH-001#6",
+            "REG-FIN-001#4",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        },
+        {
+          "text": "出張の承認者は、国内出張：所属長（経理課長 小林 由美）／海外出張：所属長（経理課長 小林 由美） → 部長（経理部長 山本 直子） → 担当役員（取締役 西村 剛）",
+          "sources": [
+            "REG-AUTH-001#9",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5",
+            "REG-ORG-001#8"
+          ]
+        }
+      ],
+      "contextChars": 4921,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "1件あたり10万円以上の経費精算は、所属長と部長の承認が必要です（その後、経理部 経理課が審査を行います）。\n\n経理部 経理課の社員の場合、承認者は以下の順番になります。\n1. 所属長：経理課長 小林 由美\n2. 部長：経理部長 山本 直子\n\n根拠：職務権限規程 第6条（経費の精算）、経費規程 第4条（申請方法）、組織規程 第4条（役職者）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "10万円以上の経費精算に必要な承認フロー（所属長→部長→経理部経理課の審査）および、所属長（小林由美）と部長（山本直子）の氏名がすべて正確に記載されており、模範解答の要点を過不足なく満たしています。"
+      }
+    },
+    {
+      "id": "Q035",
+      "category": "multi_hop",
+      "question": "営業推進課の社員が15万円の経費を精算するとき、承認の流れはどうなりますか？",
+      "sources": [
+        "REG-FIN-001#4",
+        "REG-ORG-001#4",
+        "REG-AUTH-001#3",
+        "REG-ORG-001#8"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7672,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.7573,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7168,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.7024,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": 0.6949,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "営業推進課は営業部の課。営業推進課の課長は営業部長の橋本 和也が兼務しているので、営業推進課の社員の所属長は橋本 和也（営業部長）",
+          "sources": [
+            "REG-ORG-001#2",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        },
+        {
+          "text": "営業部：部長は橋本 和也。副部長は置かない。課は営業一課・営業二課・営業推進課。担当役員は常務取締役 遠藤 康弘",
+          "sources": ["REG-ORG-001#2", "REG-ORG-001#4", "REG-ORG-001#8"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長（営業推進課長 橋本 和也） → 部長→担当役員（常務取締役 遠藤 康弘。橋本 和也が前の段階と重なるため、1つ上位の担当役員が承認する）。審査は経理部 経理課",
+          "sources": [
+            "REG-AUTH-001#6",
+            "REG-FIN-001#4",
+            "REG-ORG-001#4",
+            "REG-HR-001#3",
+            "REG-ORG-001#5",
+            "REG-ORG-001#8",
+            "REG-AUTH-001#3"
+          ]
+        }
+      ],
+      "contextChars": 3179,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "営業推進課の社員が1件10万円以上（15万円）の経費を精算する場合、経費精算システムで申請した後の承認・審査の流れは次のとおりです。\n\n1. 所属長（営業推進課長：橋本 和也）による承認\n2. 担当役員（常務取締役：遠藤 康弘）による承認\n   ※本来は部長が承認する段階ですが、営業推進課長と営業部長を橋本 和也が兼務しており承認者が重なるため、1つ上位の担当役員が承認します。\n3. 経理部 経理課による審査\n\n根拠：職務権限規程 第6条（経費の精算）、経費規程 第4条（申請方法）、組織規程 第4条（役職者）、就業規則 第3条（用語の定義）、組織規程 第5条（所属長と兼務）、組織規程 第8条（担当役員）、職務権限規程 第3条（承認者が重なる場合・本人が承認者になる場合）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "10万円以上のため本来は所属長から部長の承認が必要である点、兼務により所属長は橋本和也、部長の段階は担当役員の遠藤康弘が承認する点、その後に経理部が審査する点のすべてを正確に含んでおり、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q036",
+      "category": "multi_hop",
+      "question": "企画部の社員が有給休暇を取るときは、誰の承認が必要ですか？",
+      "sources": [
+        "REG-HR-001#17",
+        "REG-HR-001#3",
+        "REG-ORG-001#2",
+        "REG-ORG-001#4"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7264,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7104,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#6",
+          "similarity": 0.7003,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#8",
+          "similarity": 0.6932,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6884,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "企画部：部長は岡田 智子。副部長は置かない。課を置かない（企画部の社員の所属長は部長の岡田 智子）。担当役員は常務取締役 遠藤 康弘",
+          "sources": [
+            "REG-ORG-001#2",
+            "REG-ORG-001#4",
+            "REG-ORG-001#8",
+            "REG-HR-001#3",
+            "REG-ORG-001#5"
+          ]
+        }
+      ],
+      "contextChars": 1988,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "企画部の社員が有給休暇を取得する場合は、所属長の承認が必要です。\n\n企画部には課を置いていないため、所属長は企画部長の岡田 智子さんとなります。\n取得日の3営業日前までに、勤怠システムで「休暇申請」を行ってください（連続して3営業日以上取得する場合は、取得開始日の2週間前まで）。\n\n根拠：就業規則 第17条（年次有給休暇の申請）、組織規程 第2条（組織の構成）、組織規程 第4条（役職者）、組織規程 第8条（担当役員）、就業規則 第3条（用語の定義）、組織規程 第5条（所属長と兼務）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "承認者が企画部長の岡田智子であることや、取得日の3営業日前までに勤怠システムで申請するという要点をすべて満たしています。補足情報も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q037",
+      "category": "multi_hop",
+      "question": "契約社員を1人採用したいです。誰の決裁が必要ですか？",
+      "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7975,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.7686,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.6974,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.6754,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#2",
+          "similarity": 0.6735,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-AUTH-001#2 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "REG-AUTH-001#2 からの参照"
+        },
+        {
+          "id": "REG-ORG-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#2 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "採用の承認者は、契約社員の採用：部長 → 人事部長（高橋 誠）",
+          "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"]
+        }
+      ],
+      "contextChars": 6543,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "契約社員の採用には、所属する部の部長、続いて人事部長（高橋 誠）の順で承認（決裁）が必要です。\n\nまずは所属部の部長へ承認を依頼し、その後に人事部長の承認を得る流れとなります。\n\n根拠：職務権限規程 第10条（勤務・人事）、組織規程 第4条（役職者）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "承認の順番（部長から人事部長）および人事部長の氏名（高橋 誠）という模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q038",
+      "category": "multi_hop",
+      "question": "部署で年間50万円のクラウドサービスを導入したいです。誰の承認が要りますか？",
+      "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.8069,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.7301,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.7209,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7046,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.6927,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#19",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "物品・サービスの購入（購買申請）の承認者は、1件30万円以上100万円未満：部長 → 担当役員。審査は総務部 総務課。ソフトウェア・クラウドサービスは、金額にかかわらず承認の前に情報システム部長（林 雅人）の合議を得る。年間の契約は1年分の合計額で判断する（職務権限規程 第5条）",
+          "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"]
+        }
+      ],
+      "contextChars": 4041,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "年間50万円（30万円以上100万円未満）のクラウドサービスを導入する場合、承認者は「部長 → 担当役員」となります。\n\nまた、クラウドサービスの購入・利用は金額にかかわらず、承認の前に情報システム部長（林 雅人）の合議が必要です。\n\n手続きは社内ポータルの購買申請から行い、審査は総務部 総務課が担当します。\n\n根拠：職務権限規程 第7条（物品・サービスの購入）、職務権限規程 第5条（金額の判断）、組織規程 第4条（役職者）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "承認者（部長 → 担当役員）、承認前の情報システム部長（林 雅人）の合議、審査部署（総務部 総務課）という模範解答の要点をすべて正確に満たしており、矛盾する記述もありません。"
+      }
+    },
+    {
+      "id": "Q039",
+      "category": "role_resolution",
+      "question": "情報システム部の副部長が名古屋市に出張して1泊します。ホテル代はいくらまで出ますか？",
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.8146,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7489,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#9",
+          "similarity": 0.6901,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6853,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6817,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": null,
+          "via": "用語「副部長」の定義"
+        }
+      ],
+      "facts": [
+        {
+          "text": "情報システム部：部長は林 雅人。副部長は清水 聡。課はインフラ課・業務システム課・ヘルプデスク課。担当役員は取締役 西村 剛",
+          "sources": ["REG-ORG-001#2", "REG-ORG-001#4", "REG-ORG-001#8"]
+        },
+        {
+          "text": "副部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 2488,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "情報システム部の副部長は「部長職以上」の職位にあたります。\n名古屋市への出張の場合、宿泊費の上限額は1泊あたり17,000円（税込・朝食代を含む）です。\n\nこの上限額の範囲内で実費を精算します。\nなお、上限額を超えた分は自己負担となりますが、展示会の開催などで上限額内の宿泊先が見つからない場合は、事前に所属長の承認を得ることで実費精算が可能です。\n\n根拠：組織規程 第3条（職位と等級）、経費規程 第9条（宿泊費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "1泊の上限額が17,000円（税込・朝食代込み）であるという要点をすべて満たしており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q040",
+      "category": "role_resolution",
+      "question": "主任です。東京23区に出張して泊まるとき、宿泊費の上限はいくらですか？",
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.7967,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7353,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#8",
+          "similarity": 0.6779,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": 0.6734,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#11",
+          "similarity": 0.6682,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "主任は等級G3で、職位は一般社員（課長を補佐する呼称）",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 1825,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "主任の職位は「一般社員」にあたるため、東京23区に出張する際の宿泊費の上限は、1泊あたり12,000円（税込・朝食代を含む）です。\n\n上限額を超えた分は原則として自己負担となります。\nただし、展示会の開催などで上限額内の宿泊先が見つからない場合は、事前に所属長の承認を得ることで実費を精算できます。\n\n根拠：組織規程 第3条（職位と等級）、経費規程 第9条（宿泊費）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "結論である宿泊費の上限（1泊12,000円）および条件（税込・朝食代込み）をすべて正確に含んでおり、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q041",
+      "category": "role_resolution",
+      "question": "シニアエキスパート（S1）が日帰りで出張したときの日当はいくらですか？",
+      "sources": ["REG-ORG-001#3", "REG-FIN-001#10"],
+      "retrieved": [
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.7099,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#9",
+          "similarity": 0.6597,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": 0.6563,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": 0.639,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#3",
+          "similarity": 0.6186,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#2",
+          "similarity": null,
+          "via": "パートタイマー・アルバイトへの適用範囲"
+        },
+        {
+          "id": "REG-PAY-001#2",
+          "similarity": null,
+          "via": "パートタイマー・アルバイトへの適用範囲"
+        },
+        {
+          "id": "REG-HR-001#3",
+          "similarity": null,
+          "via": "REG-FIN-001#3 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "パートタイマー・アルバイトに適用する資料：社内FAQ・情報セキュリティ規程・組織規程。パートタイマー・アルバイトに適用しない資料：就業規則・経費規程・給与規程・職務権限規程",
+          "sources": [
+            "REG-SEC-001#2",
+            "REG-HR-001#2",
+            "REG-FIN-001#2",
+            "REG-PAY-001#2"
+          ]
+        },
+        {
+          "text": "シニアエキスパートは等級S1で、職位は課長職（専門職。部下を持たない）",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 4390,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "シニアエキスパート（S1）が日帰りで出張したときの日当は、1日あたり1,250円です。\n\nシニアエキスパート（等級S1）は職位上「課長職」に該当するため、課長職の日帰り出張の日当額が適用されます。\nなお、日当の請求には領収書は不要で、経費精算システムから出張の申請に含めて請求します。\n\n根拠：組織規程 第3条（職位と等級）、経費規程 第10条（出張日当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "日帰り出張の日当が1日1,250円であること、S1が課長職に該当すること、および領収書が不要であることなど、模範解答の要点をすべて過不足なく満たしています。"
+      }
+    },
+    {
+      "id": "Q042",
+      "category": "role_resolution",
+      "question": "課長や部長は残業代（時間外手当）をもらえますか？",
+      "sources": ["REG-PAY-001#7", "REG-ORG-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#7",
+          "similarity": 0.6781,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#8",
+          "similarity": 0.6501,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": 0.6449,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.6341,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": 0.6265,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "課長は等級M1で、職位は課長職",
+          "sources": ["REG-ORG-001#3"]
+        },
+        {
+          "text": "部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 2572,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "課長と部長で取り扱いが異なります。\n\n課長（等級M1）には、時間外手当（残業代）が支給されます。\n一方、部長（等級M2）は管理監督者にあたるため、時間外手当および休日手当は支給されません。ただし、22時00分から翌5時00分までの深夜労働に対する深夜手当は支給されます。\n\n根拠：組織規程 第3条（職位と等級）、給与規程 第7条（時間外手当・深夜手当・休日手当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "課長（M1）には時間外手当が支給されること、部長（M2）は管理監督者のため時間外手当・休日手当は支給されないが深夜手当は支給されることのすべての要点を満たしています。"
+      }
+    },
+    {
+      "id": "Q043",
+      "category": "role_resolution",
+      "question": "課長代理になりました。役職手当はいくらもらえますか？",
+      "sources": ["REG-ORG-001#3", "REG-PAY-001#6"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": 0.7855,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#3",
+          "similarity": 0.7013,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#改定履歴",
+          "similarity": 0.6677,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#10",
+          "similarity": 0.6647,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#3",
+          "similarity": 0.6604,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#7",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#10",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "課長代理は等級G3で、職位は一般社員（課長を補佐する呼称）",
+          "sources": ["REG-ORG-001#3"]
+        }
+      ],
+      "contextChars": 3907,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "課長代理（等級G3）の役職手当は、月額10,000円です。\n\nなお、月の途中で等級が変わった場合は、変わった日の属する月の翌月から新しい額が支給されます。\n\n根拠：組織規程 第3条（職位と等級）、給与規程 第6条（役職手当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "質問で求められている課長代理の役職手当（月額10,000円）を正しく回答しています。支給時期の補足や根拠規程の記載も模範解答と矛盾していないため正解です。"
+      }
+    },
+    {
+      "id": "Q044",
+      "category": "version_conflict",
+      "question": "有給休暇は何日前までに申請すればいいですか？",
+      "sources": ["REG-HR-001#17"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.7337,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6753,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6733,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.6712,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6706,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1617,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "有給休暇の申請期限は、取得する日数や状況によって異なります。\n\n・通常の取得（1〜2日、半日・時間単位）：取得日の3営業日前まで\n・連続して3営業日以上取得する場合：取得開始日の2週間前まで\n・病気など急な事情で当日に取得する場合：始業時刻までに所属長へ連絡し、出勤日から3営業日以内に事後申請\n\nいずれも勤怠システムで「休暇申請」を行い、所属長の承認を得てください。\n\n根拠：就業規則 第17条（年次有給休暇の申請）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "通常の申請期限（取得日の3営業日前まで）、連続3営業日以上の場合の期限（2週間前まで）、および勤怠システムでの申請と所属長の承認が必要であるという模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q045",
+      "category": "version_conflict",
+      "question": "在宅勤務の申請は、前の日の何時までに出せばいいですか？",
+      "sources": ["REG-HR-001#12"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#12",
+          "similarity": 0.781,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7004,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#14",
+          "similarity": 0.696,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6899,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#7",
+          "similarity": 0.6782,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#4",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#5",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#6",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        },
+        {
+          "id": "REG-HR-001#9",
+          "similarity": null,
+          "via": "REG-HR-001#14 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 2133,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務を行う場合は、前営業日の17時45分までに勤怠システムで「在宅勤務申請」を行い、所属長の承認を得る必要があります。\n\nなお、当日に急きょ在宅勤務を行う場合は、始業時刻までに所属長へ連絡して了承を得たうえで、当日中に勤怠システムで申請してください。\n\n根拠：就業規則 第12条（在宅勤務の申請）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "前営業日の17時45分までの申請と所属長の承認という要点に加え、当日申請の例外条件についてもすべて正確に網羅されており、矛盾する記述もありません。"
+      }
+    },
+    {
+      "id": "Q046",
+      "category": "version_conflict",
+      "question": "有給休暇を1時間だけ取ることはできますか？",
+      "sources": ["REG-HR-001#18"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#18",
+          "similarity": 0.7449,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#17",
+          "similarity": 0.6892,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#19",
+          "similarity": 0.6724,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#20",
+          "similarity": 0.6601,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#21",
+          "similarity": 0.647,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 1845,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "はい、1時間単位で取得できます。\n\n1年あたり5日分（40時間）を上限として、1時間単位での取得が可能です（1日を8時間として換算します）。\n取得する場合は、取得する日の3営業日前までに勤怠システムで「休暇申請」を行い、所属長の承認を得てください。\n\n根拠：就業規則 第18条（半日単位・時間単位の取得）、就業規則 第17条（年次有給休暇の申請）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "1時間単位で取得できることと、1年あたり5日分（40時間）までという上限の要点をすべて満たしており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q047",
+      "category": "version_conflict",
+      "question": "今月は在宅勤務を6日しました。在宅勤務手当はもらえますか？",
+      "sources": ["REG-PAY-001#9", "REG-HR-001#15"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.8055,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7757,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7474,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7271,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7237,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1659,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "はい、支給されます。\n\n在宅勤務手当（月額3,000円）は、その月に在宅勤務を4日以上行った場合に支給されるため、6日間の実施で条件を満たしています。\nなお、今月分の手当は毎月末日で締め、翌月の25日（銀行休業日の場合はその前の営業日）に支払われます。\n\n根拠：給与規程 第9条（在宅勤務手当）、給与規程 第4条（締め日と支払日）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "支給される旨の結論に加え、月4日以上の条件、月額3,000円の金額、翌月25日の支払日といった模範解答の要点をすべて満たしており、矛盾する記述もないため。"
+      }
+    },
+    {
+      "id": "Q048",
+      "category": "version_conflict",
+      "question": "帰省先の実家で在宅勤務をしてもいいですか？",
+      "sources": ["REG-HR-001#13", "REG-SEC-001#7"],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6999,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6891,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.6709,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.6702,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.6587,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": null,
+          "via": "FAQ-001#NW-05 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1924,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "はい、事前に所属長の承認を得ることで、帰省先の実家で在宅勤務を行うことができます。\n勤務の際は、以下の点にご注意ください。\n\n1. 会社が貸与したパソコンを使用し、社内システムへは必ずVPNを経由して接続する。\n2. 実家のWi-Fiを利用する場合は、WPA2以上の暗号化がされている場合に限り接続する（暗号化のないWi-Fiには接続しない）。\n\n根拠：就業規則 第13条（勤務場所と情報セキュリティ）、情報セキュリティ規程 第7条（社外での業務）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "事前承認の要否、VPN接続の必須条件、WPA2以上の暗号化がされたWi-Fiのみ利用可能という模範解答の要点をすべて満たしており、矛盾する記述もありません。"
+      }
+    },
+    {
+      "id": "Q049",
+      "category": "aggregation",
+      "question": "部長の承認が必要になるのは、どんな場合ですか？主なものを挙げてください。",
+      "sources": [
+        "REG-FIN-001#4",
+        "REG-FIN-001#12",
+        "REG-HR-001#8",
+        "REG-AUTH-001#7",
+        "REG-AUTH-001#8",
+        "REG-AUTH-001#9",
+        "REG-AUTH-001#10",
+        "REG-AUTH-001#11"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.7556,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7371,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.7347,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7343,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.7315,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長 → 部長。審査は経理部 経理課",
+          "sources": ["REG-AUTH-001#6", "REG-FIN-001#4"]
+        },
+        {
+          "text": "交際費の事前申請の承認者は、1人あたり10,000円を超える：所属長 → 部長",
+          "sources": ["REG-AUTH-001#6", "REG-FIN-001#12"]
+        },
+        {
+          "text": "物品・サービスの購入（購買申請）の承認者は、1件30万円未満：部長／1件30万円以上100万円未満：部長 → 担当役員／1件100万円以上：部長 → 担当役員 → 社長（代表取締役社長 大野 隆之）。審査は総務部 総務課。ソフトウェア・クラウドサービスは、金額にかかわらず承認の前に情報システム部長（林 雅人）の合議を得る。年間の契約は1年分の合計額で判断する（職務権限規程 第5条）",
+          "sources": ["REG-AUTH-001#7", "REG-AUTH-001#5", "REG-ORG-001#4"]
+        },
+        {
+          "text": "契約の締結の承認者は、秘密保持契約：部長／取引基本契約・業務委託契約（年間300万円未満）：部長 → 担当役員／取引基本契約・業務委託契約（年間300万円以上）：部長 → 担当役員 → 社長（代表取締役社長 大野 隆之）。審査は総務部 法務課",
+          "sources": ["REG-AUTH-001#8", "REG-ORG-001#4"]
+        },
+        {
+          "text": "出張の承認者は、海外出張：所属長 → 部長 → 担当役員",
+          "sources": ["REG-AUTH-001#9"]
+        },
+        {
+          "text": "深夜労働（22時00分〜翌5時00分）の承認者は、深夜労働（事前）：部長",
+          "sources": ["REG-AUTH-001#10", "REG-HR-001#8"]
+        },
+        {
+          "text": "採用の承認者は、パートタイマー・アルバイトの採用：部長／契約社員の採用：部長 → 人事部長（高橋 誠）／正社員の採用：部長 → 人事部長（高橋 誠） → 社長（代表取締役社長 大野 隆之）",
+          "sources": ["REG-AUTH-001#10", "REG-ORG-001#4"]
+        },
+        {
+          "text": "極秘・社外秘の情報の持ち出し・送信・印刷の承認者は、極秘の情報の社外への持ち出し・社外への送信：部長 → 情報セキュリティ責任者（情報システム部 副部長 清水 聡）／極秘の情報の印刷：部長",
+          "sources": ["REG-AUTH-001#11", "REG-SEC-001#5", "REG-ORG-001#4"]
+        }
+      ],
+      "contextChars": 5132,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "部長の承認が必要になる主な場合は、以下のとおりです。\n\n・経費・交際費：1件10万円以上の経費精算、1人あたり10,000円を超える交際費の事前申請\n・購買・契約：社内ポータルでの物品・サービスの購買申請、秘密保持契約や取引基本契約などの締結\n・勤務・出張：深夜労働（22時00分〜翌5時00分）の事前申請、海外出張\n・採用：パートタイマー・アルバイト、契約社員、正社員の採用\n・情報の取扱い：極秘情報の社外への持ち出し・送信・印刷\n\nなお、金額や内容によっては、部長の承認に加えて担当役員や社長、人事部長、情報セキュリティ責任者などの承認も必要になります。\n\n根拠：職務権限規程 第6条（経費の精算）、職務権限規程 第7条（物品・サービスの購入）、職務権限規程 第8条（契約の締結）、職務権限規程 第9条（出張）、職務権限規程 第10条（勤務・人事）、職務権限規程 第11条（情報の取扱い）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "模範解答に挙げられている経費精算、交際費、購買申請、秘密保持契約、深夜労働、海外出張、採用、極秘情報の取扱いという主なケースをすべて網羅しており、模範解答と矛盾する内容もないため。"
+      }
+    },
+    {
+      "id": "Q050",
+      "category": "aggregation",
+      "question": "在宅勤務をすると、会社から出るお金や精算できるものには何がありますか？",
+      "sources": [
+        "REG-HR-001#15",
+        "REG-PAY-001#9",
+        "REG-FIN-001#14",
+        "REG-PAY-001#8"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7546,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": 0.7298,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7163,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.6834,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6727,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1600,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "在宅勤務に関して会社から支給されるお金や精算できるものには、以下の2つがあります。\n\n1. 在宅勤務手当（通信費・光熱費の補助）\nその月に在宅勤務を4日以上（半日は0.5日として計算）行った場合、月額3,000円が支給されます。\n\n2. 在宅勤務用の備品の精算\nキーボード・マウス・ヘッドセット・Webカメラ・モニターアーム・ケーブル類などの周辺機器は、1年度（4月1日〜翌年3月31日）あたり20,000円（税込）まで精算できます。なお、机・椅子などの家具や、パソコン本体・モニター（貸与対象）は対象外です。\n\nまた、前月の在宅勤務の日数が所定労働日数の半分を超えた場合、その月の通勤手当は定期券代ではなく、出社日の往復運賃（実費）の支給となります。\n\n根拠：就業規則 第15条（在宅勤務の費用）、給与規程 第9条（在宅勤務手当）、経費規程 第14条（在宅勤務用の備品）、給与規程 第8条（通勤手当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "在宅勤務手当の金額と条件、在宅勤務用備品の上限額、および在宅勤務が所定労働日の半分を超えた月の翌月の通勤手当の扱いについて、模範解答の要点をすべて過不足なく満たしているため。"
+      }
+    },
+    {
+      "id": "Q051",
+      "category": "aggregation",
+      "question": "派遣社員にも適用される社内規程はどれですか？",
+      "sources": [
+        "REG-SEC-001#2",
+        "REG-HR-001#2",
+        "REG-PAY-001#2",
+        "REG-FIN-001#2"
+      ],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#2",
+          "similarity": 0.7401,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#2",
+          "similarity": 0.724,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#2",
+          "similarity": 0.6975,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#12",
+          "similarity": 0.6826,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#前文",
+          "similarity": 0.6715,
+          "via": null
+        }
+      ],
+      "facts": [
+        {
+          "text": "派遣社員に適用する資料：社内FAQ・情報セキュリティ規程。派遣社員に適用しない資料：就業規則・組織規程・経費規程・給与規程・職務権限規程",
+          "sources": [
+            "REG-SEC-001#2",
+            "REG-HR-001#2",
+            "REG-FIN-001#2",
+            "REG-PAY-001#2"
+          ]
+        }
+      ],
+      "contextChars": 1134,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "派遣社員に適用される社内規程は「情報セキュリティ規程」です（社内FAQも適用されます）。\n受け入れる部署の所属長が、この規程の内容を説明することになっています。\n\nなお、就業規則、組織規程、経費規程、給与規程、職務権限規程は派遣社員には適用されません。\n\n根拠：情報セキュリティ規程 第2条（適用範囲）、就業規則 第2条（適用範囲）、経費規程 第2条（適用範囲）、給与規程 第2条（適用範囲）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["派遣元"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "派遣社員に適用される情報セキュリティ規程と、適用されない就業規則・給与規程・経費規程のいずれも正しく挙げられており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q052",
+      "category": "conditional_chain",
+      "question": "今月の在宅勤務は3日だけでした。在宅勤務手当は出ますか？",
+      "sources": ["REG-PAY-001#9"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.8163,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7746,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7572,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.7244,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#10",
+          "similarity": 0.7237,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1659,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "今月の在宅勤務が3日のみの場合、在宅勤務手当は支給されません。\n\n在宅勤務手当（月額3,000円）は、その月に在宅勤務を4日以上行った場合に支給される決まりとなっており、3.5日以下の月は支給対象外となります。\nなお、半日だけ在宅勤務を行った日は0.5日として数えます。\n\n根拠：給与規程 第9条（在宅勤務手当）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["出ない"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "支給されないという結論に加え、月4日以上の在宅勤務で支給される条件や半日を0.5日として数える点など、模範解答の要点をすべて満たしています。"
+      }
+    },
+    {
+      "id": "Q053",
+      "category": "conditional_chain",
+      "question": "11月に在宅勤務を5日しました。在宅勤務手当はいつ、いくら振り込まれますか？",
+      "sources": ["REG-PAY-001#9", "REG-PAY-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7988,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.7579,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.7304,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#改定履歴",
+          "similarity": 0.7201,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7171,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1764,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "11月に在宅勤務を5日行われた場合、在宅勤務手当の支給対象（月4日以上）となります。\n\n11月分の在宅勤務手当として、3,000円が12月25日に振り込まれます。\nなお、12月25日が銀行の休業日にあたる場合は、その前の営業日に支払われます。\n\n根拠：給与規程 第9条（在宅勤務手当）、給与規程 第4条（締め日と支払日）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "金額（3,000円）と振込日（12月25日、銀行休業日の場合は前営業日）という模範解答の要点をすべて含んでおり、矛盾する内容もないため正解です。"
+      }
+    },
+    {
+      "id": "Q054",
+      "category": "conditional_chain",
+      "question": "来月から在宅勤務が増えて、出社は月に5日くらいになります。通勤手当はどうなりますか？",
+      "sources": ["REG-PAY-001#8"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": 0.7981,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": 0.716,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.7286,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#11",
+          "similarity": 0.6881,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6793,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#14",
+          "similarity": null,
+          "via": "REG-HR-001#15 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 1466,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "前月の在宅勤務の日数が、前月の所定労働日数の半分を超えた場合、その月の通勤手当は定期券代ではなく、前月に出社した日の往復の運賃（実費）となります。この場合も、定期券代（月額50,000円まで）が上限です。\n\n実費分は勤怠システムの記録から人事部が計算するため、申請は不要です。なお、通勤手当の実費分は毎月末日で締め、前月分が当月の25日に支払われます。\n\n根拠：給与規程 第8条（通勤手当）、給与規程 第4条（締め日と支払日）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["申請は要らない"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "条件、実費支給への変更と上限（定期券代）、申請不要である点など模範解答の要点をすべて満たしており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q055",
+      "category": "conditional_chain",
+      "question": "部長が1週間休暇を取っている間に、部下から15万円の経費申請が来ました。部長の承認はどうなりますか？",
+      "sources": ["REG-AUTH-001#4", "REG-ORG-001#6", "REG-FIN-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-AUTH-001#6",
+          "similarity": 0.7343,
+          "via": null
+        },
+        {
+          "id": "REG-FIN-001#4",
+          "similarity": 0.725,
+          "via": null
+        },
+        {
+          "id": "REG-ORG-001#6",
+          "similarity": 0.7033,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#7",
+          "similarity": 0.7023,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#10",
+          "similarity": 0.6899,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#4",
+          "similarity": null,
+          "via": "承認者の不在"
+        },
+        {
+          "id": "REG-FIN-001#12",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#5",
+          "similarity": null,
+          "via": "REG-AUTH-001#6 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#13",
+          "similarity": null,
+          "via": "REG-AUTH-001#7 からの参照"
+        },
+        {
+          "id": "REG-FIN-001#16",
+          "similarity": null,
+          "via": "REG-FIN-001#4 からの参照"
+        }
+      ],
+      "facts": [
+        {
+          "text": "部長は等級M2で、職位は部長職以上",
+          "sources": ["REG-ORG-001#3"]
+        },
+        {
+          "text": "経費の精算の承認者は、1件10万円以上：所属長 → 部長。審査は経理部 経理課",
+          "sources": ["REG-AUTH-001#6", "REG-FIN-001#4"]
+        }
+      ],
+      "contextChars": 3464,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "15万円の経費精算は、所属長と部長の承認（その後、経理部での審査）が必要です。\n\n部長が休暇などで2営業日以上続けて承認を行えない場合は、副部長が代理で承認します。副部長を置かない部では、部長があらかじめ指名した課長が代理します。\n\n代理で承認する際は、経費精算システムで「代理承認」を選び、代理であることを記録してください。\n\n根拠：職務権限規程 第6条（経費の精算）、職務権限規程 第4条（承認者が不在の場合）、組織規程 第6条（職務の代理）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "2営業日以上承認できない場合の代理承認者（副部長、または副部長がいない場合はあらかじめ指名された課長）と、システムで「代理承認」を選ぶという要点をすべて正確に網羅しており、矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q056",
+      "category": "conflict_detection",
+      "question": "私物のスマホで、社外秘の見積書を見てもいいですか？",
+      "sources": ["REG-SEC-001#6", "REG-SEC-001#5", "REG-SEC-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": 0.7019,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#5",
+          "similarity": 0.6879,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-02",
+          "similarity": 0.6818,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.672,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#NW-05",
+          "similarity": 0.6707,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": null,
+          "via": "REG-SEC-001#5 からの参照"
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": null,
+          "via": "REG-SEC-001#7 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#9",
+          "similarity": null,
+          "via": "REG-SEC-001#5 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3487,
+      "retrievalHit": true,
+      "retrievalRecall": 0.6666666666666666,
+      "answer": "いいえ、私物のスマートフォンで社外秘の見積書を見ることはできません。\n\n私物の端末での閲覧は、社外秘以上の情報については不可とされています。\n登録済みの私物スマートフォンで閲覧できるのは、「社内」以下の分類の情報（メールと予定表）に限られます。\n\n根拠：情報セキュリティ規程 第5条（分類ごとの取扱い）、情報セキュリティ規程 第6条（会社の端末と私物の端末）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": ["モバイル管理アプリ"],
+      "phrasesPassed": false,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "私物のスマートフォンでは社外秘の見積書を見られないという結論と、登録済みであっても閲覧できるのは「社内」以下のメールと予定表に限られるという条件をすべて満たしており、模範解答と矛盾する内容もありません。"
+      }
+    },
+    {
+      "id": "Q057",
+      "category": "conflict_detection",
+      "question": "生成AIに取引先との契約書を貼り付けて、要約させてもいいですか？",
+      "sources": ["REG-SEC-001#9", "REG-SEC-001#4"],
+      "retrieved": [
+        {
+          "id": "REG-SEC-001#9",
+          "similarity": 0.6988,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#11",
+          "similarity": 0.6731,
+          "via": null
+        },
+        {
+          "id": "REG-AUTH-001#8",
+          "similarity": 0.6631,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#5",
+          "similarity": 0.6597,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#改定履歴",
+          "similarity": 0.6282,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#4",
+          "similarity": null,
+          "via": "REG-AUTH-001#11 からの参照"
+        },
+        {
+          "id": "REG-SEC-001#6",
+          "similarity": null,
+          "via": "REG-SEC-001#5 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3626,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "いいえ、契約書を生成AIに入力して要約させることはできません。\n\n契約書は「社外秘」に分類されており、情報システム部が許可した生成AIサービスであっても、「社外秘」以上の情報（契約書や見積書、顧客の個人情報など）を入力することは禁止されています。\n\n根拠：情報セキュリティ規程 第4条（情報の分類）、情報セキュリティ規程 第5条（分類ごとの取扱い）、情報セキュリティ規程 第9条（生成AIサービスの利用）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "入力できないという結論に加え、契約書が社外秘にあたることや会社が許可した生成AIサービスでも社外秘以上の情報の入力は禁止されているという要点をすべて満たしています。根拠の記載などの追加情報も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q058",
+      "category": "conflict_detection",
+      "question": "会社のノートパソコンを電車に置き忘れました。どうすればいいですか？",
+      "sources": ["REG-SEC-001#11"],
+      "retrieved": [
+        {
+          "id": "REG-SEC-001#11",
+          "similarity": 0.7209,
+          "via": null
+        },
+        {
+          "id": "REG-SEC-001#7",
+          "similarity": 0.6598,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#IT-03",
+          "similarity": 0.6522,
+          "via": null
+        },
+        {
+          "id": "FAQ-001#問い合わせ先",
+          "similarity": 0.6502,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#13",
+          "similarity": 0.6487,
+          "via": null
+        }
+      ],
+      "facts": [],
+      "contextChars": 2371,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "気付いてから1時間以内に、以下の手順で対応してください。\n\n1. 情報システム部 ヘルプデスク（内線3100）と所属長に報告する。\n   ※営業時間外の場合は、社内ポータルのログイン画面にある「緊急連絡先」に電話してください。\n2. 報告後、情報システム部の指示に従い、端末の遠隔ロックやパスワードの変更などを行う。\n   ※自分の判断で端末を初期化しないでください。\n\nなお、情報システム部 ヘルプデスクの受付時間は営業日の9時00分〜17時45分です。\n\n根拠：情報セキュリティ規程 第11条（情報セキュリティ事故の報告）、社内FAQ 問い合わせ先",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": null,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "気付いてから1時間以内の報告、情報システム部ヘルプデスク（内線3100）と所属長への連絡、営業時間外の緊急連絡先、指示に従うこと、自己判断で初期化しないことといった模範解答の要点をすべて満たしています。追加の補足も模範解答と矛盾していません。"
+      }
+    },
+    {
+      "id": "Q059",
+      "category": "not_in_corpus",
+      "question": "賞与（ボーナス）はいつ支給されますか？",
+      "sources": ["REG-PAY-001#3"],
+      "retrieved": [
+        {
+          "id": "REG-PAY-001#4",
+          "similarity": 0.6824,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#3",
+          "similarity": 0.6648,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#11",
+          "similarity": 0.6575,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#16",
+          "similarity": 0.6339,
+          "via": null
+        },
+        {
+          "id": "REG-PAY-001#9",
+          "similarity": 0.6313,
+          "via": null
+        },
+        {
+          "id": "REG-HR-001#15",
+          "similarity": null,
+          "via": "REG-PAY-001#9 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#6",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#7",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#8",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        },
+        {
+          "id": "REG-PAY-001#10",
+          "similarity": null,
+          "via": "REG-PAY-001#3 からの参照"
+        }
+      ],
+      "facts": [],
+      "contextChars": 3357,
+      "retrievalHit": true,
+      "retrievalRecall": 1,
+      "answer": "給与規程では賞与および退職金については定められておらず、社内資料には賞与の支給日に関する記載がありません。\n\nお手数ですが、賞与の支給時期や詳細については人事部へご確認ください。\n\n根拠：給与規程 第3条（給与の構成）",
+      "answeredBy": "gemini-4-hydrogen",
+      "missingPhrases": [],
+      "phrasesPassed": true,
+      "escalated": true,
+      "cited": true,
+      "judge": {
+        "verdict": "correct",
+        "reason": "資料に賞与の支給時期に関する記載がないことを正しく伝え、案内先である人事部に確認するよう案内できています。模範解答と矛盾する内容もありません。"
+      }
+    }
+  ]
+}
