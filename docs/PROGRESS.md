@@ -5,8 +5,8 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（Cloud Run に公開し、キーを Secret Manager から渡すようにした。ADR-0012。本番の URL は docs/RUNBOOK.md）
-- 次にやること：Google Cloud への移行の続き（③ Vertex AI → ④ GitHub Actions。docs/TASKS.md）。並行して ユーザーの対応待ちの Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
+- 今やっていること：なし（回答と埋め込みを Vertex AI（global）に移した。ADR-0013。本番の URL は docs/RUNBOOK.md）
+- 次にやること：Google Cloud への移行の続き（④ GitHub Actions。docs/TASKS.md）。並行して ユーザーの対応待ちの Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
@@ -15,7 +15,7 @@
 - Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook は誰でも送れるので、ログにだけ残し Sentry には送らない。
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
 - `pnpm typecheck` は `next typegen` で `LayoutProps` などの型を生成してから `tsc` を実行する。
-- 回答のモデルは Gemini の `gemini-4-hydrogen`（thinkingLevel low。`GEMINI_CHAT_MODEL` で差し替え）。回答と埋め込みが同じ社内のキー中継に依存するので、中継が止まるとチャットは答えられない（`unauthorized`・通信エラーの案内になる）。
+- 回答のモデルは Gemini の `gemini-4-hydrogen`（thinkingLevel low。`GEMINI_CHAT_MODEL` で差し替え）。回答も埋め込みも Vertex AI の `global` から呼ぶ（東京には 2 つのモデルが無い。ADR-0013）。キーは無く、Cloud Run は `helpchat-run`、手元は ADC（`gcloud auth application-default login` を**プロジェクトの権限があるアカウント**で。別のアカウントだと set-quota-project が権限不足で失敗する）で認証する。
 - `.gitignore` は `.env*` を除外し、`.env.example` だけ例外にしている。
 - ログインは Supabase Auth の Google（ADR-0008）。`SUPABASE_PUBLISHABLE_KEY` と `ALLOWED_EMAIL_DOMAINS` が無いと誰もログインできない（全画面がログイン画面になり、サーバーのログに `[proxy] SupabaseNotConfiguredError` が出る）。
 - 許可していないドメインの人も Google でのログイン自体はでき、Supabase の auth.users に行が残る（callback ですぐにログアウトさせ、何も読み書きできない）。気になるなら Auth Hook で断る（ADR-0008）。
@@ -34,6 +34,13 @@
 ---
 
 ## ログ
+
+### 2026-12-11（Vertex AI）
+
+- 回答と埋め込みを社内のキー中継から Vertex AI（`@ai-sdk/google-vertex`、`global`）に移した（ADR-0013）。`GOOGLE_VERTEX_PROJECT`・`GOOGLE_VERTEX_LOCATION` を使い、`GEMINI_API_KEY`・`GOOGLE_GEMINI_BASE_URL` は使わない。`helpchat-run` に `roles/aiplatform.user` を付け、Vertex AI の API を有効にした
+- 東京は 404 で `global` だけ通った。埋め込みは中継と Vertex でコサイン類似度 0.995〜1.000 だったので取り込み直さない
+- `pnpm add` が公開から日の浅い版を `minimumReleaseAgeExclude` に自動で足したので戻し、待機期間を満たす版（5.0.155）を入れた。`@ai-sdk/google` は型だけに使い、版を 4.0.133 にそろえた
+- RAG の評価は途中で止めた（結果は ADR-0013 の「影響」）。RUNBOOK の費用に Vertex AI の単価を入れた（Gemini 約 9,000 円/月）
 
 ### 2026-12-09（Cloud Run ＋ Secret Manager）
 

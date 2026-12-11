@@ -1,16 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getChatModel } from "./model";
 
-vi.mock("@ai-sdk/google", () => ({
-  createGoogleGenerativeAI: () => (id: string) => ({ modelId: id }),
+vi.mock("@ai-sdk/google-vertex", () => ({
+  createVertex: () => (id: string) => ({ modelId: id }),
 }));
 
 describe("getChatModel", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   const configure = () => {
-    vi.stubEnv("GOOGLE_GEMINI_BASE_URL", "https://relay.example/gemini");
-    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_VERTEX_PROJECT", "test-project");
   };
 
   it("既定は gemini-4-hydrogen で、考える量は low", () => {
@@ -18,7 +17,7 @@ describe("getChatModel", () => {
     expect(getChatModel()).toEqual({
       model: { modelId: "gemini-4-hydrogen" },
       providerOptions: {
-        google: { thinkingConfig: { thinkingLevel: "low" } },
+        vertex: { thinkingConfig: { thinkingLevel: "low" } },
       },
     });
   });
@@ -26,7 +25,7 @@ describe("getChatModel", () => {
   it("thinkingLevel を受け付けない古いモデルには送らない", () => {
     configure();
     expect(getChatModel("gemini-2.5-flash").providerOptions).toEqual({
-      google: {},
+      vertex: {},
     });
   });
 
@@ -35,11 +34,11 @@ describe("getChatModel", () => {
     expect(
       getChatModel("gemini-4-hydrogen", { thinkingLevel: "medium" })
         .providerOptions,
-    ).toEqual({ google: { thinkingConfig: { thinkingLevel: "medium" } } });
+    ).toEqual({ vertex: { thinkingConfig: { thinkingLevel: "medium" } } });
   });
 
-  it("中継の URL かキーが無ければエラーにする", () => {
-    vi.stubEnv("GEMINI_API_KEY", "");
-    expect(() => getChatModel()).toThrow("GEMINI_API_KEY");
+  it("Vertex AI のプロジェクトが無ければエラーにする", () => {
+    vi.stubEnv("GOOGLE_VERTEX_PROJECT", "");
+    expect(() => getChatModel()).toThrow("GOOGLE_VERTEX_PROJECT");
   });
 });

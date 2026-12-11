@@ -4,10 +4,9 @@ import { toChatErrorCode } from "./error-code";
 
 const apiError = (statusCode?: number) =>
   new APICallError({
-    // 社内のキー中継（Gemini）が返すエラーの形。キーが誤っていると 401 UNAUTHENTICATED
-    message:
-      "API Hub のキー（kh-secret）を渡してください（API Hub: invalid_api_key）",
-    url: "https://relay.example/gemini/v1beta/models/gemini-4-hydrogen:streamGenerateContent",
+    // Gemini（Vertex AI）が返すエラーの形。認証が誤っていると 401 UNAUTHENTICATED、権限が無いと 403
+    message: "Request had invalid authentication credentials.",
+    url: "https://aiplatform.googleapis.com/v1/projects/test-project/locations/global/publishers/google/models/gemini-4-hydrogen:streamGenerateContent",
     requestBodyValues: {},
     statusCode,
   });

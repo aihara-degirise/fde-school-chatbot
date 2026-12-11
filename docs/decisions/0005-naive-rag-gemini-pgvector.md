@@ -9,7 +9,7 @@ knowledge/ の社内資料（ADR-0004）を参照して答えるため、RAG を
 
 ## 決定
 
-- **埋め込み**：Gemini Embedding 2（`gemini-embedding-2`、1536 次元）。社内のキー中継（`GOOGLE_GEMINI_BASE_URL`、`…/v1beta` を足して使う）経由で、`@ai-sdk/google` から呼ぶ。キーは `GEMINI_API_KEY`。資料は `RETRIEVAL_DOCUMENT`、質問は `RETRIEVAL_QUERY` で埋め込む
+- **埋め込み**：Gemini Embedding 2（`gemini-embedding-2`、1536 次元）。社内のキー中継（`GOOGLE_GEMINI_BASE_URL`、`…/v1beta` を足して使う）経由で、`@ai-sdk/google` から呼ぶ。キーは `GEMINI_API_KEY`（→ ADR-0013 で Vertex AI に移した）。資料は `RETRIEVAL_DOCUMENT`、質問は `RETRIEVAL_QUERY` で埋め込む
 - **保存と検索**：Supabase の pgvector（`knowledge_chunks` テーブルと `match_knowledge_chunks` 関数）。コサイン類似度の上位 5 件。件数が少ないので索引は作らない
 - **素朴の範囲**：チャンクは見出し 1 つ（条・FAQ項目・本文のある節）。検索は最新の発言だけで行い、上位 5 件をそのままシステムプロンプトに入れる。リランク・ハイブリッド検索・質問の書き換え・関係のたどりはしない
 - **回答**：資料だけを根拠に答え、最後に引用名（例：経費規程 第5条（締め日と申請期限））を書く。検索に失敗したら資料なしで答え、担当部署を案内させる（画面のエラーにはしない）

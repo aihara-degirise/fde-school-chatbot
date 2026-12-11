@@ -2,7 +2,7 @@
 
 ## 構成
 
-Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を社内のキー中継経由で呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)）。質問は 1 日の回数（無料 10 回・有料 200 回）で制限し、有料プランは Stripe で支払う（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。サーバーとブラウザのエラーは Sentry に送る（ブラウザからは自分のサーバー経由。[ADR-0010](decisions/0010-sentry-error-monitoring.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
+Next.js（App Router）。サーバー側の処理は、AI を呼ぶ Route Handler（`/api/chat`）と、会話を読む Server Component。会話の履歴は Supabase に保存し（[ADR-0002](decisions/0002-ai-sdk-openrouter.md)、[ADR-0003](decisions/0003-supabase-conversation-history.md)）、Supabase Auth の Google ログインで本人の会話だけを読み書きさせる（[ADR-0008](decisions/0008-google-login-supabase-auth.md)）。AI は Gemini を Vertex AI から呼ぶ（[ADR-0006](decisions/0006-gemini-chat-model.md)、[ADR-0013](decisions/0013-vertex-ai.md)）。質問は 1 日の回数（無料 10 回・有料 200 回）で制限し、有料プランは Stripe で支払う（[ADR-0009](decisions/0009-stripe-plans-daily-quota.md)）。質問ごとに社内資料（knowledge/）を pgvector で検索し（[ADR-0005](decisions/0005-naive-rag-gemini-pgvector.md)）、オントロジーで条と事実を足してプロンプトに入れる（[ADR-0007](decisions/0007-ontology-graph-expansion.md)）。サーバーとブラウザのエラーは Sentry に送る（ブラウザからは自分のサーバー経由。[ADR-0010](decisions/0010-sentry-error-monitoring.md)）。テーブルは [DATA_MODEL.md](DATA_MODEL.md)。
 
 ```
 knowledge/                    # RAG で参照する社内資料（Markdown + frontmatter。書き方は knowledge/README.md、ADR-0004）
@@ -31,7 +31,7 @@ src/
 ├── proxy.ts                  # 全リクエストの前でセッションを確かめ・更新し、未ログインを /login（API は 401）に振り分ける
 ├── lib/
 │   ├── supabase.ts           # サーバー専用の Supabase クライアント（DB は secret key、ログインは publishable key ＋ Cookie）
-│   ├── gemini.ts             # サーバー専用の Gemini のプロバイダ（社内のキー中継）。回答と埋め込みで共用
+│   ├── gemini.ts             # サーバー専用の Gemini のプロバイダ（Vertex AI）。回答と埋め込みで共用
 │   ├── stripe.ts             # サーバー専用の Stripe のクライアント（getStripe・isStripeConfigured）
 │   ├── database.types.ts     # テーブルの型（supabase gen types と同じ形）
 │   ├── report-error.ts       # reportError：catch したエラーをログに残し Sentry にも送る（中断は送らない）
@@ -82,7 +82,7 @@ src/
     └── knowledge/            # 社内資料の検索（素朴な RAG）。すべてサーバー専用
         ├── chunk.ts          # Markdown → チャンク（見出し 1 つ）。引用名 toCitation
         ├── files.ts          # knowledge/ の資料の一覧
-        ├── embedding.ts      # Gemini Embedding 2（社内のキー中継）で埋め込む
+        ├── embedding.ts      # Gemini Embedding 2（Vertex AI）で埋め込む
         ├── knowledge-store.ts # knowledge_chunks の入れ替え・検索（Supabase を呼ぶのはここと chat-store.ts だけ）
         ├── retrieve.ts       # retrieveKnowledge：質問を埋め込み、近い順に 5 件（旧版 OLD- は除く）。
         │                     # retrieveWithOntology：それをオントロジーで広げる（条と事実を足す）
@@ -162,8 +162,8 @@ Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の�
 | `SUPABASE_SECRET_KEY`      | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                                                           |
 | `SUPABASE_PUBLISHABLE_KEY` | はい   | Supabase の publishable key（`sb_publishable_...`）。ログイン（Supabase Auth）に使う。サーバーからだけ使い、`NEXT_PUBLIC_` を付けない。無いと誰もログインできない |
 | `ALLOWED_EMAIL_DOMAINS`    | はい   | ログインを許可するメールのドメイン（カンマ区切り。例：`example.co.jp,example.com`）。空なら誰もログインできない                                                   |
-| `GOOGLE_GEMINI_BASE_URL`   | はい   | 社内のキー中継の URL（末尾の `/v1beta` は付けない）。回答と埋め込みに使う。無いと画面に「キーが正しくありません」の案内が出る                                     |
-| `GEMINI_API_KEY`           | はい   | 社内のキー中継のキー。サーバー専用                                                                                                                                |
+| `GOOGLE_VERTEX_PROJECT`    | はい   | Vertex AI を使う Google Cloud のプロジェクト ID。回答と埋め込みに使う。無いと画面に「認証の設定が正しくありません」の案内が出る。認証は ADC（ADR-0013）           |
+| `GOOGLE_VERTEX_LOCATION`   | いいえ | Vertex AI のロケーション。既定は `global`（使うモデルが東京に無いため。ADR-0013）                                                                                 |
 | `GEMINI_CHAT_MODEL`        | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                                                            |
 | `STRIPE_SECRET_KEY`        | いいえ | Stripe の secret key（開発中は `sk_test_...`）。サーバー専用。無ければプランの画面に申し込みのボタンを出さない（回数の制限は動く）                                |
 | `STRIPE_PRICE_ID`          | いいえ | 有料プラン（月額）の Price ID（`price_...`）。`STRIPE_SECRET_KEY` とそろって初めて申し込める                                                                      |

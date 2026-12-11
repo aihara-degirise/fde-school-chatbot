@@ -88,7 +88,7 @@ export async function POST(req: Request) {
   try {
     chat = getChatModel();
   } catch (error) {
-    // 中継の URL かキーが無い
+    // Vertex AI のプロジェクトが設定されていない
     logError(error);
     return errorResponse("unauthorized", 500);
   }
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
   let knowledge: string | null;
   try {
     const context = await retrieveWithOntology(getMessageText(userMessage), {
-      // 中継が遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
+      // 埋め込みが遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
       abortSignal: AbortSignal.any([
         req.signal,
         AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),

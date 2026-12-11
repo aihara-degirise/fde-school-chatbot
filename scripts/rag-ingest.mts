@@ -1,5 +1,5 @@
 // 社内資料（knowledge/）をチャンクに分けて埋め込み、Supabase の knowledge_chunks を丸ごと入れ替える。
-// 使い方: pnpm rag:ingest   （.env.local の GOOGLE_GEMINI_BASE_URL・GEMINI_API_KEY・SUPABASE_* を使う）
+// 使い方: pnpm rag:ingest   （.env.local の GOOGLE_VERTEX_PROJECT・SUPABASE_* と gcloud の ADC を使う）
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { chunkDocument } from "@/features/knowledge/chunk";

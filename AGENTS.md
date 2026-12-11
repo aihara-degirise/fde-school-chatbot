@@ -39,7 +39,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # 社内ヘルプチャット（サンプル商事）
 
-架空の会社「サンプル商事」の社員向け社内ヘルプチャット。AI（Gemini、社内のキー中継経由）が社内資料を参照して答え、返事をストリーミングで表示する。詳細：docs/PRD.md
+架空の会社「サンプル商事」の社員向け社内ヘルプチャット。AI（Gemini、Vertex AI 経由）が社内資料を参照して答え、返事をストリーミングで表示する。詳細：docs/PRD.md
 
 ## 作業の進め方
 
@@ -51,19 +51,19 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## 技術スタック（決定済み・置き換えない）
 
-| 領域           | 使うもの                                                                                                                                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                                                                                                                  |
-| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                                                                                                                      |
-| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書きし、user_id で絞る）。認証は Supabase Auth の Google ログイン（`@supabase/ssr`、サーバーだけで扱う。docs/decisions/0008-google-login-supabase-auth.md）                                                           |
-| 決済           | Stripe（`stripe`、サーバーだけ。Checkout・Customer Portal・Webhook。docs/decisions/0009-stripe-plans-daily-quota.md）。プランは無料（1 日 10 回）と有料（1 日 200 回、月額）                                                                                               |
-| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@ai-sdk/google`（Gemini `gemini-4-hydrogen`、社内のキー中継経由。docs/decisions/0006-gemini-chat-model.md）。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md）                                                         |
-| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google`、社内のキー中継経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md）。オントロジーは JSON＋機械抽出でメモリに持つ（docs/decisions/0007-ontology-graph-expansion.md） |
-| 置き場所       | Google Cloud の Cloud Run（東京、`helpchat`）。Docker の standalone イメージ（docs/decisions/0011-docker-standalone-image.md）。本番のキーは Secret Manager から環境変数で渡す（docs/decisions/0012-cloud-run-secret-manager.md）。手順は docs/RUNBOOK.md                  |
-| 監視           | Sentry（`@sentry/nextjs`。サーバーとブラウザのエラーとトレースの 10%。ブラウザからは tunnel 経由、個人情報は送らない。docs/decisions/0010-sentry-error-monitoring.md）                                                                                                     |
-| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                                                                                                                          |
-| Lint/Format    | Biome                                                                                                                                                                                                                                                                      |
-| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                                                                                                                              |
+| 領域           | 使うもの                                                                                                                                                                                                                                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| フレームワーク | Next.js（App Router、`src/`）、TypeScript、React Compiler                                                                                                                                                                                                                                                |
+| UI             | Tailwind CSS v4（トークンは src/app/globals.css）、lucide-react、clsx                                                                                                                                                                                                                                    |
+| 状態・DB       | 会話の履歴は Supabase（サーバーから secret key で読み書きし、user_id で絞る）。認証は Supabase Auth の Google ログイン（`@supabase/ssr`、サーバーだけで扱う。docs/decisions/0008-google-login-supabase-auth.md）                                                                                         |
+| 決済           | Stripe（`stripe`、サーバーだけ。Checkout・Customer Portal・Webhook。docs/decisions/0009-stripe-plans-daily-quota.md）。プランは無料（1 日 10 回）と有料（1 日 200 回、月額）                                                                                                                             |
+| AI             | ai-sdk（`ai`、`@ai-sdk/react`）+ `@ai-sdk/google-vertex`（Gemini `gemini-4-hydrogen`、Vertex AI の `global`、サービスアカウントで認証しキーは持たない。docs/decisions/0006-gemini-chat-model.md・docs/decisions/0013-vertex-ai.md）。Mastra は必要になったら（docs/decisions/0002-ai-sdk-openrouter.md） |
+| RAG            | 社内資料は knowledge/。埋め込みは Gemini Embedding 2（`@ai-sdk/google-vertex`、Vertex AI 経由）、検索は Supabase pgvector（docs/decisions/0005-naive-rag-gemini-pgvector.md）。オントロジーは JSON＋機械抽出でメモリに持つ（docs/decisions/0007-ontology-graph-expansion.md）                            |
+| 置き場所       | Google Cloud の Cloud Run（東京、`helpchat`）。Docker の standalone イメージ（docs/decisions/0011-docker-standalone-image.md）。本番のキーは Secret Manager から環境変数で渡す（docs/decisions/0012-cloud-run-secret-manager.md）。手順は docs/RUNBOOK.md                                                |
+| 監視           | Sentry（`@sentry/nextjs`。サーバーとブラウザのエラーとトレースの 10%。ブラウザからは tunnel 経由、個人情報は送らない。docs/decisions/0010-sentry-error-monitoring.md）                                                                                                                                   |
+| テスト         | Vitest + Testing Library（jsdom）                                                                                                                                                                                                                                                                        |
+| Lint/Format    | Biome                                                                                                                                                                                                                                                                                                    |
+| パッケージ管理 | pnpm（npm / yarn は使わない）                                                                                                                                                                                                                                                                            |
 
 **汎用的な機能は自作しない。** 書く前に docs/conventions/libraries.md を見る。表に無いライブラリを足す前にはユーザーに確認し、決まったら表と ADR に書く。
 
@@ -98,7 +98,7 @@ docs 全体の索引は docs/README.md。
 ## ルール
 
 - Server Component を既定にする。`"use client"` は操作・ブラウザ API が必要な末端のコンポーネントだけに付ける。
-- 外部サービスは Supabase・Gemini（回答と埋め込み。社内のキー中継経由）・Stripe（決済）・Sentry（エラーの監視）だけ（どれもサーバーから呼ぶ。ブラウザの Sentry も自分のサーバーの tunnel 経由で送る。Supabase の DB は `src/features/chat/chat-store.ts`・`src/features/knowledge/knowledge-store.ts`・`src/features/billing/billing-store.ts` から、Supabase Auth は `src/features/auth/` から、Stripe は `src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ）。プランを切り替えるのは署名を確かめた Webhook だけ。会話を読み書きする所では必ず `getCurrentUser()` で本人を確かめ、その id を渡す（proxy.ts だけに頼らない）。キーは `src/env.ts` でだけ読み（本番は Secret Manager から Cloud Run の環境変数で渡る。平文の `--set-env-vars` で渡さない。ADR-0012）、`NEXT_PUBLIC_` を付けない（例外は Sentry の DSN だけで、`src/env.public.ts` で読む。docs/decisions/0010-sentry-error-monitoring.md）。新しい外部 API は ADR を書いてから。
+- 外部サービスは Supabase・Gemini（回答と埋め込み。Vertex AI 経由。docs/decisions/0013-vertex-ai.md）・Stripe（決済）・Sentry（エラーの監視）だけ（どれもサーバーから呼ぶ。ブラウザの Sentry も自分のサーバーの tunnel 経由で送る。Supabase の DB は `src/features/chat/chat-store.ts`・`src/features/knowledge/knowledge-store.ts`・`src/features/billing/billing-store.ts` から、Supabase Auth は `src/features/auth/` から、Stripe は `src/features/billing/` と `src/app/api/stripe/webhook/route.ts` からだけ）。プランを切り替えるのは署名を確かめた Webhook だけ。会話を読み書きする所では必ず `getCurrentUser()` で本人を確かめ、その id を渡す（proxy.ts だけに頼らない）。キーは `src/env.ts` でだけ読み（本番は Secret Manager から Cloud Run の環境変数で渡る。平文の `--set-env-vars` で渡さない。ADR-0012）、`NEXT_PUBLIC_` を付けない（例外は Sentry の DSN だけで、`src/env.public.ts` で読む。docs/decisions/0010-sentry-error-monitoring.md）。新しい外部 API は ADR を書いてから。
 - catch したエラーは `reportError(<場所>, error)`（`src/lib/report-error.ts`）で残す（ログと Sentry）。Sentry に個人情報（質問・回答・メールアドレス・Cookie）を送らない。送る中身を変えるときは `src/lib/sentry/scrub.ts` とそのテストを直す。
 - テーブルを変えるときは `supabase/migrations/` にマイグレーションを足し、docs/DATA_MODEL.md と `src/lib/database.types.ts` も直す。
 - 戻り先や絶対 URL を組み立てるのに `request.url` のホスト・オリジン（`url.origin` など）を使わない（standalone では 0.0.0.0:8080 になる。リダイレクトは相対パスにする。ADR-0012）。パスとクエリを読むのはよい。
