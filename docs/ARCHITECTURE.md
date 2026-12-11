@@ -38,6 +38,7 @@ src/
 │   ├── langfuse/             # Langfuse への AI の呼び出しの記録（ADR-0016。サーバー専用）
 │   │   ├── server.ts         # startLangfuse（Sentry とは別の TracerProvider・ai-sdk の telemetry の登録）と flushLangfuse
 │   │   ├── trace-chat.ts     # withChatTrace：質問 1 回（検索 → 回答）を 1 本のトレースにまとめ、ユーザーと会話の id を付ける
+│   │   ├── experiment.ts     # runLangfuseExperiment：評価の 1 回を、データセットの実行として送る（pnpm eval:rag --langfuse からだけ）
 │   │   └── mask.ts           # 送る前に、span の文字の属性からメールアドレスを消す
 │   └── sentry/               # Sentry の設定（ADR-0010）
 │       ├── options.ts        # サーバー・Edge・ブラウザ共通の設定（DSN・トレースの割合・dataCollection）

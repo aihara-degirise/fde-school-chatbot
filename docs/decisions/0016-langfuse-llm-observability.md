@@ -46,11 +46,11 @@ RAG の評価は自前のスクリプト（`pnpm eval:rag`、eval/README.md）�
 ## 影響
 
 - PRD の外部サービスに Langfuse を加える（Supabase・Gemini・Stripe・Sentry・Langfuse 以外はスコープ外）。AGENTS.md の技術スタックの表とルールも直す。
-- 足すパッケージ：`@langfuse/otel`・`@langfuse/tracing`・`@langfuse/vercel-ai-sdk`・`@opentelemetry/sdk-trace-node`・`@opentelemetry/api`・`@opentelemetry/context-async-hooks`（第 2 段階で `@langfuse/client`）。`@langfuse/vercel-ai-sdk` は Node.js 22 以上が要る（今は 26）。
+- 足すパッケージ：`@langfuse/otel`・`@langfuse/tracing`・`@langfuse/vercel-ai-sdk`・`@opentelemetry/sdk-trace-node`・`@opentelemetry/api`・`@opentelemetry/context-async-hooks`・`@langfuse/client`（評価の実行を送る。スクリプトからだけ）。`@langfuse/vercel-ai-sdk` は Node.js 22 以上が要る（今は 26）。
 - Langfuse に送る中身を増やす（メールアドレス・名前を付ける、マスクを外す）ときは、この ADR を見直す。マスクを変えるときはテストも直す。
 - Sentry には今までどおり質問・回答を送らない（ADR-0010 は変えない）。
 - Cloud Run は応答を返し終えると CPU を止める（`cpu_idle = true`）。記録を送り切る前に止まらないよう、span はためずにすぐ送り（`exportMode: "immediate"`）、応答を閉じる前に送り切るのを待つ（上限 2 秒）。Langfuse が落ちている・遅いときにチャットの返事を止めない（回答の文面はもう画面に届いていて、応答を閉じるのが最大 2 秒遅れるだけ。失敗は `reportError` で残す）。送り切れなかった後の 1 分間は、待つのも知らせるのも休む（Langfuse が止まっている間、質問のたびに 2 秒遅らせない・同じエラーを Sentry に送り続けない）。初期化の失敗でもサーバーの起動は止めない（記録なしで続ける）。AI の呼び出しが失敗した質問は、トレースに ERROR の印を付ける。
-- ai-sdk の呼び出しは、登録した時点ですべて記録される（v7 の telemetry は既定で有効）。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も Langfuse に送られる。送りたくない呼び出しには `telemetry: { isEnabled: false }` を付ける。スクリプト（`pnpm rag:ingest`・`pnpm eval:rag`）は Langfuse を始めないので送らない。
+- ai-sdk の呼び出しは、登録した時点ですべて記録される（v7 の telemetry は既定で有効）。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も Langfuse に送られる。送りたくない呼び出しには `telemetry: { isEnabled: false }` を付ける。スクリプト（`pnpm rag:ingest`・`--langfuse` を付けない `pnpm eval:rag`）は Langfuse を始めないので送らない。
 - 本番で有効にする順番：シークレットの入れ物を作る → 値を入れる → Terraform の `langfuse_public_key` を設定する（公開キーが空の間は `LANGFUSE_SECRET_KEY` を Cloud Run に渡さない。値の入っていないシークレットを渡すと新しいリビジョンが起動できない。docs/RUNBOOK.md）。
 - 新しい環境変数は、マージの前に Secret Manager と Terraform に入れる（ADR-0012・ADR-0014・ADR-0015）。
 - 実装で確かめたこと（Langfuse の docs に書かれていない。2026-12-11、`@sentry/nextjs` 11.24・`ai` 7.0・`@langfuse/*` 6.2）：
@@ -59,4 +59,11 @@ RAG の評価は自前のスクリプト（`pnpm eval:rag`、eval/README.md）�
   - Sentry が無効（DSN なし）でも親子がつながる（コンテキストの管理は、Sentry が用意していなければ自分で登録する）。
   - 応答を閉じる所（UI ストリームの `onEnd`）では、ai-sdk の span はもう閉じている。利用者が途中で止めた・接続が切れたときも `onEnd` は呼ばれ、記録は閉じる。
   - 送信は span 1 つにつき 1 回の POST（`/api/public/otel/v1/traces`）。質問 1 回で 6 回ほど。
-- まだ確かめていないこと：実際の Langfuse のプロジェクトに届いた画面での見え方と、Cloud Run の上で応答の後に取りこぼしが無いこと（キーを入れてから確かめる）。
+- 本番で確かめたこと（2026-12-11）：質問 1 回が 1 本のトレース（6 件）として届き、すべてにユーザーと会話の id が付き、メールアドレスは無い。Cloud Run の上でも、応答を閉じる前に 6 件とも送られている。途中で止めた回答と AI のエラーのときの記録は、本番ではまだ見ていない（テストでは確かめた）。
+- 評価の実行（`pnpm eval:rag --langfuse`。`src/lib/langfuse/experiment.ts`）：
+  - 質問集（eval/rag/questions.json）を Langfuse のデータセット `rag-questions` に写してから（変わった問いだけ書く。質問集から消えた問いは消さずにしまう）、1 問ずつ実行し、検索 → 回答 → AI 採点を 1 本のトレースにして、指標をスコアとして付ける。正はリポジトリの質問集と `eval/results/` で、Langfuse は見比べるための写し。
+  - 対象外・測れなかった指標はスコアを付けない（0 にすると平均が下がる）。AI 採点は正解 1・一部正解 0.5・不正解 0。
+  - データセットは API で直接送るので、トレースのマスクを通らない。同じ `maskEmails` を通してから送る。
+  - 評価の記録の環境は、SDK が付ける `sdk-experiment`（本番の `production`・手元の `development` と混ざらない）。
+  - SDK は実行のたびに「OpenTelemetry has not been set up」と警告し、実行の URL も返さない（グローバルの TracerProvider だけを見るため）。グローバルに登録していないのは Sentry と分けるためで、トレースは届く。URL は `getExperimentUrl` で自分で作る。
+  - Langfuse Cloud は 2026-11-16 に古い API（`/api/public/traces`・`/api/public/datasets/*/runs`・`/api/public/v2/scores`）を止めた。確かめるときは `/api/public/v2/observations`・`/api/public/experiments`・`/api/public/v3/scores` を使う。
