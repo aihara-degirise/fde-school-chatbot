@@ -5,12 +5,13 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（回答と埋め込みを Vertex AI（global）に移した。ADR-0013。本番の URL は docs/RUNBOOK.md）
-- 次にやること：Google Cloud への移行の続き（④ GitHub Actions。docs/TASKS.md）。並行して ユーザーの対応待ちの Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
+- 今やっていること：なし（main への push で GitHub Actions が Cloud Run に出すようにした。ADR-0014。本番の URL は docs/RUNBOOK.md）
+- 次にやること：ユーザーの対応待ちの Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
 
+- main に入るとすぐ本番に出る（ADR-0014）。マイグレーションと新しい環境変数は**マージの前に**手で入れる。ワークフローの Action は commit の SHA で固定する。
 - 本番は Cloud Run（ADR-0012）。キーを Secret Manager で替えても、新しいリビジョンを出すまで反映されない。イメージは linux/amd64 で作る（OrbStack の `docker` で `--platform` が通らないときは `docker-buildx build` を直接使う）。standalone では `request.url` のホストが 0.0.0.0:8080 になるので、自分の URL を組み立てない（リダイレクトは相対パス）。
 - Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook は誰でも送れるので、ログにだけ残し Sentry には送らない。
 - Vitest の fake timers 中に user-event がハングしないよう、vitest.setup.ts で `jest.advanceTimersByTime` の口を用意している。消さない。
@@ -34,6 +35,11 @@
 ---
 
 ## ログ
+
+### 2026-12-11（GitHub Actions）
+
+- `.github/workflows/deploy.yml` を足した：main への push で check（biome ci・typecheck・test）→ linux/amd64 のイメージを `helpchat:<SHA>` で push → `deploy-cloudrun` でイメージだけを替える → `/login` を確かめる（ADR-0014）
+- Google Cloud に Workload Identity のプール `github`・プロバイダ `github-oidc`（リポジトリ ID と main で絞る）と、権限を絞ったサービスアカウント `github-deploy` を作った。JSON のキーは作っていない
 
 ### 2026-12-11（Vertex AI）
 
