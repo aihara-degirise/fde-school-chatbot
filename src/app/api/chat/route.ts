@@ -32,6 +32,7 @@ import {
   RETRIEVAL_TIMEOUT_MS,
   retrieveWithOntology,
 } from "@/features/knowledge/retrieve";
+import { withChatTrace } from "@/lib/langfuse/trace-chat";
 import { reportError } from "@/lib/report-error";
 
 /** 本文はエラーコードだけにする（useChat は本文を error.message にする） */
@@ -145,55 +146,76 @@ export async function POST(req: Request) {
     return errorResponse("storage", 500);
   }
 
-  // 最新の発言で社内資料を検索し、オントロジーで広げる（旧版を今の版に差し替え、条と事実を足す。ADR-0007）。
-  // 失敗しても資料なしで答える（画面のエラーにはしない）
-  let knowledge: string | null;
-  try {
-    const context = await retrieveWithOntology(getMessageText(userMessage), {
-      // 埋め込みが遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
-      abortSignal: AbortSignal.any([
-        req.signal,
-        AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),
-      ]),
-    });
-    knowledge = formatKnowledgeContext(context.chunks, context.facts);
-  } catch (error) {
-    logError(error);
-    knowledge = null;
-  }
+  // ここから先（検索 → 回答）を Langfuse の 1 本のトレースにする（ADR-0016。キーが無ければ何も送らない）
+  return withChatTrace(
+    {
+      userId: user.id,
+      conversationId,
+      question: getMessageText(userMessage),
+    },
+    async (trace) => {
+      // 最新の発言で社内資料を検索し、オントロジーで広げる（旧版を今の版に差し替え、条と事実を足す。ADR-0007）。
+      // 失敗しても資料なしで答える（画面のエラーにはしない）
+      let knowledge: string | null;
+      try {
+        const context = await retrieveWithOntology(
+          getMessageText(userMessage),
+          {
+            // 埋め込みが遅い・止まっているときに返事を待たせない（時間切れは失敗として資料なしで答える）
+            abortSignal: AbortSignal.any([
+              req.signal,
+              AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),
+            ]),
+          },
+        );
+        knowledge = formatKnowledgeContext(context.chunks, context.facts);
+        trace.setRetrieved(context.chunks.map((chunk) => chunk.id));
+      } catch (error) {
+        logError(error);
+        knowledge = null;
+      }
 
-  const result = streamText({
-    model: chat.model,
-    providerOptions: chat.providerOptions,
-    instructions: buildSystemPrompt(knowledge),
-    // 長い会話は直近だけを渡す（費用と待ち時間を抑える）
-    messages: await convertToModelMessages(
-      history.slice(-MAX_HISTORY_MESSAGES),
-    ),
-    abortSignal: req.signal,
-    // 既定ではここでも console.error されるので、ログはここ 1 か所にまとめる
-    onError: ({ error }) => logError(error),
-  });
-
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream({
-      stream: result.stream,
-      originalMessages: history,
-      generateMessageId,
-      onError: toChatErrorCode,
-      onEnd: async ({ responseMessage }) => {
-        // エラーや中断で本文が無い返事は保存しない（次の質問で空の発言を AI に渡さない）
-        if (getMessageText(responseMessage).trim() === "") return;
-        try {
-          await saveMessage(conversationId, user.id, {
-            ...responseMessage,
-            role: "assistant",
-          });
-        } catch (error) {
-          // 返事はもう画面に届いているので、保存の失敗はログにだけ残す
+      const result = streamText({
+        model: chat.model,
+        providerOptions: chat.providerOptions,
+        instructions: buildSystemPrompt(knowledge),
+        // 長い会話は直近だけを渡す（費用と待ち時間を抑える）
+        messages: await convertToModelMessages(
+          history.slice(-MAX_HISTORY_MESSAGES),
+        ),
+        abortSignal: req.signal,
+        // 既定ではここでも console.error されるので、ログはここ 1 か所にまとめる
+        onError: ({ error }) => {
           logError(error);
-        }
-      },
-    }),
-  });
+          trace.markFailed();
+        },
+      });
+
+      return createUIMessageStreamResponse({
+        stream: toUIMessageStream({
+          stream: result.stream,
+          originalMessages: history,
+          generateMessageId,
+          onError: toChatErrorCode,
+          onEnd: async ({ responseMessage }) => {
+            const answer = getMessageText(responseMessage);
+            // エラーや中断で本文が無い返事は保存しない（次の質問で空の発言を AI に渡さない）
+            if (answer.trim() !== "") {
+              try {
+                await saveMessage(conversationId, user.id, {
+                  ...responseMessage,
+                  role: "assistant",
+                });
+              } catch (error) {
+                // 返事はもう画面に届いているので、保存の失敗はログにだけ残す
+                logError(error);
+              }
+            }
+            // 応答を閉じる前に送り切る（Cloud Run は応答の後に CPU を止める。ADR-0016）
+            await trace.finish(answer.trim() === "" ? null : answer);
+          },
+        }),
+      });
+    },
+  );
 }

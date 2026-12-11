@@ -3,3 +3,5 @@
 supabase_url          = "https://<project>.supabase.co"
 allowed_email_domains = "example.co.jp"
 stripe_price_id       = "price_..."
+# Langfuse（ADR-0016）。Secret Manager の LANGFUSE_SECRET_KEY に値を入れてから設定する。空なら送らない
+langfuse_public_key = ""
