@@ -161,23 +161,23 @@ Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の�
 
 `.env.local` に置く（`.env.example` を写す）。`NEXT_PUBLIC_` は付けない（例外は Sentry の DSN だけ。ADR-0010）。
 
-| 変数                       | 必須   | 意味                                                                                                                                                              |
-| -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_URL`             | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                                                                                             |
-| `SUPABASE_SECRET_KEY`      | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                                                           |
-| `SUPABASE_PUBLISHABLE_KEY` | はい   | Supabase の publishable key（`sb_publishable_...`）。ログイン（Supabase Auth）に使う。サーバーからだけ使い、`NEXT_PUBLIC_` を付けない。無いと誰もログインできない |
-| `ALLOWED_EMAIL_DOMAINS`    | はい   | ログインを許可するメールのドメイン（カンマ区切り。例：`example.co.jp,example.com`）。空なら誰もログインできない                                                   |
-| `GOOGLE_VERTEX_PROJECT`    | はい   | Vertex AI を使う Google Cloud のプロジェクト ID。回答と埋め込みに使う。無いと画面に「認証の設定が正しくありません」の案内が出る。認証は ADC（ADR-0013）           |
-| `GOOGLE_VERTEX_LOCATION`   | いいえ | Vertex AI のロケーション。既定は `global`（使うモデルが東京に無いため。ADR-0013）                                                                                 |
-| `GEMINI_CHAT_MODEL`        | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                                                            |
-| `STRIPE_SECRET_KEY`        | いいえ | Stripe の secret key（開発中は `sk_test_...`）。サーバー専用。無ければプランの画面に申し込みのボタンを出さない（回数の制限は動く）                                |
-| `STRIPE_PRICE_ID`          | いいえ | 有料プラン（月額）の Price ID（`price_...`）。`STRIPE_SECRET_KEY` とそろって初めて申し込める                                                                      |
-| `STRIPE_WEBHOOK_SECRET`    | いいえ | Webhook の署名の秘密（`whsec_...`）。無ければ Webhook は 500 を返し、プランが切り替わらない                                                                       |
-| `NEXT_PUBLIC_SENTRY_DSN`   | いいえ | Sentry の DSN。ブラウザにも埋め込まれる（秘密ではない。`src/env.public.ts` で読む）。無ければ Sentry に何も送らない                                               |
-| `LANGFUSE_PUBLIC_KEY`      | いいえ | Langfuse の公開キー（`pk-lf-...`）。`LANGFUSE_SECRET_KEY` とそろって初めて送る。無ければ Langfuse に何も送らない（ADR-0016）                                      |
-| `LANGFUSE_SECRET_KEY`      | いいえ | Langfuse の秘密キー（`sk-lf-...`）。サーバー専用                                                                                                                  |
-| `LANGFUSE_BASE_URL`        | いいえ | Langfuse の送り先。既定は日本リージョン（`https://jp.cloud.langfuse.com`）                                                                                        |
-| `NODE_ENV`                 | いいえ | Next.js が入れる値（`development`・`production`）。Langfuse で本番と手元の記録を分けるのに使う。自分では設定しない                                                |
+| 変数                       | 必須   | 意味                                                                                                                                                                       |
+| -------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`             | はい   | Supabase のプロジェクトの URL。無いと履歴の保存・読み込みで案内が出る                                                                                                      |
+| `SUPABASE_SECRET_KEY`      | はい   | Supabase の secret key（`sb_secret_...`）。サーバー専用                                                                                                                    |
+| `SUPABASE_PUBLISHABLE_KEY` | はい   | Supabase の publishable key（`sb_publishable_...`）。ログイン（Supabase Auth）に使う。サーバーからだけ使い、`NEXT_PUBLIC_` を付けない。無いと誰もログインできない          |
+| `ALLOWED_EMAIL_DOMAINS`    | はい   | ログインを許可するメールのドメイン（カンマ区切り。例：`example.co.jp,example.com`）。空なら誰もログインできない                                                            |
+| `GOOGLE_VERTEX_PROJECT`    | はい   | Vertex AI を使う Google Cloud のプロジェクト ID。回答と埋め込みに使う。無いと画面に「認証の設定が正しくありません」の案内が出る。認証は ADC（ADR-0013）                    |
+| `GOOGLE_VERTEX_LOCATION`   | いいえ | Vertex AI のロケーション。既定は `global`（使うモデルが東京に無いため。ADR-0013）                                                                                          |
+| `GEMINI_CHAT_MODEL`        | いいえ | 回答に使う Gemini のモデル。既定は `gemini-4-hydrogen`                                                                                                                     |
+| `STRIPE_SECRET_KEY`        | いいえ | Stripe の secret key（開発中は `sk_test_...`）。サーバー専用。無ければプランの画面に申し込みのボタンを出さない（回数の制限は動く）                                         |
+| `STRIPE_PRICE_ID`          | いいえ | 有料プラン（月額）の Price ID（`price_...`）。`STRIPE_SECRET_KEY` とそろって初めて申し込める                                                                               |
+| `STRIPE_WEBHOOK_SECRET`    | いいえ | Webhook の署名の秘密（`whsec_...`）。無ければ Webhook は 500 を返し、プランが切り替わらない                                                                                |
+| `NEXT_PUBLIC_SENTRY_DSN`   | いいえ | Sentry の DSN。ブラウザにも埋め込まれる（秘密ではない。`src/env.public.ts` で読む）。無ければ Sentry に何も送らない                                                        |
+| `LANGFUSE_PUBLIC_KEY`      | いいえ | Langfuse の公開キー（Settings → API Keys の Public Key。プロジェクトの id の形）。`LANGFUSE_SECRET_KEY` とそろって初めて送る。無ければ Langfuse に何も送らない（ADR-0016） |
+| `LANGFUSE_SECRET_KEY`      | いいえ | Langfuse の秘密キー（`sk-lf-...`）。サーバー専用                                                                                                                           |
+| `LANGFUSE_BASE_URL`        | いいえ | Langfuse の送り先。既定は日本リージョン（`https://jp.cloud.langfuse.com`）                                                                                                 |
+| `NODE_ENV`                 | いいえ | Next.js が入れる値（`development`・`production`）。Langfuse で本番と手元の記録を分けるのに使う。自分では設定しない                                                         |
 
 本番ビルドでソースマップを Sentry に送るときだけ、ビルドの環境に次を置く（Sentry のビルドプラグインが読む。アプリのコードでは読まない。無ければ送らない）：
 

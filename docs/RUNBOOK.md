@@ -169,7 +169,7 @@ terraform apply   # plan と同じ差分であることを確かめてから yes
 - 通信の割り当て（切り戻しの `update-traffic`）とイメージは Terraform が見ない（`ignore_changes`）。切り戻した後も apply で戻らない。
 - 環境変数を足す・変える：`infra/cloud_run.tf`（値は `terraform.tfvars`）を直して apply。新しいリビジョンが、いま動いているイメージで出る。
 - シークレットを足す：`infra/locals.tf` の `secret_names` に足して apply → `gcloud secrets versions add` で値を入れる → 下の「キーを替える」のとおり新しいリビジョンを出す。
-- Langfuse を本番で有効にする（ADR-0016）：① apply（`LANGFUSE_SECRET_KEY` の入れ物ができる） ② `pbpaste | gcloud secrets versions add LANGFUSE_SECRET_KEY --data-file=-` で秘密キーを入れる ③ `terraform.tfvars` に `langfuse_public_key = "pk-lf-..."` を書いて apply（新しいリビジョンが出て、送り始める）。順番を守る（値の入っていないシークレットを渡すと、新しいリビジョンが起動できない）。止めるときは `langfuse_public_key` を空に戻して apply。
+- Langfuse を本番で有効にする（ADR-0016）：① apply（`LANGFUSE_SECRET_KEY` の入れ物ができる） ② `pbpaste | gcloud secrets versions add LANGFUSE_SECRET_KEY --data-file=-` で秘密キーを入れる ③ `terraform.tfvars` に `langfuse_public_key = "<Public Key>"` を書いて apply（新しいリビジョンが出て、送り始める）。順番を守る（値の入っていないシークレットを渡すと、新しいリビジョンが起動できない）。止めるときは `langfuse_public_key` を空に戻して apply。
 
 ### 最初に作ったもの（作り直すときの控え）
 
