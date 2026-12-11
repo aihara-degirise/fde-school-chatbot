@@ -1,7 +1,7 @@
 # ADR-0006: チャットの回答を OpenRouter から Gemini（社内のキー中継経由）に替える
 
 - 日付：2026-12-04
-- 状態：承認（ADR-0002 のうち OpenRouter を使う部分を置き換える。ai-sdk を使うこと・Mastra を入れないことは ADR-0002 のまま）
+- 状態：承認（ADR-0002 のうち OpenRouter を使う部分を置き換える。ai-sdk を使うこと・Mastra を入れないことは ADR-0002 のまま）。社内のキー中継を使う部分は ADR-0013（Vertex AI）で置き換え
 
 ## 背景
 

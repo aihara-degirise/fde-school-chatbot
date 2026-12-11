@@ -25,7 +25,7 @@ export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
   unauthenticated:
     "ログインの有効期限が切れました。ページを読み込み直して、もう一度ログインしてください。",
   unauthorized:
-    "AI に接続できませんでした（API キーが正しくありません）。管理者に設定の確認を依頼してください。",
+    "AI に接続できませんでした（認証の設定が正しくありません）。管理者に設定の確認を依頼してください。",
   rate_limit:
     "いまは利用が集中しているか、利用の上限に達しています。少し時間をおいてから、もう一度送ってください。",
   quota_exceeded:

@@ -9,13 +9,12 @@
 
 ## 未着手（優先度順）
 
-- [ ] Google Cloud への移行 ③：回答と埋め込みを Vertex AI に移す（`@ai-sdk/google-vertex`、ADR） — 完了条件：Cloud Run のサービスアカウントで動き `GEMINI_API_KEY` が要らない。埋め込みの次元を確かめ、`pnpm eval:rag` で移す前と比べる。社内のキー中継に Cloud Run から届かないなら ② と同時に出す
 - [ ] Google Cloud への移行 ④：GitHub Actions で main へのマージからビルド・公開する（Workload Identity Federation、Artifact Registry） — 完了条件：main にマージすると Cloud Run に新しい版が出る。JSON のキーを GitHub に置かない
 - [ ] E2E テスト（Playwright）を入れる — 完了条件：送信→AI の返事（/api/chat をモック）、FAQ ボタン、エラーの案内、会話の一覧・続きの表示、モバイル幅の表示を E2E で確認できる
 
 ## ユーザーの対応待ち
 
-- [ ] 運用手順書（docs/RUNBOOK.md）の未決定を埋める：本番の置き場所（決めたら ADR）、担当・代理・通知先、社内のキー中継の単価、費用の前提（社員数・有料プランの人数・月額）。その後 Sentry のアラートのルールと Uptime Monitor（`/login`、5 分おき）を作る
+- [ ] 運用手順書（docs/RUNBOOK.md）の未決定を埋める：本番の置き場所（決めたら ADR）、担当・代理・通知先、費用の前提（社員数・有料プランの人数・月額）。その後 Sentry のアラートのルールと Uptime Monitor（`/login`、5 分おき）を作る
 
 - [ ] Sentry の設定（ADR-0010）：① Sentry で Next.js のプロジェクトを作る ② Project Settings → Client Keys の DSN を `.env.local`（と本番の環境変数）の `NEXT_PUBLIC_SENTRY_DSN` に入れる ③ ソースマップを送るなら、本番のビルドの環境に `SENTRY_AUTH_TOKEN`（Organization Token）・`SENTRY_ORG`・`SENTRY_PROJECT` を置く（コミットしない） ④ `pnpm dev` で、ブラウザのエラーとサーバーのエラーが Sentry に届き、メールアドレス・質問の文面が入っていないことを確かめる
 
@@ -27,6 +26,7 @@
 
 ## 完了
 
+- [x] Google Cloud への移行 ③：回答と埋め込みを Vertex AI（global）に移し、`GEMINI_API_KEY` を不要にした（ADR-0013）（2026-12-11）
 - [x] Google Cloud への移行 ②：Cloud Run（東京）に公開し、キーは Secret Manager から渡す。Stripe（サンドボックス）の Webhook も Cloud Run に向けた（ADR-0012）（2026-12-09）
 - [x] Google Cloud への移行 ①：本番用の Docker イメージ（standalone 出力。ADR-0011）（2026-12-09）
 - [x] 運用手順書（docs/RUNBOOK.md）を作った（2026-12-09）

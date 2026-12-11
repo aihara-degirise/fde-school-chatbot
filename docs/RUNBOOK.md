@@ -12,7 +12,6 @@
 | -------------------------- | -------- | -------- | -------- |
 | 運用の責任者               | （未定） | （未定） | （未定） |
 | 障害の一次対応             | （未定） | （未定） | （未定） |
-| 社内のキー中継（Gemini）   | （未定） | —        | （未定） |
 | 利用者からの問い合わせ窓口 | （未定） | —        | （未定） |
 
 - 各サービス（Google Cloud・Supabase・Stripe・Sentry）の管理画面に入れる人を 2 人以上にしておく（1 人が休むと何もできなくなるため）。
@@ -28,7 +27,7 @@
 | 障害の初動（検知から対応開始） | 重さ S1：30 分以内、S2：営業時間内 2 時間以内、S3：翌営業日 | 通知の時刻と対応開始の時刻を障害の記録に残す                                          |
 | 問い合わせへの最初の返事       | 営業日 1 日以内                                             | 問い合わせ窓口の記録                                                                  |
 
-- 依存先（社内のキー中継・Supabase・Cloud Run）の停止も、利用者から見て使えなければ稼働率に含める（原因は記録に分けて書く）。
+- 依存先（Vertex AI・Supabase・Cloud Run）の停止も、利用者から見て使えなければ稼働率に含める（原因は記録に分けて書く）。
 - 時間外（夜間・休日）は対応しない。時間外に気づいた障害は翌営業日の朝に S の判定からやり直す。
 
 ### 障害の重さ
@@ -48,7 +47,7 @@
 | Cloud Run・Secret Manager | アプリの置き場所・キー       | 画面が開かない。キーを読めないと新しいインスタンスが起動しない                          | https://status.cloud.google.com                               |
 | Supabase（DB）            | 会話・回数・契約・資料の検索 | 保存・読み込みの案内（`storage`）、送信できない。検索だけ失敗したときは資料なしで答える | https://status.supabase.com                                   |
 | Supabase Auth / Google    | ログイン                     | 「ログインできませんでした」                                                            | https://status.supabase.com 、https://status.cloud.google.com |
-| 社内のキー中継（Gemini）  | 回答と埋め込み               | `unauthorized`（キーの誤り）・`rate_limit`・`network` の案内。資料の検索も止まる        | 中継の担当に確認                                              |
+| Vertex AI（Gemini）       | 回答と埋め込み               | `unauthorized`（権限の誤り）・`rate_limit`・`unknown` の案内。資料の検索も止まる        | https://status.cloud.google.com                               |
 | Stripe                    | 有料プランの支払い           | 申し込み・契約の管理に進めない。Webhook が届かないとプランが切り替わらない              | https://status.stripe.com                                     |
 | Sentry                    | エラーの監視                 | 利用者には影響なし（監視が見えなくなるだけ）                                            | https://status.sentry.io                                      |
 
@@ -61,7 +60,7 @@
 | Stripe の Webhook | Stripe のダッシュボードの Webhooks で、失敗が続くと登録したメールに通知が来る                             | （未定） |
 | 使用量            | 週に 1 回、下の「定期の作業」で見る                                                                       | —        |
 
-- **`/login` の死活監視でわかるのは「アプリが起動しているか」だけ**。DB・AI の中継が止まっていても成功する。それらは Sentry のエラーの急増で気づく。DB と中継まで確かめるヘルスチェック用の API（`/api/health`）はまだ無い（作るなら proxy.ts で通し、中身はエラーコードだけを返す）。
+- **`/login` の死活監視でわかるのは「アプリが起動しているか」だけ**。DB・Vertex AI が止まっていても成功する。それらは Sentry のエラーの急増で気づく。DB と Vertex AI まで確かめるヘルスチェック用の API（`/api/health`）はまだ無い（作るなら proxy.ts で通し、中身はエラーコードだけを返す）。
 - Sentry の DSN（`NEXT_PUBLIC_SENTRY_DSN`）が本番に入っていないと何も届かない。リリースの後に一度確かめる。
 
 ## 障害対応
@@ -76,16 +75,16 @@
 次の順に見る。上から当たったところで止まる。
 
 1. **直前にデプロイしたか**：Cloud Run の「リビジョン」（`gcloud run revisions list --service helpchat --region asia-northeast1`）で、症状が出始めた時刻の前に新しいリビジョンがあれば、まずそれを疑う。キーの更新でもリビジョンは増える。
-2. **依存先の稼働状況**：上の表の確認先を見る。社内のキー中継は担当に聞く。
+2. **依存先の稼働状況**：上の表の確認先を見る。Vertex AI は Google Cloud の稼働状況のページ（Vertex Gemini API）を見る。
 3. **Sentry**：症状が出始めた時刻のエラーを見る（どこで・何件・何人）。サーバーのログは Cloud Run のログ（コンソールの Cloud Run → helpchat → ログ、または `gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="helpchat"' --freshness=1h`。`[<場所>]` の接頭辞で `reportError` の場所がわかる）。
 
 症状ごとの見当：
 
 | 症状                                         | まず疑う所                                                                               |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| AI が答えない（キーの案内）`unauthorized`    | `GEMINI_API_KEY` の期限切れ・取り消し。中継の担当に確認                                  |
-| AI が答えない（混雑の案内）`rate_limit`      | 中継の上限。中継の担当に上限を確認                                                       |
-| AI が答えない（通信の案内）`network`         | 中継の停止・`GOOGLE_GEMINI_BASE_URL` の誤り                                              |
+| AI が答えない（認証の案内）`unauthorized`    | `helpchat-run` の `roles/aiplatform.user` が外れた・Vertex AI の API が無効（ADR-0013）  |
+| AI が答えない（混雑の案内）`rate_limit`      | Vertex AI の割り当て（Quotas）の上限。コンソールの IAM と管理 → 割り当てで見る           |
+| AI が答えない（返事を作れない）`unknown`     | `GOOGLE_VERTEX_PROJECT`・`GOOGLE_VERTEX_LOCATION` の誤り、モデルがそのロケーションに無い |
 | 保存・読み込みの案内 `storage`、送信できない | Supabase の停止・`SUPABASE_SECRET_KEY` の誤り・マイグレーションの適用漏れ                |
 | 全員がログインできない                       | Supabase Auth の Google の設定、`SUPABASE_PUBLISHABLE_KEY`・`ALLOWED_EMAIL_DOMAINS` が空 |
 | 一部の人だけログインできない                 | その人のメールのドメインが `ALLOWED_EMAIL_DOMAINS` に無い（仕様どおり）                  |
@@ -140,7 +139,7 @@ S1・S2 は対応を始めてから 30 分以内に、下の「[案内文のひ�
 値は画面・シェルの履歴に残さない（ファイルやクリップボードから標準入力で渡す）。
 
 ```bash
-pbpaste | gcloud secrets versions add <名前> --data-file=-   # 例：GEMINI_API_KEY
+pbpaste | gcloud secrets versions add <名前> --data-file=-   # 例：STRIPE_SECRET_KEY
 gcloud run services update helpchat --region asia-northeast1 --update-labels rotated=$(date +%Y%m%d%H%M)   # 設定を変えて新しいリビジョンを出し、latest を読み直させる
 gcloud run revisions list --service helpchat --region asia-northeast1 --limit 2   # 新しいリビジョンが出て、通信が向いていることを確かめる
 ```
@@ -151,11 +150,11 @@ gcloud run revisions list --service helpchat --region asia-northeast1 --limit 2 
 
 ### 最初に作ったもの（作り直すときの控え）
 
-- プロジェクト `fde-school-517206`（請求先アカウントの紐付けは 5 件が上限。足りなければ使っていないプロジェクトを外す）。有効にした API：Cloud Run・Secret Manager・Artifact Registry・IAM
+- プロジェクト `fde-school-517206`（請求先アカウントの紐付けは 5 件が上限。足りなければ使っていないプロジェクトを外す）。有効にした API：Cloud Run・Secret Manager・Artifact Registry・IAM・Vertex AI
 - Artifact Registry：`asia-northeast1` の Docker リポジトリ `app`
-- サービスアカウント `helpchat-run@fde-school-517206.iam.gserviceaccount.com`（各シークレットの `roles/secretmanager.secretAccessor` だけ）
-- Secret Manager：`SUPABASE_SECRET_KEY`・`SUPABASE_PUBLISHABLE_KEY`・`GEMINI_API_KEY`・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`
-- Cloud Run `helpchat`：`--allow-unauthenticated --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi`、秘密でない環境変数（`SUPABASE_URL`・`ALLOWED_EMAIL_DOMAINS`・`GOOGLE_GEMINI_BASE_URL`・`STRIPE_PRICE_ID`）は `--env-vars-file` で渡した
+- サービスアカウント `helpchat-run@fde-school-517206.iam.gserviceaccount.com`（各シークレットの `roles/secretmanager.secretAccessor` と、プロジェクトの `roles/aiplatform.user`。ADR-0013）
+- Secret Manager：`SUPABASE_SECRET_KEY`・`SUPABASE_PUBLISHABLE_KEY`・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`（`GEMINI_API_KEY` は Vertex AI に移して消した）
+- Cloud Run `helpchat`：`--allow-unauthenticated --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi`、秘密でない環境変数（`SUPABASE_URL`・`ALLOWED_EMAIL_DOMAINS`・`GOOGLE_VERTEX_PROJECT`・`GOOGLE_VERTEX_LOCATION`・`STRIPE_PRICE_ID`）は `--env-vars-file` で渡した
 - Supabase Auth の Redirect URLs に `<本番の URL>/auth/callback`
 - Stripe（サンドボックス）の Webhook：送り先 `<本番の URL>/api/stripe/webhook`、イベントは `src/features/billing/constants.ts` の `STRIPE_WEBHOOK_EVENTS` と同じ 6 つ。その署名の秘密が `STRIPE_WEBHOOK_SECRET`
 
@@ -225,11 +224,12 @@ docs の下に incidents フォルダを作り（最初の 1 件のとき）、�
 | Cloud Run ほか（Google Cloud） | 最小 0 台。月 6,000 回・1 回 10 秒ほどなら Cloud Run の無料枠（リクエスト課金の CPU・メモリ・200 万リクエスト）に収まる。Artifact Registry は 0.5GB を超えた分（イメージ 1 つ約 440MB。古いものを消す）、Secret Manager は 5 つで無料枠の内 | 数十〜数百円                                   |
 | Supabase                       | Pro（$25）。Free は 1 週間使われないと止まるので本番には使わない                                                                                                                                                                            | 約 3,750 円                                    |
 | Sentry                         | Developer（無料、1 人・エラー月 5,000 件・Uptime Monitor 1 つ）。2 人以上で見るなら Team（$26）                                                                                                                                             | 0 円（Team なら約 3,900 円）                   |
-| Gemini（社内のキー中継）       | 1 回あたり入力 約 4,000 トークン（指示＋資料 約 2,500 字＋直近の会話）・出力 約 500 トークン・埋め込み 1 回 → 月に入力 約 2,400 万・出力 約 300 万トークン                                                                                  | 中継の単価で計算（中継の担当に確認）           |
+| Gemini（Vertex AI）            | 1 回あたり入力 約 4,000 トークン（指示＋資料 約 2,500 字＋直近の会話）・出力 約 500 トークン・埋め込み 1 回 → 月に入力 約 2,400 万・出力 約 300 万トークン                                                                                  | 約 9,000 円（$58。下の注）                     |
 | Stripe                         | 有料プランの売上 9,800 円 × 3.6%（国内のカード）                                                                                                                                                                                            | 約 350 円                                      |
 | Google ログイン                | OAuth は無料                                                                                                                                                                                                                                | 0 円                                           |
-| **合計（Gemini を除く）**      |                                                                                                                                                                                                                                             | **約 4,200 円**（Sentry Team なら約 8,100 円） |
+| **合計**                       |                                                                                                                                                                                                                                             | **約 1.3 万円**（Sentry Team なら約 1.7 万円） |
 
 - 有料プランの売上（この前提で月 9,800 円）は費用より小さい。費用を回収する仕組みではない点を持ち主と共有しておく。
+- Gemini は Vertex AI の Standard（従量）・`global` の単価（2026-12 時点、1M トークンあたり）：`gemini-4-hydrogen` は入力 $1.50・出力 $7.50（考えたトークンも出力に数える）、`gemini-embedding-2` は $0.20。東京など global 以外は 1 割高い。上の月額は入力 2,400 万 × $1.50 ＋ 出力 300 万 × $7.50 ＝ $58.5（$1 ＝ 155 円）。埋め込みは月に数円。料金は https://cloud.google.com/vertex-ai/generative-ai/pricing で確かめる。
 - 増えやすいのは Gemini（質問の回数と資料の長さに比例する）。回数の上限（無料 1 日 10 回・有料 1 日 200 回）が上限の目安になる：全員が上限まで使うと月に最大 1.8 万回（無料 90 人 × 10 回 × 20 日）＋ 4 万回（有料 10 人 × 200 回 × 20 日）。
 - Cloud Run・Supabase は含まれる使用量（無料枠）を超えると従量で増える。最小台数を 1 にすると（起動待ちを無くす）常に CPU とメモリの料金がかかる。毎月の「定期の作業」で請求と比べる。

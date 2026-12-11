@@ -2,7 +2,7 @@ import { embed, embedMany } from "ai";
 import { createGeminiProvider } from "@/lib/gemini";
 
 /**
- * 社内資料の埋め込み（Gemini Embedding 2。社内のキー中継を通す。ADR-0005・ADR-0006）。サーバー専用。
+ * 社内資料の埋め込み（Gemini Embedding 2。Vertex AI 経由。ADR-0005・ADR-0013）。サーバー専用。
  * 次元を変えたら supabase/migrations の vector(1536) も変え、pnpm rag:ingest で作り直す。
  */
 export const EMBEDDING_MODEL_ID = "gemini-embedding-2";
@@ -15,7 +15,7 @@ function getEmbeddingModel() {
 const providerOptions = (
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY",
 ) => ({
-  google: { outputDimensionality: EMBEDDING_DIMENSIONS, taskType },
+  vertex: { outputDimensionality: EMBEDDING_DIMENSIONS, taskType },
 });
 
 /** 資料のチャンクを埋め込む（取り込みのとき） */

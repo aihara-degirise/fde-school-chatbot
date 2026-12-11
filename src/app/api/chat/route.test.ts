@@ -40,10 +40,10 @@ vi.mock("@/features/knowledge/retrieve", () => ({
   retrieveWithOntology: vi.fn(),
 }));
 
-// Gemini（社内のキー中継）は呼ばず、決まった返事をストリーミングするモデルに差し替える
+// Gemini（Vertex AI）は呼ばず、決まった返事をストリーミングするモデルに差し替える
 const model = vi.hoisted(() => ({ current: undefined as unknown }));
-vi.mock("@ai-sdk/google", () => ({
-  createGoogleGenerativeAI: () => () => model.current,
+vi.mock("@ai-sdk/google-vertex", () => ({
+  createVertex: () => () => model.current,
 }));
 
 const CONVERSATION_ID = "0b6f6c87-f9e5-4d3a-ac2f-827ef655166c";
@@ -93,8 +93,7 @@ const request = (body: unknown) =>
 
 describe("POST /api/chat", () => {
   beforeEach(() => {
-    vi.stubEnv("GOOGLE_GEMINI_BASE_URL", "https://relay.example/gemini");
-    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GOOGLE_VERTEX_PROJECT", "test-project");
     vi.mocked(getCurrentUser).mockResolvedValue(USER);
     vi.mocked(loadMessages).mockResolvedValue([]);
     vi.mocked(saveMessage).mockResolvedValue();
@@ -147,8 +146,8 @@ describe("POST /api/chat", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("キーが無いときは Gemini を呼ばず unauthorized だけを返す", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "");
+  it("Vertex AI の設定が無いときは Gemini を呼ばず unauthorized だけを返す", async () => {
+    vi.stubEnv("GOOGLE_VERTEX_PROJECT", "");
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     const res = await POST(
@@ -368,7 +367,7 @@ describe("POST /api/chat", () => {
     expect(await res.text()).toContain("末日締めです");
     const [question, options] = vi.mocked(retrieveWithOntology).mock.calls[0];
     expect(question).toBe("締め日は？");
-    // 検索には時間の上限を付ける（中継が止まっても返事を待たせない）
+    // 検索には時間の上限を付ける（埋め込みが止まっても返事を待たせない）
     expect(options?.abortSignal).toBeInstanceOf(AbortSignal);
     const prompt = JSON.stringify(mock.doStreamCalls[0].prompt);
     expect(prompt).toContain("経費規程 第5条（締め日と申請期限）");
@@ -378,7 +377,7 @@ describe("POST /api/chat", () => {
     );
     // 考える量は low（待ち時間を短くする）
     expect(mock.doStreamCalls[0].providerOptions).toEqual({
-      google: { thinkingConfig: { thinkingLevel: "low" } },
+      vertex: { thinkingConfig: { thinkingLevel: "low" } },
     });
   });
 

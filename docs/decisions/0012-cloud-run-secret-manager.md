@@ -15,8 +15,8 @@
 - **イメージの置き場**：Artifact Registry の `asia-northeast1-docker.pkg.dev/fde-school-517206/app/helpchat:<commit の短い hash>`。
 - **実行するサービスアカウント**：専用の `helpchat-run@fde-school-517206.iam.gserviceaccount.com`。権限は下のシークレットそれぞれの `roles/secretmanager.secretAccessor` だけ（プロジェクト全体の権限は付けない）。既定の Compute のサービスアカウント（編集者の権限を持つ）は使わない。
 - **キーの渡し方**：秘密の値は Secret Manager に置き、`gcloud run deploy --set-secrets` で環境変数として渡す。アプリは今までどおり `src/env.ts` で環境変数を読むので、コードは変えない。
-  - シークレット（Secret Manager）：`SUPABASE_SECRET_KEY`・`SUPABASE_PUBLISHABLE_KEY`・`GEMINI_API_KEY`・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`。シークレットの名前は環境変数の名前とそろえる。
-  - 普通の環境変数（秘密ではない）：`SUPABASE_URL`・`ALLOWED_EMAIL_DOMAINS`・`GOOGLE_GEMINI_BASE_URL`・`GEMINI_CHAT_MODEL`・`STRIPE_PRICE_ID`。
+  - シークレット（Secret Manager）：`SUPABASE_SECRET_KEY`・`SUPABASE_PUBLISHABLE_KEY`・`GEMINI_API_KEY`（ADR-0013 で不要になり消した）・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`。シークレットの名前は環境変数の名前とそろえる。
+  - 普通の環境変数（秘密ではない）：`SUPABASE_URL`・`ALLOWED_EMAIL_DOMAINS`・`GOOGLE_GEMINI_BASE_URL`（ADR-0013 で `GOOGLE_VERTEX_PROJECT`・`GOOGLE_VERTEX_LOCATION` に替えた）・`GEMINI_CHAT_MODEL`・`STRIPE_PRICE_ID`。
   - 版は `latest` を指す。Cloud Run はインスタンスの起動時に値を読むので、値を替えたら新しいリビジョンを出す（下の「影響」）。
 - **イメージは linux/amd64 で作る**。Cloud Run は arm64 のイメージを動かせない。Apple シリコンの Mac で作るときは `--platform linux/amd64` を付ける。
 

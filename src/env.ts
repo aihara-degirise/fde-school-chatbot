@@ -1,7 +1,10 @@
 import { z } from "zod";
 
-/** チャットの回答に使う Gemini のモデルの既定（社内のキー中継で使えるもの。ADR-0006） */
+/** チャットの回答に使う Gemini のモデルの既定（Vertex AI で使えるもの。ADR-0006・ADR-0013） */
 export const DEFAULT_GEMINI_CHAT_MODEL = "gemini-4-hydrogen";
+
+/** Vertex AI のロケーションの既定。gemini-4-hydrogen と gemini-embedding-2 は東京に無く global で使う（ADR-0013） */
+export const DEFAULT_VERTEX_LOCATION = "global";
 
 // 空文字は「未設定」として扱う
 const optionalString = z.preprocess(
@@ -27,8 +30,10 @@ const serverEnvSchema = z.object({
   SUPABASE_SECRET_KEY: optionalString,
   SUPABASE_PUBLISHABLE_KEY: optionalString,
   ALLOWED_EMAIL_DOMAINS: domainList,
-  GOOGLE_GEMINI_BASE_URL: optionalString,
-  GEMINI_API_KEY: optionalString,
+  GOOGLE_VERTEX_PROJECT: optionalString,
+  GOOGLE_VERTEX_LOCATION: optionalString.transform(
+    (value) => value ?? DEFAULT_VERTEX_LOCATION,
+  ),
   GEMINI_CHAT_MODEL: optionalString.transform(
     (value) => value ?? DEFAULT_GEMINI_CHAT_MODEL,
   ),
@@ -54,9 +59,9 @@ export function getServerEnv(): ServerEnv {
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     ALLOWED_EMAIL_DOMAINS: process.env.ALLOWED_EMAIL_DOMAINS,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
-    GOOGLE_GEMINI_BASE_URL: process.env.GOOGLE_GEMINI_BASE_URL,
+    GOOGLE_VERTEX_PROJECT: process.env.GOOGLE_VERTEX_PROJECT,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    GOOGLE_VERTEX_LOCATION: process.env.GOOGLE_VERTEX_LOCATION,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む

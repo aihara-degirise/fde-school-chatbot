@@ -17,7 +17,8 @@
     "stripe:listen": "stripe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.subscription.paused,customer.subscription.resumed --forward-to localhost:3000/api/stripe/webhook"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.130",
+    "@ai-sdk/google": "^4.0.133",
+    "@ai-sdk/google-vertex": "^5.0.155",
     "@ai-sdk/react": "^4.0.192",
     "@sentry/nextjs": "^11.24.0",
     "@supabase/ssr": "^0.12.7",
