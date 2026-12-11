@@ -25,6 +25,7 @@
 
 ## 完了
 
+- [x] Google Cloud の土台を Terraform（`infra/`）で持つ。既存のものは import で取り込み、plan の差分 0 から始めた（ADR-0015）（2026-12-11）
 - [x] Google Cloud への移行 ④：main への push で GitHub Actions がチェック → イメージの push → Cloud Run へのデプロイを行う（Workload Identity Federation、JSON のキーなし。ADR-0014）（2026-12-11）
 - [x] Google Cloud への移行 ③：回答と埋め込みを Vertex AI（global）に移し、`GEMINI_API_KEY` を不要にした（ADR-0013）（2026-12-11）
 - [x] Google Cloud への移行 ②：Cloud Run（東京）に公開し、キーは Secret Manager から渡す。Stripe（サンドボックス）の Webhook も Cloud Run に向けた（ADR-0012）（2026-12-09）

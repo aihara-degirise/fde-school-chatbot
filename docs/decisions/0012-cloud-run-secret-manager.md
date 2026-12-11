@@ -1,7 +1,7 @@
 # ADR-0012: 本番は Google Cloud の Cloud Run に置き、キーは Secret Manager から渡す
 
 - 日付：2026-12-09
-- 状態：承認
+- 状態：承認（Cloud Run の設定とシークレットの入れ物を `gcloud` で作る部分は、ADR-0015 で Terraform に移した）
 
 ## 背景
 

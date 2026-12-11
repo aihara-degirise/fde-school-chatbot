@@ -118,7 +118,7 @@ S1・S2 は対応を始めてから 30 分以内に、下の「[案内文のひ�
 
 1. 作業ブランチで `pnpm check`・`pnpm typecheck`・`pnpm test`・`pnpm build` を通す（docs/WORKFLOW.md）。
 2. マイグレーションがあれば、`pnpm supabase db push --remote` で**マージの前に**適用する（main に入るとすぐ本番に出るため。関数の引数を変えるものは同時に出す。docs/DATA_MODEL.md）。
-3. 新しい環境変数があれば、**マージの前に** Cloud Run に入れる（`.env.example` と見比べる）。秘密なら Secret Manager に作ってサービスアカウントに読む権限を付け `--update-secrets`、秘密でなければ `--update-env-vars`（ADR-0012）。
+3. 新しい環境変数があれば、**マージの前に** Cloud Run に入れる（`.env.example` と見比べる）。`infra/` の Terraform を直して apply する（下の「[Google Cloud の土台](#google-cloud-の土台terraformadr-0015)」。ADR-0012・ADR-0015）。
 4. main にマージして push する。GitHub Actions の `deploy`（`.github/workflows/deploy.yml`、ADR-0014）が、チェック → イメージを作って Artifact Registry に push → Cloud Run に出す → `/login` を確かめる、まで行う（5〜10 分）。結果は GitHub の Actions のタブか `gh run list --workflow deploy` で見る。チェック・ビルド・デプロイで失敗したら本番は前のリビジョンのまま（新しいリビジョンが起動できなければ Cloud Run は通信を移さない）。**最後の `/login` の確認だけが失敗したときは、新しいリビジョンにもう通信が向いている**ので、下の「[暫定の対処で止血する](#3-暫定の対処で止血する)」で一つ前に戻す。
    - イメージだけを替えるので、環境変数・シークレット・サービスアカウントなどの設定は前のリビジョンから引き継ぐ。
    - 同じ commit をもう一度出したいときは `gh workflow run deploy`（main のみ）。
@@ -150,14 +150,29 @@ gcloud run revisions list --service helpchat --region asia-northeast1 --limit 2 
 
 確かめたら、古い版を無効にする（`gcloud secrets versions disable <版> --secret <名前>`）。元のサービス（Supabase・Stripe など）でも古いキーを取り消す。
 
+### Google Cloud の土台（Terraform。ADR-0015）
+
+Google Cloud のもの（API・Artifact Registry・サービスアカウントと権限・Workload Identity・シークレットの入れ物・Cloud Run の設定）は `infra/` の Terraform で持つ。**Terraform で持つものは `gcloud` で変えない**（次の `plan` で戻す差分になる）。シークレットの値と、動かすイメージは Terraform の外。
+
+```bash
+cd infra
+cp terraform.tfvars.example terraform.tfvars   # 初回だけ。値は gcloud run services describe helpchat で見る。コミットしない
+terraform init
+terraform plan    # 差分を確かめる
+terraform apply   # plan と同じ差分であることを確かめてから yes
+```
+
+- 認証はプロジェクトの権限があるアカウントの ADC（`gcloud auth application-default login`）。GitHub Actions からは apply しない。
+- 環境変数を足す・変える：`infra/cloud_run.tf`（値は `terraform.tfvars`）を直して apply。新しいリビジョンが、いま動いているイメージで出る。
+- シークレットを足す：`infra/locals.tf` の `secret_names` に足して apply → `gcloud secrets versions add` で値を入れる → 下の「キーを替える」のとおり新しいリビジョンを出す。
+
 ### 最初に作ったもの（作り直すときの控え）
 
-- プロジェクト `fde-school-517206`（請求先アカウントの紐付けは 5 件が上限。足りなければ使っていないプロジェクトを外す）。有効にした API：Cloud Run・Secret Manager・Artifact Registry・IAM・Vertex AI
-- Artifact Registry：`asia-northeast1` の Docker リポジトリ `app`
-- GitHub Actions 用（ADR-0014）：Workload Identity のプール `github`・プロバイダ `github-oidc`（このリポジトリの ID と `refs/heads/main` だけ）、サービスアカウント `github-deploy`（`app` への push、`helpchat` へのデプロイ、`helpchat-run` として動かす権限）。有効にした API：IAM Credentials・Security Token Service。GitHub のリポジトリの Variables に `NEXT_PUBLIC_SENTRY_DSN`（Sentry を作ったら）
-- サービスアカウント `helpchat-run@fde-school-517206.iam.gserviceaccount.com`（各シークレットの `roles/secretmanager.secretAccessor` と、プロジェクトの `roles/aiplatform.user`。ADR-0013）
-- Secret Manager：`SUPABASE_SECRET_KEY`・`SUPABASE_PUBLISHABLE_KEY`・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`（`GEMINI_API_KEY` は Vertex AI に移して消した）
-- Cloud Run `helpchat`：`--allow-unauthenticated --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi`、秘密でない環境変数（`SUPABASE_URL`・`ALLOWED_EMAIL_DOMAINS`・`GOOGLE_VERTEX_PROJECT`・`GOOGLE_VERTEX_LOCATION`・`STRIPE_PRICE_ID`）は `--env-vars-file` で渡した
+- プロジェクト `fde-school-517206`（請求先アカウントの紐付けは 5 件が上限。足りなければ使っていないプロジェクトを外す）
+- tfstate のバケット `gs://fde-school-517206-tfstate`（東京、非公開、版管理あり。`gcloud storage buckets create` で作った。Terraform の外）
+- それ以外の Google Cloud のものは `infra/`（Terraform）を見る。作り直すときは `infra/imports.tf` を消して apply する（シークレットの値は入れ直す）
+- GitHub のリポジトリの Variables に `NEXT_PUBLIC_SENTRY_DSN`（Sentry を作ったら）
+- 使っていないシークレット `GEMINI_API_KEY` が残っている（Vertex AI に移して不要。Terraform の外）
 - Supabase Auth の Redirect URLs に `<本番の URL>/auth/callback`
 - Stripe（サンドボックス）の Webhook：送り先 `<本番の URL>/api/stripe/webhook`、イベントは `src/features/billing/constants.ts` の `STRIPE_WEBHOOK_EVENTS` と同じ 6 つ。その署名の秘密が `STRIPE_WEBHOOK_SECRET`
 

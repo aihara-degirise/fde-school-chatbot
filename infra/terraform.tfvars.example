@@ -1,0 +1,5 @@
+# cp terraform.tfvars.example terraform.tfvars して値を入れる（terraform.tfvars はコミットしない）
+# 今の値は gcloud run services describe helpchat --region asia-northeast1 で見られる
+supabase_url          = "https://<project>.supabase.co"
+allowed_email_domains = "example.co.jp"
+stripe_price_id       = "price_..."
