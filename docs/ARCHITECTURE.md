@@ -152,7 +152,7 @@ Stripe ── POST /api/stripe/webhook（proxy.ts は通す）── 署名の�
 - `cacheComponents` が有効なので、DB を読む部分・`params` を使う部分は `<Suspense>` の中に置く（外側のヘッダーは静的に配信される）。
 - エラーの中身はサーバーのログと Sentry にだけ出す。catch したエラーは `reportError(<場所>, error)` で残す（`console.error` を直接書かない）。レスポンス・画面にはエラーコード・日本語の案内だけを出す。
 - Sentry には個人情報を送らない（ADR-0010）：`dataCollection` で集めず、`scrub.ts` で送る前にも消す。ユーザーは `getCurrentUser()` が id だけを付ける。リプレイは使わない。
-- Langfuse（ADR-0016）には `/api/chat` の検索と回答を送る：`withChatTrace` の中で呼んだ ai-sdk の呼び出し（`embed`・`streamText`）が 1 本のトレースになる。付けるのはユーザーと会話の id だけで、メールアドレスは `mask.ts` が消す。Sentry とは TracerProvider を分け、グローバルには登録しない（Sentry のサンプリングと送る中身を変えない）。応答を閉じる前に送り切る（`trace.finish`。上限 2 秒。失敗してもチャットは止めない）。キーが無ければ何も送らない。
+- Langfuse（ADR-0016）には `/api/chat` の検索と回答を送る：`withChatTrace` の中で呼んだ ai-sdk の呼び出し（`embed`・`streamText`）が 1 本のトレースになる。付けるのはユーザーと会話の id だけで、メールアドレスは `mask.ts` が消す。Sentry とは TracerProvider を分け、グローバルには登録しない（Sentry のサンプリングと送る中身を変えない）。応答を閉じる前に送り切る（`trace.finish`。上限 2 秒。失敗してもチャットは止めず、その後の 1 分間は待たない）。キーが無ければ何も送らない。
 - ブラウザの Sentry は同じオリジンの tunnel（DSN から決まるパス）に送り、`serveTunnelIntegration` がアプリ（proxy.ts）より前で受けて Sentry に転送する。
 - 「新しい会話」のリンクは `prefetch={false}`（開くたびに新しい ID を採番するため、先読みの結果を使い回さない）。一覧の会話へのリンクも `prefetch={false}`（全件の先読みで DB を読みに行かない。開くときに最新を読む）。
 - モバイル：高さは `h-dvh`、viewport は `interactiveWidget: "resizes-content"`（キーボードで入力欄が隠れない）と `viewportFit: "cover"` + `env(safe-area-inset-*)`。入力欄の文字は 16px 以上（iOS の自動ズーム防止）。

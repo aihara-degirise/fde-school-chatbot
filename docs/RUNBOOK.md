@@ -50,7 +50,7 @@
 | Vertex AI（Gemini）       | 回答と埋め込み                  | `unauthorized`（権限の誤り）・`rate_limit`・`unknown` の案内。資料の検索も止まる        | https://status.cloud.google.com                               |
 | Stripe                    | 有料プランの支払い              | 申し込み・契約の管理に進めない。Webhook が届かないとプランが切り替わらない              | https://status.stripe.com                                     |
 | Sentry                    | エラーの監視                    | 利用者には影響なし（監視が見えなくなるだけ）                                            | https://status.sentry.io                                      |
-| Langfuse                  | AI の呼び出しの記録（ADR-0016） | 利用者には影響なし（記録が残らないだけ。応答を閉じるのが最大 2 秒遅れる）               | https://status.langfuse.com                                   |
+| Langfuse                  | AI の呼び出しの記録（ADR-0016） | 利用者には影響なし（記録が残らないだけ。応答を閉じるのが 1 分に 1 回、最大 2 秒遅れる） | https://status.langfuse.com                                   |
 
 ## 監視
 

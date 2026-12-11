@@ -9,7 +9,12 @@ import { embed, simulateReadableStream, streamText } from "ai";
 import { MockEmbeddingModelV4, MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MASKED_EMAIL } from "./mask";
-import { flushLangfuse, isLangfuseEnabled, startLangfuse } from "./server";
+import {
+  flushLangfuse,
+  isLangfuseEnabled,
+  LANGFUSE_FLUSH_PAUSE_MS,
+  startLangfuse,
+} from "./server";
 import { CHAT_TRACE_NAME, withChatTrace } from "./trace-chat";
 
 // Langfuse には送らない。送り先をメモリに差し替え、送るはずの中身を確かめる
@@ -206,7 +211,21 @@ describe("withChatTrace", () => {
       ).toBe(false);
     });
 
-    it("送り切れないときは投げずに、エラーとして残す", async () => {
+    it("AI の呼び出しの失敗を、失敗の印として残す", async () => {
+      await withChatTrace(
+        { userId: USER_ID, conversationId: CONVERSATION_ID, question: "やあ" },
+        async (trace) => {
+          trace.markFailed();
+          await trace.finish(null);
+        },
+      );
+
+      const [root] = exporter.getFinishedSpans();
+      expect(attributesText(root)).toContain("ERROR");
+    });
+
+    it("送り切れないときは投げずにエラーとして残し、しばらくは待たない・知らせない", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
       const consoleError = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
@@ -215,13 +234,26 @@ describe("withChatTrace", () => {
         .mockRejectedValue(new Error("Langfuse が落ちている"));
 
       await expect(flushLangfuse()).resolves.toBeUndefined();
-
-      expect(consoleError).toHaveBeenCalledWith(
+      expect(consoleError).toHaveBeenCalledExactlyOnceWith(
         "[langfuse]",
         expect.any(Error),
       );
+
+      // 止まっている間は、質問のたびに待ったり知らせたりしない
+      await flushLangfuse();
+      expect(forceFlush).toHaveBeenCalledTimes(1);
+      expect(consoleError).toHaveBeenCalledTimes(1);
+
+      // 時間が過ぎたら、また送り切るのを待つ
+      vi.advanceTimersByTime(LANGFUSE_FLUSH_PAUSE_MS);
+      forceFlush.mockResolvedValue();
+      await flushLangfuse();
+      expect(forceFlush).toHaveBeenCalledTimes(2);
+      expect(consoleError).toHaveBeenCalledTimes(1);
+
       forceFlush.mockRestore();
       consoleError.mockRestore();
+      vi.useRealTimers();
     });
   });
 });

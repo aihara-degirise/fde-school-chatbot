@@ -31,6 +31,28 @@ describe("maskAttributes", () => {
     );
   });
 
+  it("改行やタブの直後のメールアドレスを消しても、JSON を壊さない", () => {
+    const text = '連絡先：\ntaro@example.co.jp\tb@example.com\n"以上"';
+    const attributes = {
+      "gen_ai.input.messages": JSON.stringify([
+        { role: "user", parts: [{ type: "text", content: text }] },
+      ]),
+      "langfuse.observation.input": JSON.stringify(text),
+    };
+    maskAttributes(attributes);
+    const expected = `連絡先：\n${MASKED_EMAIL}\t${MASKED_EMAIL}\n"以上"`;
+    expect(
+      JSON.parse(attributes["gen_ai.input.messages"])[0].parts[0].content,
+    ).toBe(expected);
+    expect(JSON.parse(attributes["langfuse.observation.input"])).toBe(expected);
+  });
+
+  it("JSON ではない文（括弧で始まるだけ）は、そのまま置き換える", () => {
+    const attributes = { note: "[至急] a@example.com に連絡" };
+    maskAttributes(attributes);
+    expect(attributes.note).toBe(`[至急] ${MASKED_EMAIL} に連絡`);
+  });
+
   it("文字の配列の中も消し、文字でない値とキーは変えない", () => {
     const attributes = {
       "langfuse.trace.tags": ["chat", "c@example.com"],

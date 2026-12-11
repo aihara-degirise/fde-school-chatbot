@@ -17,7 +17,17 @@ import { maskAttributes, maskEmails } from "./mask";
 /** 送り切るのを待つ上限。Langfuse が遅い・止まっているときにチャットの応答を閉じるのを待たせない */
 export const LANGFUSE_FLUSH_TIMEOUT_MS = 2000;
 
-type LangfuseState = { processor: SpanProcessor };
+/**
+ * 送り切れなかった後、待つのと知らせるのを休む時間。Langfuse が止まっている間、
+ * 質問のたびに応答を閉じるのを遅らせない・同じエラーを Sentry に送り続けない
+ */
+export const LANGFUSE_FLUSH_PAUSE_MS = 60_000;
+
+type LangfuseState = {
+  processor: SpanProcessor;
+  /** この時刻（ms）までは、送り切るのを待たない */
+  flushPausedUntil: number;
+};
 
 /**
  * Langfuse に渡す前に、span からメールアドレスを消す（ADR-0016）。
@@ -59,11 +69,20 @@ export function isLangfuseEnabled(): boolean {
  */
 export function startLangfuse(options: { exporter?: SpanExporter } = {}): void {
   if (globalState.__helpchatLangfuse) return;
+  try {
+    globalState.__helpchatLangfuse = createLangfuse(options.exporter);
+  } catch (error) {
+    // 記録は無くても動く。設定の誤りでサーバーの起動を止めない
+    reportError("langfuse", error);
+  }
+}
+
+function createLangfuse(exporter?: SpanExporter): LangfuseState | undefined {
   const env = getServerEnv();
   const hasKeys =
     env.LANGFUSE_PUBLIC_KEY !== undefined &&
     env.LANGFUSE_SECRET_KEY !== undefined;
-  if (!hasKeys && !options.exporter) return;
+  if (!hasKeys && !exporter) return undefined;
 
   const processor = withEmailMask(
     new LangfuseSpanProcessor({
@@ -71,7 +90,7 @@ export function startLangfuse(options: { exporter?: SpanExporter } = {}): void {
       secretKey: env.LANGFUSE_SECRET_KEY,
       baseUrl: env.LANGFUSE_BASE_URL,
       environment: env.NODE_ENV,
-      exporter: options.exporter,
+      exporter,
       // Cloud Run は応答を返し終えると CPU を止めるので、ためずにすぐ送る
       exportMode: "immediate",
     }),
@@ -88,16 +107,16 @@ export function startLangfuse(options: { exporter?: SpanExporter } = {}): void {
   registerTelemetry(
     new LangfuseVercelAiSdkIntegration({ tracer: provider.getTracer("ai") }),
   );
-  globalState.__helpchatLangfuse = { processor };
+  return { processor, flushPausedUntil: 0 };
 }
 
 /**
  * たまっている記録を Langfuse に送り切る。失敗・時間切れはログと Sentry に残すだけで、投げない
- * （Langfuse の不調でチャットを止めない）。
+ * （Langfuse の不調でチャットを止めない）。失敗した後はしばらく待たずに返す（送信そのものは続く）。
  */
 export async function flushLangfuse(): Promise<void> {
   const state = globalState.__helpchatLangfuse;
-  if (!state) return;
+  if (!state || Date.now() < state.flushPausedUntil) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
@@ -110,6 +129,7 @@ export async function flushLangfuse(): Promise<void> {
       }),
     ]);
   } catch (error) {
+    state.flushPausedUntil = Date.now() + LANGFUSE_FLUSH_PAUSE_MS;
     reportError("langfuse", error);
   } finally {
     clearTimeout(timer);

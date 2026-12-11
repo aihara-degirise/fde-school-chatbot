@@ -185,7 +185,10 @@ export async function POST(req: Request) {
         ),
         abortSignal: req.signal,
         // 既定ではここでも console.error されるので、ログはここ 1 か所にまとめる
-        onError: ({ error }) => logError(error),
+        onError: ({ error }) => {
+          logError(error);
+          trace.markFailed();
+        },
       });
 
       return createUIMessageStreamResponse({

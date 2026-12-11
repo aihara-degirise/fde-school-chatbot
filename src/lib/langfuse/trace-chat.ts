@@ -21,12 +21,15 @@ type ChatTraceParams = {
 export type ChatTrace = {
   /** プロンプトに入れた社内資料の条の id を残す（資料なしで答えたときは空） */
   setRetrieved: (chunkIds: string[]) => void;
+  /** AI の呼び出しが失敗したことを残す（Langfuse で失敗した質問を絞り込めるように） */
+  markFailed: () => void;
   /** 回答（無ければ null）を残して記録を閉じ、Langfuse に送り切る。2 度目からは何もしない */
   finish: (answer: string | null) => Promise<void>;
 };
 
 const noopTrace: ChatTrace = {
   setRetrieved: () => {},
+  markFailed: () => {},
   finish: async () => {},
 };
 
@@ -35,6 +38,9 @@ function createChatTrace(span: LangfuseSpan): ChatTrace {
   return {
     setRetrieved: (chunkIds) => {
       span.update({ metadata: { retrieved: chunkIds } });
+    },
+    markFailed: () => {
+      if (!isFinished) span.update({ level: "ERROR" });
     },
     finish: async (answer) => {
       if (isFinished) return;
@@ -70,7 +76,7 @@ export async function withChatTrace<T>(
           try {
             return await fn(trace);
           } catch (error) {
-            span.update({ level: "ERROR" });
+            trace.markFailed();
             await trace.finish(null);
             throw error;
           }

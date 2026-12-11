@@ -49,7 +49,7 @@ RAG の評価は自前のスクリプト（`pnpm eval:rag`、eval/README.md）�
 - 足すパッケージ：`@langfuse/otel`・`@langfuse/tracing`・`@langfuse/vercel-ai-sdk`・`@opentelemetry/sdk-trace-node`・`@opentelemetry/api`・`@opentelemetry/context-async-hooks`（第 2 段階で `@langfuse/client`）。`@langfuse/vercel-ai-sdk` は Node.js 22 以上が要る（今は 26）。
 - Langfuse に送る中身を増やす（メールアドレス・名前を付ける、マスクを外す）ときは、この ADR を見直す。マスクを変えるときはテストも直す。
 - Sentry には今までどおり質問・回答を送らない（ADR-0010 は変えない）。
-- Cloud Run は応答を返し終えると CPU を止める（`cpu_idle = true`）。記録を送り切る前に止まらないよう、span はためずにすぐ送り（`exportMode: "immediate"`）、応答を閉じる前に送り切るのを待つ（上限 2 秒）。Langfuse が落ちている・遅いときにチャットの返事を止めない（回答の文面はもう画面に届いていて、応答を閉じるのが最大 2 秒遅れるだけ。失敗は `reportError` で残す）。
+- Cloud Run は応答を返し終えると CPU を止める（`cpu_idle = true`）。記録を送り切る前に止まらないよう、span はためずにすぐ送り（`exportMode: "immediate"`）、応答を閉じる前に送り切るのを待つ（上限 2 秒）。Langfuse が落ちている・遅いときにチャットの返事を止めない（回答の文面はもう画面に届いていて、応答を閉じるのが最大 2 秒遅れるだけ。失敗は `reportError` で残す）。送り切れなかった後の 1 分間は、待つのも知らせるのも休む（Langfuse が止まっている間、質問のたびに 2 秒遅らせない・同じエラーを Sentry に送り続けない）。初期化の失敗でもサーバーの起動は止めない（記録なしで続ける）。AI の呼び出しが失敗した質問は、トレースに ERROR の印を付ける。
 - ai-sdk の呼び出しは、登録した時点ですべて記録される（v7 の telemetry は既定で有効）。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も Langfuse に送られる。送りたくない呼び出しには `telemetry: { isEnabled: false }` を付ける。スクリプト（`pnpm rag:ingest`・`pnpm eval:rag`）は Langfuse を始めないので送らない。
 - 本番で有効にする順番：シークレットの入れ物を作る → 値を入れる → Terraform の `langfuse_public_key` を設定する（公開キーが空の間は `LANGFUSE_SECRET_KEY` を Cloud Run に渡さない。値の入っていないシークレットを渡すと新しいリビジョンが起動できない。docs/RUNBOOK.md）。
 - 新しい環境変数は、マージの前に Secret Manager と Terraform に入れる（ADR-0012・ADR-0014・ADR-0015）。
@@ -57,5 +57,6 @@ RAG の評価は自前のスクリプト（`pnpm eval:rag`、eval/README.md）�
   - ai-sdk の span（埋め込み・回答）は Langfuse 用の出口にだけ出て、グローバルの TracerProvider は変わらない。
   - Sentry は自分の AI の計測で `gen_ai` の span を元から作っている（Langfuse とは関係なく、入出力は `dataCollection.genAI` で送らない）。Langfuse を足しても Sentry に送る中身は変わらない（質問・回答・Langfuse の属性は入らない）。
   - Sentry が無効（DSN なし）でも親子がつながる（コンテキストの管理は、Sentry が用意していなければ自分で登録する）。
+  - 応答を閉じる所（UI ストリームの `onEnd`）では、ai-sdk の span はもう閉じている。利用者が途中で止めた・接続が切れたときも `onEnd` は呼ばれ、記録は閉じる。
   - 送信は span 1 つにつき 1 回の POST（`/api/public/otel/v1/traces`）。質問 1 回で 6 回ほど。
-- まだ確かめていないこと：実際の Langfuse のプロジェクトに届いた画面での見え方、Cloud Run の上で応答の後に取りこぼしが無いこと、利用者が途中で止めた回答の記録が閉じること（キーを入れてから確かめる）。
+- まだ確かめていないこと：実際の Langfuse のプロジェクトに届いた画面での見え方と、Cloud Run の上で応答の後に取りこぼしが無いこと（キーを入れてから確かめる）。

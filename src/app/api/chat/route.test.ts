@@ -44,6 +44,7 @@ vi.mock("@/features/knowledge/retrieve", () => ({
 const chatTrace = vi.hoisted(() => ({
   params: undefined as unknown,
   setRetrieved: vi.fn(),
+  markFailed: vi.fn(),
   finish: vi.fn(async (_answer: string | null) => {}),
 }));
 vi.mock("@/lib/langfuse/trace-chat", () => ({
@@ -132,6 +133,7 @@ describe("POST /api/chat", () => {
     vi.mocked(retrieveWithOntology).mockReset();
     chatTrace.params = undefined;
     chatTrace.setRetrieved.mockClear();
+    chatTrace.markFailed.mockClear();
     chatTrace.finish.mockClear();
   });
 
@@ -454,6 +456,23 @@ describe("POST /api/chat", () => {
     });
     expect(chatTrace.setRetrieved).toHaveBeenCalledWith(["REG-FIN-001#5"]);
     expect(chatTrace.finish).toHaveBeenCalledExactlyOnceWith("月末です");
+    expect(chatTrace.markFailed).not.toHaveBeenCalled();
+  });
+
+  it("AI の呼び出しが失敗したら、失敗として記録を閉じる", async () => {
+    model.current = new MockLanguageModelV4({
+      doStream: async () => {
+        throw new Error("secret upstream error");
+      },
+    });
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "やあ") }),
+    );
+    await res.text();
+
+    expect(chatTrace.markFailed).toHaveBeenCalled();
+    expect(chatTrace.finish).toHaveBeenCalledExactlyOnceWith(null);
   });
 
   it("受け付けなかった質問（回数の上限）は記録しない", async () => {
