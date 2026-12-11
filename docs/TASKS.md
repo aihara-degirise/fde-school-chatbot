@@ -16,7 +16,7 @@
 
 - [ ] 運用手順書（docs/RUNBOOK.md）の未決定を埋める：本番の置き場所（決めたら ADR）、担当・代理・通知先、費用の前提（社員数・有料プランの人数・月額）。その後 Sentry のアラートのルールと Uptime Monitor（`/login`、5 分おき）を作る
 
-- [ ] Langfuse の設定（ADR-0016）：① https://jp.cloud.langfuse.com （日本リージョン）でアカウントとプロジェクトを作る ② Settings → API Keys のキーを `.env.local` の `LANGFUSE_PUBLIC_KEY`・`LANGFUSE_SECRET_KEY` に入れる ③ `pnpm dev` でログインして質問を 1 つ送り、Langfuse の Tracing に `chat` のトレース（埋め込み → 回答、ユーザーと会話の id 付き、メールアドレスなし）が届くことを確かめる ④ 本番は docs/RUNBOOK.md の「Langfuse を本番で有効にする」の順に進める
+- [ ] Langfuse の確認（ADR-0016）：キーは `.env.local` と本番（Secret Manager・Terraform）に設定済み。本番（または `pnpm dev`）でログインして質問を 1 つ送り、Langfuse（https://jp.cloud.langfuse.com ）の Tracing に `chat` のトレース（埋め込み → 回答、ユーザーと会話の id 付き、メールアドレスなし）が届くことを確かめる
 
 - [ ] Sentry の設定（ADR-0010）：① Sentry で Next.js のプロジェクトを作る ② Project Settings → Client Keys の DSN を `.env.local`（と本番の環境変数）の `NEXT_PUBLIC_SENTRY_DSN` に入れる ③ ソースマップを送るなら、本番のビルドの環境に `SENTRY_AUTH_TOKEN`（Organization Token）・`SENTRY_ORG`・`SENTRY_PROJECT` を置く（コミットしない） ④ `pnpm dev` で、ブラウザのエラーとサーバーのエラーが Sentry に届き、メールアドレス・質問の文面が入っていないことを確かめる
 

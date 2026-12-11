@@ -6,12 +6,12 @@
 ## 現在の状況（常に最新に保つ）
 
 - 今やっていること：Langfuse の導入（ADR-0016）。① チャットの記録は実装済み（キーが無ければ何も送らない）。② 評価の結果を Langfuse に送る（`pnpm eval:rag --langfuse`）が残り
-- 次にやること：ユーザーの対応待ちの Langfuse のキー（届いた画面での確認）、Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後 Langfuse ②、「未着手」の E2E
+- 次にやること：本番で質問を 1 つ送って Langfuse に届くことの確認、Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後 Langfuse ②、「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
 
-- Langfuse（ADR-0016）は `LANGFUSE_PUBLIC_KEY` と `LANGFUSE_SECRET_KEY` がそろったときだけ送る。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も送られる（v7 の telemetry は登録すると既定で有効）。Langfuse の `mask` は ai-sdk の入出力（`gen_ai.*`）に効かないので、自前の `mask.ts` で消している。本番は、シークレットに値を入れてから `langfuse_public_key` を設定する（逆だと新しいリビジョンが起動できない）。実際の Langfuse に届いた画面と、Cloud Run の上での取りこぼしはまだ確かめていない。
+- Langfuse（ADR-0016）は `LANGFUSE_PUBLIC_KEY` と `LANGFUSE_SECRET_KEY` がそろったときだけ送る。サーバーで ai-sdk を呼ぶ所を足すと、その入出力も送られる（v7 の telemetry は登録すると既定で有効）。Langfuse の `mask` は ai-sdk の入出力（`gen_ai.*`）に効かないので、自前の `mask.ts` で消している。本番は、シークレットに値を入れてから `langfuse_public_key` を設定する（逆だと新しいリビジョンが起動できない）。本番（リビジョン helpchat-00007-p6m）で有効にしてある。実際の質問がトレースとして届くことと、Cloud Run の上での取りこぼしはまだ確かめていない（本番でログインして質問を 1 つ送り、Langfuse の Tracing を見る）。
 - Google Cloud の権限・Cloud Run の設定・シークレットの入れ物は Terraform（`infra/`、ADR-0015）。`gcloud` で直接変えると次の plan で戻る差分になる。シークレットの値とイメージは Terraform の外。`infra/terraform.tfvars` はコミットしない（公開リポジトリ）。
 - main に入るとすぐ本番に出る（ADR-0014）。マイグレーションと新しい環境変数は**マージの前に**手で入れる。ワークフローの Action は commit の SHA で固定する。
 - 本番は Cloud Run（ADR-0012）。キーを Secret Manager で替えても、新しいリビジョンを出すまで反映されない。イメージは linux/amd64 で作る（OrbStack の `docker` で `--platform` が通らないときは `docker-buildx build` を直接使う）。standalone では `request.url` のホストが 0.0.0.0:8080 になるので、自分の URL を組み立てない（リダイレクトは相対パス）。
@@ -40,6 +40,7 @@
 
 ### 2026-12-11（Langfuse ①）
 
+- main に入れて本番に出した。Terraform で `LANGFUSE_SECRET_KEY` の入れ物を作り、値を入れてから `langfuse_public_key` を設定して apply した（入れたキーで Langfuse の API に認証できることは確認済み。公開キーは `pk-lf-` ではなくプロジェクトの id の形）
 - チャットの検索と回答を Langfuse（クラウド版・日本リージョン）に記録するようにした（ADR-0016）。`src/lib/langfuse/`（Sentry とは別の TracerProvider、`withChatTrace` で質問 1 回を 1 本のトレースに、メールアドレスのマスク）。`infra/` に `LANGFUSE_SECRET_KEY` の入れ物と `langfuse_public_key` を足した（apply はまだ）
 - 分かったこと：Langfuse の `mask` は ai-sdk v7 の入出力（`gen_ai.input.messages` など）に効かない。`propagateAttributes` を観測の外で呼ぶと、動いている Sentry の span に id が付く。どちらもテストで押さえた
 - 手元では、Sentry と同じプロセスで出口が分かれること、ローカルの受け口に届く中身（認証つきの POST、id あり・メールアドレスなし）、キーなしで何も送らないことを確かめた。実際の Langfuse と、ログインしてのチャットでの確認はキー待ち
