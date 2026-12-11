@@ -9,7 +9,6 @@
 
 ## 未着手（優先度順）
 
-- [ ] Google Cloud への移行 ④：GitHub Actions で main へのマージからビルド・公開する（Workload Identity Federation、Artifact Registry） — 完了条件：main にマージすると Cloud Run に新しい版が出る。JSON のキーを GitHub に置かない
 - [ ] E2E テスト（Playwright）を入れる — 完了条件：送信→AI の返事（/api/chat をモック）、FAQ ボタン、エラーの案内、会話の一覧・続きの表示、モバイル幅の表示を E2E で確認できる
 
 ## ユーザーの対応待ち
@@ -26,6 +25,7 @@
 
 ## 完了
 
+- [x] Google Cloud への移行 ④：main への push で GitHub Actions がチェック → イメージの push → Cloud Run へのデプロイを行う（Workload Identity Federation、JSON のキーなし。ADR-0014）（2026-12-11）
 - [x] Google Cloud への移行 ③：回答と埋め込みを Vertex AI（global）に移し、`GEMINI_API_KEY` を不要にした（ADR-0013）（2026-12-11）
 - [x] Google Cloud への移行 ②：Cloud Run（東京）に公開し、キーは Secret Manager から渡す。Stripe（サンドボックス）の Webhook も Cloud Run に向けた（ADR-0012）（2026-12-09）
 - [x] Google Cloud への移行 ①：本番用の Docker イメージ（standalone 出力。ADR-0011）（2026-12-09）

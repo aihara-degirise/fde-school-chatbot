@@ -2,7 +2,7 @@
 
 本番の社内ヘルプチャットを動かし続けるための手順。障害が起きたときは「[障害対応](#障害対応)」から読む。
 
-> **前提（未決定のものを含む）**：本番は Google Cloud の Cloud Run（プロジェクト `fde-school-517206`、東京リージョン、サービス `helpchat`）に置き、キーは Secret Manager から渡す（ADR-0011・ADR-0012）。GitHub Actions での自動公開はまだ無く、手で `gcloud run deploy` する（下の「[リリースの手順](#リリースの手順)」）。Stripe はまだテストモード（サンドボックス）。`（未定）` の欄は担当が決まったら埋める。料金は 2026-12 時点の公開価格の目安で、契約の前に各社の料金ページで確かめる。
+> **前提（未決定のものを含む）**：本番は Google Cloud の Cloud Run（プロジェクト `fde-school-517206`、東京リージョン、サービス `helpchat`）に置き、キーは Secret Manager から渡す（ADR-0011・ADR-0012）。main にマージして push すると GitHub Actions が Cloud Run に出す（ADR-0014。下の「[リリースの手順](#リリースの手順)」）。Stripe はまだテストモード（サンドボックス）。`（未定）` の欄は担当が決まったら埋める。料金は 2026-12 時点の公開価格の目安で、契約の前に各社の料金ページで確かめる。
 >
 > 本番の URL：https://helpchat-363066933195.asia-northeast1.run.app
 
@@ -116,20 +116,22 @@ S1・S2 は対応を始めてから 30 分以内に、下の「[案内文のひ�
 
 ## リリースの手順
 
-1. 作業ブランチで `pnpm check`・`pnpm typecheck`・`pnpm test`・`pnpm build` を通し、main にマージする（docs/WORKFLOW.md）。
-2. マイグレーションがあれば、`pnpm supabase db push --remote` で**コードより先に**適用する（関数の引数を変えるものは同時に出す。docs/DATA_MODEL.md）。
-3. 新しい環境変数があれば、先に Cloud Run に入れる（`.env.example` と見比べる）。秘密なら Secret Manager に作ってサービスアカウントに読む権限を付け `--update-secrets`、秘密でなければ `--update-env-vars`（ADR-0012）。
-4. main でイメージを作って push し、デプロイする（GitHub Actions にするまでは手で行う。Apple シリコンの Mac でも `--platform linux/amd64` を付ける。OrbStack の docker で `--platform` が通らないときは `docker-buildx build` を直接使う）：
+1. 作業ブランチで `pnpm check`・`pnpm typecheck`・`pnpm test`・`pnpm build` を通す（docs/WORKFLOW.md）。
+2. マイグレーションがあれば、`pnpm supabase db push --remote` で**マージの前に**適用する（main に入るとすぐ本番に出るため。関数の引数を変えるものは同時に出す。docs/DATA_MODEL.md）。
+3. 新しい環境変数があれば、**マージの前に** Cloud Run に入れる（`.env.example` と見比べる）。秘密なら Secret Manager に作ってサービスアカウントに読む権限を付け `--update-secrets`、秘密でなければ `--update-env-vars`（ADR-0012）。
+4. main にマージして push する。GitHub Actions の `deploy`（`.github/workflows/deploy.yml`、ADR-0014）が、チェック → イメージを作って Artifact Registry に push → Cloud Run に出す → `/login` を確かめる、まで行う（5〜10 分）。結果は GitHub の Actions のタブか `gh run list --workflow deploy` で見る。チェック・ビルド・デプロイで失敗したら本番は前のリビジョンのまま（新しいリビジョンが起動できなければ Cloud Run は通信を移さない）。**最後の `/login` の確認だけが失敗したときは、新しいリビジョンにもう通信が向いている**ので、下の「[暫定の対処で止血する](#3-暫定の対処で止血する)」で一つ前に戻す。
+   - イメージだけを替えるので、環境変数・シークレット・サービスアカウントなどの設定は前のリビジョンから引き継ぐ。
+   - 同じ commit をもう一度出したいときは `gh workflow run deploy`（main のみ）。
+
+   **予備：Actions が使えないときに手で出す**（Apple シリコンの Mac でも `--platform linux/amd64` を付ける。OrbStack の docker で `--platform` が通らないときは `docker-buildx build` を直接使う）：
 
    ```bash
-   IMG=asia-northeast1-docker.pkg.dev/fde-school-517206/app/helpchat:$(git rev-parse --short HEAD)
+   IMG=asia-northeast1-docker.pkg.dev/fde-school-517206/app/helpchat:$(git rev-parse HEAD)
    docker buildx build --platform linux/amd64 --build-arg NEXT_PUBLIC_SENTRY_DSN=<DSN> -t "$IMG" --load .
    gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://asia-northeast1-docker.pkg.dev
    docker push "$IMG"
    gcloud run deploy helpchat --region asia-northeast1 --image "$IMG"
    ```
-
-   イメージだけを替える `gcloud run deploy` は、環境変数・シークレット・サービスアカウントなどの設定を前のリビジョンから引き継ぐ。
 
 5. デプロイしたら、本番でログイン → 質問を送る → 履歴、を確かめ、30 分ほど Sentry と Cloud Run のログを見る。
 6. 利用者に影響する変更（止める時間がある、使い方が変わる）は、前日までに案内する。
@@ -152,6 +154,7 @@ gcloud run revisions list --service helpchat --region asia-northeast1 --limit 2 
 
 - プロジェクト `fde-school-517206`（請求先アカウントの紐付けは 5 件が上限。足りなければ使っていないプロジェクトを外す）。有効にした API：Cloud Run・Secret Manager・Artifact Registry・IAM・Vertex AI
 - Artifact Registry：`asia-northeast1` の Docker リポジトリ `app`
+- GitHub Actions 用（ADR-0014）：Workload Identity のプール `github`・プロバイダ `github-oidc`（このリポジトリの ID と `refs/heads/main` だけ）、サービスアカウント `github-deploy`（`app` への push、`helpchat` へのデプロイ、`helpchat-run` として動かす権限）。有効にした API：IAM Credentials・Security Token Service。GitHub のリポジトリの Variables に `NEXT_PUBLIC_SENTRY_DSN`（Sentry を作ったら）
 - サービスアカウント `helpchat-run@fde-school-517206.iam.gserviceaccount.com`（各シークレットの `roles/secretmanager.secretAccessor` と、プロジェクトの `roles/aiplatform.user`。ADR-0013）
 - Secret Manager：`SUPABASE_SECRET_KEY`・`SUPABASE_PUBLISHABLE_KEY`・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`（`GEMINI_API_KEY` は Vertex AI に移して消した）
 - Cloud Run `helpchat`：`--allow-unauthenticated --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi`、秘密でない環境変数（`SUPABASE_URL`・`ALLOWED_EMAIL_DOMAINS`・`GOOGLE_VERTEX_PROJECT`・`GOOGLE_VERTEX_LOCATION`・`STRIPE_PRICE_ID`）は `--env-vars-file` で渡した

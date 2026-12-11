@@ -36,7 +36,7 @@
 
 ## 影響
 
-- 公開の手順・シークレットを替える手順は docs/RUNBOOK.md の「リリースの手順」と「キーを替える」。GitHub Actions で自動にするまでは手で `gcloud run deploy` する。
+- 公開の手順・シークレットを替える手順は docs/RUNBOOK.md の「リリースの手順」と「キーを替える」。main への push で GitHub Actions が出す（ADR-0014。手で出す手順は予備として残す）。
 - シークレットの値を替えたら `gcloud secrets versions add <名前> --data-file=-` の後、新しいリビジョンを出す。設定が同じだとリビジョンが出ないことがあるので、`--update-labels rotated=<日時>` などで必ず設定を変える（docs/RUNBOOK.md の「キーを替える」）。
 - 環境変数を足したら、秘密かどうかで `--set-secrets`（Secret Manager にも作り、サービスアカウントに読む権限を付ける）か `--set-env-vars` かを決める。`NEXT_PUBLIC_` の値はビルドの引数（ADR-0011）。
 - Cloud Run の URL を、Supabase Auth の Redirect URLs（`<URL>/auth/callback`）と Stripe の Webhook の送り先（`<URL>/api/stripe/webhook`）に登録する。Stripe の Webhook は送り先ごとに作り（今はサンドボックスに Stripe CLI の `stripe webhook_endpoints create` で作った。ダッシュボードでもよい）、その署名の秘密を `STRIPE_WEBHOOK_SECRET` に入れる（`stripe listen` の値はローカル専用）。ライブモードに移るときは、`STRIPE_SECRET_KEY`・`STRIPE_PRICE_ID` と一緒に、ライブモードの Webhook と署名の秘密を作り直して新しいリビジョンを出す（サンドボックスの秘密のままだと Webhook がすべて 400 になる）。

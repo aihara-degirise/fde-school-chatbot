@@ -1,0 +1,98 @@
+# main に入ったら、チェック → イメージを作って Artifact Registry に push → Cloud Run に出す（ADR-0014）
+# Google Cloud へはキーを置かず Workload Identity Federation で入る。入れるのはこのリポジトリの main だけ
+# Action は公開リポジトリでの差し替えを防ぐため commit の SHA で固定する（横のコメントがタグ）
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# デプロイを重ねて走らせない（後から来た方は前の完了を待つ）
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_ID: fde-school-517206
+  REGION: asia-northeast1
+  SERVICE: helpchat
+  IMAGE: asia-northeast1-docker.pkg.dev/fde-school-517206/app/helpchat
+  WORKLOAD_IDENTITY_PROVIDER: projects/363066933195/locations/global/workloadIdentityPools/github/providers/github-oidc
+  DEPLOY_SERVICE_ACCOUNT: github-deploy@fde-school-517206.iam.gserviceaccount.com
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      # lefthook（git フック）と supabase CLI のダウンロードは CI では要らない（Dockerfile と同じ）
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec biome ci .
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  deploy:
+    needs: check
+    # Workload Identity の条件で main 以外からは入れないので、手動実行でも main 以外では出さない
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation の OIDC トークンを受け取る
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGION }}-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Cloud Run は linux/amd64 だけ（ADR-0012）。DSN は秘密ではないので Variables から渡す（ADR-0010）
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # イメージだけを替える。環境変数・シークレット・サービスアカウントは前のリビジョンから引き継ぐ
+      - id: deploy
+        uses: google-github-actions/deploy-cloudrun@2028e2d7d30a78c6910e0632e48dd561b064884d # v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          region: ${{ env.REGION }}
+          service: ${{ env.SERVICE }}
+          image: ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: 公開された URL を確かめる
+        run: |
+          echo "url: ${{ steps.deploy.outputs.url }}"
+          curl --fail --silent --show-error --max-time 60 --output /dev/null "${{ steps.deploy.outputs.url }}/login"
