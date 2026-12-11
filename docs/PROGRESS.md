@@ -40,6 +40,7 @@
 
 ### 2026-12-11（Langfuse ②）
 
+- push したらデプロイがイメージのビルドで落ちた：`scripts/rag-eval.mts` が `eval/rag/` のコードを読むようになったのに、`.dockerignore` が `eval` を丸ごと外していた（手元の `pnpm build` は `eval/` があるので通る）。外すのを `eval/results` だけにした。`scripts/` から読むファイルを足すときは `.dockerignore` も見る
 - `pnpm eval:rag --langfuse` を足した。質問集を Langfuse のデータセット `rag-questions` に写し、評価の 1 回を実行として、指標をスコアとして送る（`src/lib/langfuse/experiment.ts`・`eval/rag/langfuse.ts`）。付けないときの動きと `eval/results/` の出力は変わらない。一部の問いだけ試す `--only` も足した
 - 2 問で試したあと、naive と ontology を 59 問ずつ流した（`eval/results/2026-12-11-naive`・`-ontology`）。AI 採点の正解は naive 73%（43/59）、ontology 93%（55/59）。Langfuse の側は、データセット 59 件・実行ごとにトレース 59 本・スコア 293 件で、指標ごとの件数と AI 採点の合計が結果のファイルと一致した（API で確認。画面での見比べはまだ。TASKS の「ユーザーの対応待ち」）。実行の件数は、送ってから数十秒遅れて反映される
 - 分かったこと：SDK の実験の機能はグローバルの TracerProvider だけを見て「設定されていない」と警告し、実行の URL を返さない（記録は届く。URL は自分で作る）。Langfuse Cloud は 2026-11-16 に古い読み出しの API を止めている（ADR-0016 に新しい API を書いた）

@@ -14,6 +14,7 @@ npm-debug.log*
 Dockerfile
 .dockerignore
 docs
-eval
+# eval/rag のコードは scripts/rag-eval.mts が読む（ビルドの型チェックに要る）。結果だけ外す
+eval/results
 supabase
 infra
