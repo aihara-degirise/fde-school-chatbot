@@ -8,6 +8,10 @@ export class GeminiNotConfiguredError extends Error {
   }
 }
 
+/** 作ったプロバイダ（同じプロジェクト・ロケーションなら使い回す） */
+let cached: { key: string; provider: ReturnType<typeof createVertex> } | null =
+  null;
+
 /**
  * サーバー専用の Gemini のプロバイダ（Vertex AI。ADR-0013）。
  * チャットの回答（features/chat/model.ts）と社内資料の埋め込み（features/knowledge/embedding.ts）が使う。
@@ -19,8 +23,17 @@ export function createGeminiProvider() {
   if (!env.GOOGLE_VERTEX_PROJECT) {
     throw new GeminiNotConfiguredError();
   }
-  return createVertex({
-    project: env.GOOGLE_VERTEX_PROJECT,
-    location: env.GOOGLE_VERTEX_LOCATION,
-  });
+  // createVertex は作るたびに認証のクライアント（GoogleAuth）を新しくし、取ったトークンを捨てる。
+  // リクエストごとにトークンを取り直さないよう、同じ設定なら使い回す
+  const key = `${env.GOOGLE_VERTEX_PROJECT}/${env.GOOGLE_VERTEX_LOCATION}`;
+  if (cached?.key !== key) {
+    cached = {
+      key,
+      provider: createVertex({
+        project: env.GOOGLE_VERTEX_PROJECT,
+        location: env.GOOGLE_VERTEX_LOCATION,
+      }),
+    };
+  }
+  return cached.provider;
 }
