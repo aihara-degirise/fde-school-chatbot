@@ -70,6 +70,7 @@ resource "google_cloud_run_v2_service" "helpchat" {
     ignore_changes = [
       template[0].containers[0].image,
       template[0].labels, # commit-sha・managed-by は GitHub Actions が付ける
+      traffic,            # 障害のときの切り戻し（gcloud run services update-traffic）を apply で戻さない
       client,
       client_version,
     ]

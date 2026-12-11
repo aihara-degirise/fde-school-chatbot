@@ -163,6 +163,7 @@ terraform apply   # plan と同じ差分であることを確かめてから yes
 ```
 
 - 認証はプロジェクトの権限があるアカウントの ADC（`gcloud auth application-default login`）。GitHub Actions からは apply しない。
+- 通信の割り当て（切り戻しの `update-traffic`）とイメージは Terraform が見ない（`ignore_changes`）。切り戻した後も apply で戻らない。
 - 環境変数を足す・変える：`infra/cloud_run.tf`（値は `terraform.tfvars`）を直して apply。新しいリビジョンが、いま動いているイメージで出る。
 - シークレットを足す：`infra/locals.tf` の `secret_names` に足して apply → `gcloud secrets versions add` で値を入れる → 下の「キーを替える」のとおり新しいリビジョンを出す。
 
@@ -170,7 +171,7 @@ terraform apply   # plan と同じ差分であることを確かめてから yes
 
 - プロジェクト `fde-school-517206`（請求先アカウントの紐付けは 5 件が上限。足りなければ使っていないプロジェクトを外す）
 - tfstate のバケット `gs://fde-school-517206-tfstate`（東京、非公開、版管理あり。`gcloud storage buckets create` で作った。Terraform の外）
-- それ以外の Google Cloud のものは `infra/`（Terraform）を見る。作り直すときは `infra/imports.tf` を消して apply する（シークレットの値は入れ直す）
+- それ以外の Google Cloud のものは `infra/`（Terraform）を見る。作り直すときは `infra/imports.tf` を消し、次の順に進める（Cloud Run は値の入ったシークレットと push 済みのイメージが無いと作れない）：① `terraform apply -target=google_secret_manager_secret_iam_member.helpchat_run -target=google_artifact_registry_repository_iam_member.github_deploy_writer` ② `gcloud secrets versions add` で値を入れる ③ 「リリースの手順」の予備の手順でイメージを push し、`:latest` のタグも付ける（`cloud_run.tf` の最初のイメージ） ④ `terraform apply`
 - GitHub のリポジトリの Variables に `NEXT_PUBLIC_SENTRY_DSN`（Sentry を作ったら）
 - 使っていないシークレット `GEMINI_API_KEY` が残っている（Vertex AI に移して不要。Terraform の外）
 - Supabase Auth の Redirect URLs に `<本番の URL>/auth/callback`
