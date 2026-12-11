@@ -3,6 +3,9 @@ import { z } from "zod";
 /** チャットの回答に使う Gemini のモデルの既定（Vertex AI で使えるもの。ADR-0006・ADR-0013） */
 export const DEFAULT_GEMINI_CHAT_MODEL = "gemini-4-hydrogen";
 
+/** Langfuse の送り先の既定（クラウド版の日本リージョン。ADR-0016） */
+export const DEFAULT_LANGFUSE_BASE_URL = "https://jp.cloud.langfuse.com";
+
 /** Vertex AI のロケーションの既定。gemini-4-hydrogen と gemini-embedding-2 は東京に無く global で使う（ADR-0013） */
 export const DEFAULT_VERTEX_LOCATION = "global";
 
@@ -40,6 +43,14 @@ const serverEnvSchema = z.object({
   STRIPE_SECRET_KEY: optionalString,
   STRIPE_WEBHOOK_SECRET: optionalString,
   STRIPE_PRICE_ID: optionalString,
+  // Langfuse（AI の呼び出しの記録。ADR-0016）。公開キーと秘密キーの両方が無ければ何も送らない
+  LANGFUSE_PUBLIC_KEY: optionalString,
+  LANGFUSE_SECRET_KEY: optionalString,
+  LANGFUSE_BASE_URL: optionalString.transform(
+    (value) => value ?? DEFAULT_LANGFUSE_BASE_URL,
+  ),
+  // Langfuse で本番と手元の記録を分けるのに使う
+  NODE_ENV: optionalString,
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -70,5 +81,13 @@ export function getServerEnv(): ServerEnv {
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
     STRIPE_PRICE_ID: process.env.STRIPE_PRICE_ID,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    LANGFUSE_PUBLIC_KEY: process.env.LANGFUSE_PUBLIC_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    LANGFUSE_SECRET_KEY: process.env.LANGFUSE_SECRET_KEY,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    LANGFUSE_BASE_URL: process.env.LANGFUSE_BASE_URL,
+    // biome-ignore lint/style/noProcessEnv: 環境変数はこのファイルでだけ読む
+    NODE_ENV: process.env.NODE_ENV,
   });
 }

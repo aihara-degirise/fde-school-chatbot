@@ -5,8 +5,9 @@ lint・型・テストの失敗はツールが見るので、ここでは**ツ�
 
 ## セキュリティ
 
-- Supabase・Gemini（Vertex AI）・Stripe・Sentry 以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（例外は `src/env.public.ts` の Sentry の DSN だけ）（docs/decisions/0003-supabase-conversation-history.md、docs/decisions/0006-gemini-chat-model.md、docs/decisions/0013-vertex-ai.md、docs/decisions/0009-stripe-plans-daily-quota.md、docs/decisions/0010-sentry-error-monitoring.md）。
+- Supabase・Gemini（Vertex AI）・Stripe・Sentry・Langfuse 以外の外部 API が紛れ込んでいないか。キーを `src/env.ts` 以外で読んでいないか、`NEXT_PUBLIC_` を付けていないか（例外は `src/env.public.ts` の Sentry の DSN だけ）（docs/decisions/0003-supabase-conversation-history.md、docs/decisions/0006-gemini-chat-model.md、docs/decisions/0013-vertex-ai.md、docs/decisions/0009-stripe-plans-daily-quota.md、docs/decisions/0010-sentry-error-monitoring.md）。
 - Sentry に個人情報（質問・回答・メールアドレス・Cookie）が送られないか。catch したエラーを `reportError` で残しているか（docs/decisions/0010-sentry-error-monitoring.md）。
+- Langfuse に送る中身が増えていないか（付けるのはユーザーと会話の id だけ。メールアドレスは `src/lib/langfuse/mask.ts` で消す）。ai-sdk の呼び出しを足したら、その入出力が Langfuse に送られてよいものか（docs/decisions/0016-langfuse-llm-observability.md）。
 - プランを Webhook 以外（戻ってきた URL・クライアントの値）で切り替えていないか。Webhook の署名を確かめているか。
 - Supabase をクライアントのコードから import していないか。テーブルを変えたなら、マイグレーション・docs/DATA_MODEL.md・`src/lib/database.types.ts` がそろっているか。
 - エラーの中身（キー・API の応答本文）がレスポンスや画面に出ていないか。

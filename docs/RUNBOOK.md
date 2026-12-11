@@ -42,14 +42,15 @@
 
 ## 依存しているサービス
 
-| サービス                  | 使い道                       | 止まったときの症状（画面・エラーコード）                                                | 稼働状況の確認先                                              |
-| ------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Cloud Run・Secret Manager | アプリの置き場所・キー       | 画面が開かない。キーを読めないと新しいインスタンスが起動しない                          | https://status.cloud.google.com                               |
-| Supabase（DB）            | 会話・回数・契約・資料の検索 | 保存・読み込みの案内（`storage`）、送信できない。検索だけ失敗したときは資料なしで答える | https://status.supabase.com                                   |
-| Supabase Auth / Google    | ログイン                     | 「ログインできませんでした」                                                            | https://status.supabase.com 、https://status.cloud.google.com |
-| Vertex AI（Gemini）       | 回答と埋め込み               | `unauthorized`（権限の誤り）・`rate_limit`・`unknown` の案内。資料の検索も止まる        | https://status.cloud.google.com                               |
-| Stripe                    | 有料プランの支払い           | 申し込み・契約の管理に進めない。Webhook が届かないとプランが切り替わらない              | https://status.stripe.com                                     |
-| Sentry                    | エラーの監視                 | 利用者には影響なし（監視が見えなくなるだけ）                                            | https://status.sentry.io                                      |
+| サービス                  | 使い道                          | 止まったときの症状（画面・エラーコード）                                                | 稼働状況の確認先                                              |
+| ------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Cloud Run・Secret Manager | アプリの置き場所・キー          | 画面が開かない。キーを読めないと新しいインスタンスが起動しない                          | https://status.cloud.google.com                               |
+| Supabase（DB）            | 会話・回数・契約・資料の検索    | 保存・読み込みの案内（`storage`）、送信できない。検索だけ失敗したときは資料なしで答える | https://status.supabase.com                                   |
+| Supabase Auth / Google    | ログイン                        | 「ログインできませんでした」                                                            | https://status.supabase.com 、https://status.cloud.google.com |
+| Vertex AI（Gemini）       | 回答と埋め込み                  | `unauthorized`（権限の誤り）・`rate_limit`・`unknown` の案内。資料の検索も止まる        | https://status.cloud.google.com                               |
+| Stripe                    | 有料プランの支払い              | 申し込み・契約の管理に進めない。Webhook が届かないとプランが切り替わらない              | https://status.stripe.com                                     |
+| Sentry                    | エラーの監視                    | 利用者には影響なし（監視が見えなくなるだけ）                                            | https://status.sentry.io                                      |
+| Langfuse                  | AI の呼び出しの記録（ADR-0016） | 利用者には影響なし（記録が残らないだけ。応答を閉じるのが最大 2 秒遅れる）               | https://status.langfuse.com                                   |
 
 ## 監視
 
@@ -112,6 +113,8 @@ S1・S2 は対応を始めてから 30 分以内に、下の「[案内文のひ�
 - **支払ったのに有料プランにならない**：Stripe のダッシュボード → Webhooks → 本番の送り先で、失敗したイベントを見る。原因（`STRIPE_WEBHOOK_SECRET` の誤り・送り先の URL の誤り・アプリの停止）を直してから、失敗したイベントを **Resend** で送り直す。プランは Webhook でだけ切り替わるので、DB を手で書き換えない（ADR-0009）。
 - **回数を使い切ったと言われるが心当たりがない**：AI のエラーでも 1 回と数える仕様（ADR-0009）。日本時間の 0 時に戻る。困っている人がいれば理由を説明する。
 - **Sentry に個人情報（質問の文面・メールアドレス）が入っていた**：S1。Sentry でその issue のイベントを消し、`src/lib/sentry/scrub.ts` とそのテストを直して出す。
+- **Langfuse にメールアドレス・名前が入っていた**：S1。Langfuse でそのトレースを消し、`src/lib/langfuse/mask.ts` とそのテストを直して出す。止めるだけなら `infra/terraform.tfvars` の `langfuse_public_key` を空にして apply する（何も送らなくなる）。
+- **質問がどう答えられたかを調べる**：Langfuse（日本リージョン）の Tracing で、会話の id（URL `/c/<id>` の id。Sessions）かユーザーの id（Users）で探す。取り出した条は `chat` の metadata の `retrieved`。見られるのは直近 30 日（無料プラン）。
 - **回答が資料と違う**：knowledge/ の該当の資料を直し、`pnpm rag:ingest`（表を直したら `pnpm rag:ontology` も）を実行する。`pnpm eval:rag` で他の答えが崩れていないかを確かめる。
 
 ## リリースの手順
@@ -166,6 +169,7 @@ terraform apply   # plan と同じ差分であることを確かめてから yes
 - 通信の割り当て（切り戻しの `update-traffic`）とイメージは Terraform が見ない（`ignore_changes`）。切り戻した後も apply で戻らない。
 - 環境変数を足す・変える：`infra/cloud_run.tf`（値は `terraform.tfvars`）を直して apply。新しいリビジョンが、いま動いているイメージで出る。
 - シークレットを足す：`infra/locals.tf` の `secret_names` に足して apply → `gcloud secrets versions add` で値を入れる → 下の「キーを替える」のとおり新しいリビジョンを出す。
+- Langfuse を本番で有効にする（ADR-0016）：① apply（`LANGFUSE_SECRET_KEY` の入れ物ができる） ② `pbpaste | gcloud secrets versions add LANGFUSE_SECRET_KEY --data-file=-` で秘密キーを入れる ③ `terraform.tfvars` に `langfuse_public_key = "pk-lf-..."` を書いて apply（新しいリビジョンが出て、送り始める）。順番を守る（値の入っていないシークレットを渡すと、新しいリビジョンが起動できない）。止めるときは `langfuse_public_key` を空に戻して apply。
 
 ### 最初に作ったもの（作り直すときの控え）
 
@@ -243,6 +247,7 @@ docs の下に incidents フォルダを作り（最初の 1 件のとき）、�
 | Cloud Run ほか（Google Cloud） | 最小 0 台。月 6,000 回・1 回 10 秒ほどなら Cloud Run の無料枠（リクエスト課金の CPU・メモリ・200 万リクエスト）に収まる。Artifact Registry は 0.5GB を超えた分（イメージ 1 つ約 440MB。古いものを消す）、Secret Manager は 5 つで無料枠の内 | 数十〜数百円                                   |
 | Supabase                       | Pro（$25）。Free は 1 週間使われないと止まるので本番には使わない                                                                                                                                                                            | 約 3,750 円                                    |
 | Sentry                         | Developer（無料、1 人・エラー月 5,000 件・Uptime Monitor 1 つ）。2 人以上で見るなら Team（$26）                                                                                                                                             | 0 円（Team なら約 3,900 円）                   |
+| Langfuse                       | Hobby（無料、月 5 万ユニット・直近 30 日・2 人）。1 回の質問で 6 ユニットほど（月 6,000 回で約 3.6 万）。3 人以上で見る・90 日見るなら Core（$29）                                                                                          | 0 円                                           |
 | Gemini（Vertex AI）            | 1 回あたり入力 約 4,000 トークン（指示＋資料 約 2,500 字＋直近の会話）・出力 約 500 トークン・埋め込み 1 回 → 月に入力 約 2,400 万・出力 約 300 万トークン                                                                                  | 約 9,000 円（$58。下の注）                     |
 | Stripe                         | 有料プランの売上 9,800 円 × 3.6%（国内のカード）                                                                                                                                                                                            | 約 350 円                                      |
 | Google ログイン                | OAuth は無料                                                                                                                                                                                                                                | 0 円                                           |

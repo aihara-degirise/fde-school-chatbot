@@ -1,12 +1,25 @@
 # 本番のサービス（ADR-0012）。動かすイメージは GitHub Actions が差し替えるので Terraform は見ない（ignore_changes）
 locals {
-  plain_env = {
-    SUPABASE_URL           = var.supabase_url
-    ALLOWED_EMAIL_DOMAINS  = var.allowed_email_domains
-    STRIPE_PRICE_ID        = var.stripe_price_id
-    GOOGLE_VERTEX_PROJECT  = local.project_id
-    GOOGLE_VERTEX_LOCATION = "global"
-  }
+  plain_env = merge(
+    {
+      SUPABASE_URL           = var.supabase_url
+      ALLOWED_EMAIL_DOMAINS  = var.allowed_email_domains
+      STRIPE_PRICE_ID        = var.stripe_price_id
+      GOOGLE_VERTEX_PROJECT  = local.project_id
+      GOOGLE_VERTEX_LOCATION = "global"
+    },
+    # 公開キーが空なら Langfuse に何も送らない（ADR-0016）。送り先は既定の日本リージョン
+    var.langfuse_public_key == "" ? {} : { LANGFUSE_PUBLIC_KEY = var.langfuse_public_key },
+  )
+
+  # Cloud Run に渡すシークレット。LANGFUSE_SECRET_KEY は、公開キーを設定したときだけ渡す
+  # （値の入っていないシークレットを参照すると、新しいリビジョンが起動できない。
+  #   入れ物を作る → 値を入れる → 公開キーを設定する、の順に進める。docs/RUNBOOK.md）
+  mounted_secret_names = (
+    var.langfuse_public_key == ""
+    ? setsubtract(local.secret_names, ["LANGFUSE_SECRET_KEY"])
+    : local.secret_names
+  )
 }
 
 resource "google_cloud_run_v2_service" "helpchat" {
@@ -52,7 +65,7 @@ resource "google_cloud_run_v2_service" "helpchat" {
       }
 
       dynamic "env" {
-        for_each = local.secret_names
+        for_each = local.mounted_secret_names
         content {
           name = env.value
           value_source {

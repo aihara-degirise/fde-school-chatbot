@@ -40,6 +40,19 @@ vi.mock("@/features/knowledge/retrieve", () => ({
   retrieveWithOntology: vi.fn(),
 }));
 
+// Langfuse には送らない。渡された中身だけを確かめる（記録そのものは trace-chat.test.ts）
+const chatTrace = vi.hoisted(() => ({
+  params: undefined as unknown,
+  setRetrieved: vi.fn(),
+  finish: vi.fn(async (_answer: string | null) => {}),
+}));
+vi.mock("@/lib/langfuse/trace-chat", () => ({
+  withChatTrace: (params: unknown, fn: (trace: unknown) => unknown) => {
+    chatTrace.params = params;
+    return fn(chatTrace);
+  },
+}));
+
 // Gemini（Vertex AI）は呼ばず、決まった返事をストリーミングするモデルに差し替える
 const model = vi.hoisted(() => ({ current: undefined as unknown }));
 vi.mock("@ai-sdk/google-vertex", () => ({
@@ -117,6 +130,9 @@ describe("POST /api/chat", () => {
     vi.mocked(saveMessage).mockReset();
     vi.mocked(consumeQuestion).mockReset();
     vi.mocked(retrieveWithOntology).mockReset();
+    chatTrace.params = undefined;
+    chatTrace.setRetrieved.mockClear();
+    chatTrace.finish.mockClear();
   });
 
   it("ログインしていなければ、会話を読まずに unauthenticated だけを返す", async () => {
@@ -402,6 +418,58 @@ describe("POST /api/chat", () => {
     expect(JSON.stringify(mock.doStreamCalls[0].prompt)).toContain(
       "社内資料を参照できませんでした",
     );
+  });
+
+  it("質問・取り出した条・回答を、ユーザーと会話の id だけを付けて記録に渡す（メールアドレスは渡さない）", async () => {
+    vi.mocked(retrieveWithOntology).mockResolvedValue({
+      chunks: [
+        {
+          id: "REG-FIN-001#5",
+          docId: "REG-FIN-001",
+          docTitle: "経費規程",
+          anchor: "5",
+          heading: "第5条（締め日と申請期限）",
+          content: "経費は毎月末日で締める",
+          effectiveDate: "2026-04-01",
+          similarity: 0.8,
+          via: null,
+        },
+      ],
+      facts: [],
+    });
+    model.current = replyModel("月末です");
+
+    const res = await POST(
+      request({
+        id: CONVERSATION_ID,
+        message: userMessage("u1", "締め日は？"),
+      }),
+    );
+    await res.text();
+
+    expect(chatTrace.params).toEqual({
+      userId: USER.id,
+      conversationId: CONVERSATION_ID,
+      question: "締め日は？",
+    });
+    expect(chatTrace.setRetrieved).toHaveBeenCalledWith(["REG-FIN-001#5"]);
+    expect(chatTrace.finish).toHaveBeenCalledExactlyOnceWith("月末です");
+  });
+
+  it("受け付けなかった質問（回数の上限）は記録しない", async () => {
+    vi.mocked(consumeQuestion).mockResolvedValue({
+      plan: "free",
+      used: 10,
+      limit: 10,
+      allowed: false,
+    });
+
+    const res = await POST(
+      request({ id: CONVERSATION_ID, message: userMessage("u1", "やあ") }),
+    );
+
+    expect(res.status).toBe(429);
+    expect(chatTrace.params).toBeUndefined();
   });
 
   describe("今日の質問回数", () => {
