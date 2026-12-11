@@ -303,6 +303,7 @@ if (args.langfuse) {
   const { runLangfuseExperiment } = await import("@/lib/langfuse/experiment");
   const questionById = new Map(questions.map((q) => [q.id, q]));
   const resultById = new Map<string, EvalResult>();
+  let failure: { error: unknown } | undefined;
   langfuseRunUrl = await runLangfuseExperiment({
     datasetName: LANGFUSE_DATASET_NAME,
     datasetDescription:
@@ -320,9 +321,15 @@ if (args.langfuse) {
       judgeModel: judgeEnabled ? judgeModelId : null,
     },
     task: async (item) => {
+      // Langfuse の実行は、失敗した件を飛ばして次へ進む。1 問でも失敗したら残りは流さない
+      // （--langfuse なしと同じく、そこで止める。回答と採点の利用料を無駄にしない）
+      if (failure) throw new Error("前の問いの失敗で中止した");
       const q = questionById.get(item.id);
       if (!q) throw new Error(`質問集に無い問い：${item.id}`);
-      const result = await evaluateQuestion(q);
+      const result = await evaluateQuestion(q).catch((error: unknown) => {
+        failure = { error };
+        throw error;
+      });
       resultById.set(q.id, result);
       results.push(result);
       return toOutput(result);
@@ -332,7 +339,8 @@ if (args.langfuse) {
       return result ? toScores(result) : [];
     },
   });
-  // Langfuse の実行は、失敗した件を飛ばして続ける。結果のファイルを欠けたまま出さない
+  // 結果のファイルを欠けたまま出さない
+  if (failure) throw (failure as { error: unknown }).error;
   if (results.length !== questions.length) {
     throw new Error(
       `評価できなかった問いがある（${results.length} / ${questions.length}）`,

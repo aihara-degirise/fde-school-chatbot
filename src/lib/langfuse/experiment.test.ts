@@ -26,6 +26,7 @@ const fake = vi.hoisted(() => ({
         scores: unknown[];
       },
   flushed: 0,
+  getError: undefined as Error | undefined,
 }));
 
 vi.mock("@langfuse/client", () => ({
@@ -40,8 +41,19 @@ vi.mock("@langfuse/client", () => ({
     };
     dataset = {
       get: async () => {
-        if (!fake.exists) throw new Error("404");
-        return { items: fake.items.map((item) => ({ ...item })) };
+        if (fake.getError) throw fake.getError;
+        if (!fake.exists) {
+          throw Object.assign(new Error("Not found"), { statusCode: 404 });
+        }
+        // 実際の Langfuse と同じく、メタデータのキーを送ったときと違う順番で返す
+        return {
+          items: fake.items.map((item) => ({
+            ...item,
+            metadata: Object.fromEntries(
+              Object.entries(item.metadata as object).reverse(),
+            ),
+          })),
+        };
       },
       createItem: async (item: (typeof fake.items)[number]) => {
         fake.writes.push({ id: item.id, status: item.status });
@@ -132,6 +144,7 @@ describe("runLangfuseExperiment", () => {
     fake.writes = [];
     fake.run = undefined;
     fake.flushed = 0;
+    fake.getError = undefined;
     vi.mocked(flushLangfuse).mockClear();
   });
 
@@ -193,6 +206,28 @@ describe("runLangfuseExperiment", () => {
     expect(fake.writes).toEqual([
       { id: "rag-questions-Q002", status: "ACTIVE" },
     ]);
+  });
+
+  it("2 回目に何も変わっていなければ、1 件も書かない（キーの順番が違って返っても）", async () => {
+    await run();
+    fake.writes = [];
+
+    await run();
+
+    expect(fake.writes).toEqual([]);
+  });
+
+  it("データセットの取得が「無い」以外で失敗したら、作り直さずにエラーにする", async () => {
+    await run();
+    fake.created = [];
+    fake.writes = [];
+    fake.getError = Object.assign(new Error("Too many requests"), {
+      statusCode: 429,
+    });
+
+    await expect(run()).rejects.toThrow("Too many requests");
+    expect(fake.created).toEqual([]);
+    expect(fake.writes).toEqual([]);
   });
 
   it("質問集から消えた件は消さずにしまい、実行しない", async () => {

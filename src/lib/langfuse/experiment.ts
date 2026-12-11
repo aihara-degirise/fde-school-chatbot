@@ -1,5 +1,6 @@
 import { LangfuseClient } from "@langfuse/client";
 import { getServerEnv } from "@/env";
+import { reportError } from "@/lib/report-error";
 import { maskEmails } from "./mask";
 import { flushLangfuse, isLangfuseEnabled, startLangfuse } from "./server";
 
@@ -61,8 +62,24 @@ const storedMetadata = (item: ExperimentItem) => ({
   id: item.id,
 });
 
-const sameContent = (a: unknown, b: unknown) =>
-  JSON.stringify(a) === JSON.stringify(b);
+/** キーの順番をそろえた JSON（Langfuse は、送ったときと違う順番でキーを返す） */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, inner: unknown) =>
+    inner !== null && typeof inner === "object" && !Array.isArray(inner)
+      ? Object.fromEntries(
+          Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : 1)),
+        )
+      : inner,
+  );
+
+const sameContent = (a: unknown, b: unknown) => canonical(a) === canonical(b);
+
+/** Langfuse の API が「無い」（404）と答えたエラーか */
+const isNotFound = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  "statusCode" in error &&
+  error.statusCode === 404;
 
 /**
  * Langfuse のデータセットを items にそろえる：無ければ作り、中身が違う件だけ書き、items に無い件はしまう（ARCHIVED）。
@@ -75,7 +92,9 @@ async function syncDataset(
   const existing = await client.dataset
     .get(datasetName)
     .then((dataset) => dataset.items)
-    .catch(async () => {
+    .catch(async (error: unknown) => {
+      // 無いときだけ作る。通信の失敗などを「無い」と見なすと、全件を書き直し、しまう処理も飛ぶ
+      if (!isNotFound(error)) throw error;
       await client.api.datasets.create({
         name: datasetName,
         description: datasetDescription,
@@ -186,7 +205,11 @@ export async function runLangfuseExperiment(
       result.datasetRunUrl ??
       (await client
         .getExperimentUrl(result.experimentId)
-        .catch(() => undefined))
+        .catch((error: unknown) => {
+          // URL が作れなくても、送った記録は残っている
+          reportError("langfuse", error);
+          return undefined;
+        }))
     );
   } finally {
     await client.flush();
