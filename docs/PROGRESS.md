@@ -5,12 +5,13 @@
 
 ## 現在の状況（常に最新に保つ）
 
-- 今やっていること：なし（main への push で GitHub Actions が Cloud Run に出すようにした。ADR-0014。本番の URL は docs/RUNBOOK.md）
+- 今やっていること：なし（Google Cloud の土台を Terraform（infra/）に取り込んだ。ADR-0015。デプロイは GitHub Actions。ADR-0014）
 - 次にやること：ユーザーの対応待ちの Sentry のプロジェクト作成、Stripe のマイグレーション 20261208000000 の適用と実際の決済での確認（本番の URL で）。その後「未着手」の E2E
 - 詰まっていること：なし
 
 ## 既知の問題・注意点
 
+- Google Cloud の権限・Cloud Run の設定・シークレットの入れ物は Terraform（`infra/`、ADR-0015）。`gcloud` で直接変えると次の plan で戻る差分になる。シークレットの値とイメージは Terraform の外。`infra/terraform.tfvars` はコミットしない（公開リポジトリ）。
 - main に入るとすぐ本番に出る（ADR-0014）。マイグレーションと新しい環境変数は**マージの前に**手で入れる。ワークフローの Action は commit の SHA で固定する。
 - 本番は Cloud Run（ADR-0012）。キーを Secret Manager で替えても、新しいリビジョンを出すまで反映されない。イメージは linux/amd64 で作る（OrbStack の `docker` で `--platform` が通らないときは `docker-buildx build` を直接使う）。standalone では `request.url` のホストが 0.0.0.0:8080 になるので、自分の URL を組み立てない（リダイレクトは相対パス）。
 - Sentry は `NEXT_PUBLIC_SENTRY_DSN` が無ければ何も送らない。描画のエラーは、サーバーとブラウザの両方で起きると 2 件になる（onRequestError とブラウザ）。署名の違う Stripe の Webhook は誰でも送れるので、ログにだけ残し Sentry には送らない。
@@ -35,6 +36,10 @@
 ---
 
 ## ログ
+
+### 2026-12-11（Terraform）
+
+- `infra/` に Terraform を足し、手で作った Google Cloud のもの（API・Artifact Registry・SA と権限・WIF・シークレットの入れ物・Cloud Run の設定）を import で取り込んだ（27 件、変更 0）。tfstate は `gs://fde-school-517206-tfstate`（ADR-0015）
 
 ### 2026-12-11（GitHub Actions）
 
